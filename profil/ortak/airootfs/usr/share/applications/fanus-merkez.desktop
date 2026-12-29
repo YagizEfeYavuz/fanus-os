@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Fanus Center
+Name[tr]=Fanus Merkez
+Comment=Updates, restore points and desktops
+Comment[tr]=Güncelleme, geri dönüş ve masaüstleri
+Exec=/usr/lib/fanus/merkez
+Icon=/usr/share/pixmaps/fanus.svg
+Categories=System;Settings;
+Keywords=update;restore;güncelle;geri;

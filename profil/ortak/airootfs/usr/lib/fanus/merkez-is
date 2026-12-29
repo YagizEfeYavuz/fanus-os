@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Fanus Merkez'in bilgi kaynağı. Yetki istemez, JSON yazar: merkez-is genel | guncelleme | anlar | masaustleri"""
+import json, os, re, subprocess, sys
+
+def c(*k, sure=60):
+    try: return subprocess.run(k, capture_output=True, text=True, timeout=sure)
+    except (OSError, subprocess.TimeoutExpired): return None
+def ok(s): return s is not None and s.returncode == 0
+
+def genel():
+    import pwd
+    k = pwd.getpwuid(os.getuid()); ad = k.pw_gecos.split(",")[0] or k.pw_name
+    paket = c("pacman", "-Qq"); fs = c("fanusshell", "--version")
+    s = os.path.expanduser("~/Fanusshell/VERSION")
+    return {"ad": ad, "cekirdek": os.uname().release, "paket": len(paket.stdout.split()) if ok(paket) else 0,
+            "fanusshell": open(s).read().strip() if os.path.exists(s) else "", "hyprland": os.environ.get("XDG_CURRENT_DESKTOP", "") == "Hyprland"}
+
+def guncelleme():
+    s = c("checkupdates", sure=120)  # 0: var, 2: yok, 1: bakılamadı
+    if s is None or s.returncode not in (0, 2): return {"durum": "bakilamadi", "paketler": []}
+    p = [dict(zip(("ad", "eski", "yeni"), re.match(r"(\S+) (\S+) -> (\S+)", l).groups())) for l in s.stdout.splitlines() if re.match(r"\S+ \S+ -> \S+", l)]
+    return {"durum": "var" if p else "guncel", "paketler": p}
+
+def anlar():
+    s = c("snapper", "--jsonout", "-c", "root", "list")
+    if not ok(s): return {"durum": "bakilamadi", "anlar": []}
+    try: l = json.loads(s.stdout).get("root", [])
+    except ValueError: return {"durum": "bakilamadi", "anlar": []}
+    a = [{"no": x["number"], "tarih": x.get("date") or "", "aciklama": x.get("description") or "", "tur": x.get("type") or ""} for x in l if x.get("number")]
+    return {"durum": "tamam", "anlar": sorted(a, key=lambda x: -x["no"])[:40]}
+
+def masaustleri():
+    t = open("/usr/share/fanus/masaustu/liste.sh").read(); oturum = dict(re.findall(r"OTURUM\[(\w+)\]=(\S+)", t))
+    hazir = re.search(r"^MASAUSTU = \((.*?)\)", open("/usr/share/fanus/masaustu/hazir").read(), re.M)
+    ad = {"hypr": "Hyprland", "gnome": "GNOME", "kde": "KDE Plasma", "cosmic": "COSMIC", "cinnamon": "Cinnamon", "budgie": "Budgie", "xfce": "Xfce", "mate": "MATE", "lxqt": "LXQt", "lxde": "LXDE", "niri": "Niri", "umbriel": "Umbriel", "mango": "MangoWM", "sway": "Sway", "wayfire": "Wayfire", "i3": "i3", "qtile": "Qtile"}
+    var = lambda k: any(os.path.exists(f"/usr/share/{d}/{'hyprland' if k == 'hypr' else oturum.get(k, '-')}.desktop") for d in ("wayland-sessions", "xsessions"))
+    m = "derin"
+    try: m = re.search(r"fanus-(\w+)", open("/etc/plymouth/plymouthd.conf").read())[1]
+    except (OSError, TypeError): pass
+    return {"manzara": m, "masaustleri": [{"id": k, "ad": ad.get(k, k), "kurulu": var(k)} for k in re.findall(r'"(\w+)"', hazir[1])]}
+
+print(json.dumps({"genel": genel, "guncelleme": guncelleme, "anlar": anlar, "masaustleri": masaustleri}[sys.argv[1]](), ensure_ascii=False))

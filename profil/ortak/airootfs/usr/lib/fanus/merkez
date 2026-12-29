@@ -1,0 +1,8 @@
+#!/bin/sh
+# Fanus Merkez'i açar.  merkez [basla|guncelle|geri|masaustu|hakkinda]   merkez --ilk: yalnızca ilk oturumda
+if [ "$1" = --ilk ]; then
+    [ -e /run/archiso ] && exit 0
+    iz="$HOME/.config/fanus/karsilandi"; [ -e "$iz" ] && exit 0
+    mkdir -p "$HOME/.config/fanus" && : >"$iz"; sleep 4; set --
+fi
+FANUS_SAYFA="${1:-basla}" exec qs -n -p /usr/share/fanus/merkez

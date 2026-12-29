@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Fanus Merkez
+Exec=/usr/lib/fanus/merkez --ilk
+NoDisplay=true

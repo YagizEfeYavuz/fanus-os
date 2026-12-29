@@ -17,6 +17,8 @@ file_permissions=(
   ["/usr/lib/fanus/masaustu-kur"]="0:0:755"
   ["/usr/lib/fanus/masaustu-gorunum"]="0:0:755"
   ["/usr/lib/fanus/duvar-denetle"]="0:0:755"
+  ["/usr/lib/fanus/merkez"]="0:0:755"
+  ["/usr/lib/fanus/merkez-is"]="0:0:755"
   ["/usr/lib/fanus/kur"]="0:0:755"
   ["/usr/lib/fanus/kurucu"]="0:0:755"
 )

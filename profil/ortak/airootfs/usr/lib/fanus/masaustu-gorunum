@@ -285,6 +285,7 @@ waybar &
 mako &
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 wl-paste --type text --watch cliphist store &
+/usr/lib/fanus/merkez --ilk &
 swayidle -w timeout 600 'swaylock -f' before-sleep 'swaylock -f' &
 """, 0o755)
 
@@ -539,6 +540,7 @@ picom -b
 feh --no-fehbg --bg-fill {RESIM}
 dunst &
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+/usr/lib/fanus/merkez --ilk &
 xss-lock -- i3lock -n -f -c {Z} &
 command -v polybar >/dev/null && [ "$1" = cubuk ] && polybar fanus &
 """, 0o755)

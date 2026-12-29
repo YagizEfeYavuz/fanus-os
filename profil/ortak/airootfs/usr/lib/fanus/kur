@@ -156,6 +156,8 @@ def ayarla(i, kok, boot):
 def acilis(i, kok, luks, uefi):
     kancalar = ["base", "systemd", "autodetect", "microcode", "modconf", "kms", "keyboard", "sd-vconsole", "plymouth", "block", *(["sd-encrypt"] if luks else []), "filesystems"]
     if DENEME: kancalar.remove("autodetect")
+    # Açılış menüsünden salt okunur bir dönüş noktası seçilince üstüne geçici yazma katmanı koyar.
+    if os.path.exists(KOK + "/usr/lib/initcpio/install/sd-btrfs-overlayfs"): kancalar.append("sd-btrfs-overlayfs")
     if not os.path.exists(KOK + "/usr/lib/initcpio/install/plymouth"): kancalar.remove("plymouth")
     yaz(KOK + "/etc/mkinitcpio.conf.d/fanus.conf", f"HOOKS=({' '.join(kancalar)})\n")
     yaz(KOK + "/etc/default/limine", f'ESP_PATH="/boot"\nTARGET_OS_NAME="Fanus OS"\nKERNEL_CMDLINE[default]+="{satir(kok, luks)}"\nBOOT_ORDER="*, *lts, *fallback, Snapshots"\n' + ("ENABLE_LIMINE_FALLBACK=yes\n" if uefi else ""))

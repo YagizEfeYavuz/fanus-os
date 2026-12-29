@@ -16,6 +16,7 @@ if [[ -z $kok ]]; then
     [[ -s /etc/pacman.d/gnupg/pubring.gpg || -s /etc/pacman.d/gnupg/pubring.kbx ]] || { pacman-key --init; pacman-key --populate; }
     mkdir -p /etc/default
     # Açılış kaydı ve initramfs en sonda bir kez yazılır; ara adımlarda bu kancalar susturulur.
+    grep -E "^MASAUSTU = " /usr/lib/fanus/kur >/usr/share/fanus/masaustu/hazir  # Fanus Merkez aynı listeyi kullanır
     kanca="$(mktemp -d)"
     for k in 60-limine-mkinitcpio-remove-pre 60-mkinitcpio-remove 80-limine-efi-deploy 90-limine-mkinitcpio-remove-post 90-mkinitcpio-install 05-snap-pac-pre zz-snap-pac-post 10-limine-snapper-lock; do
         ln -s /dev/null "$kanca/$k.hook"
