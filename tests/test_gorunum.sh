@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Üretilen ayarları her programın kendi denetleyicisiyle sınar (sway, niri, i3, qtile, mango, umbriel, waybar kurulu olmalı).
+. "$(dirname "$0")/lib.sh"
+P="$kok/profil/ortak/airootfs"; mkdir -p "$tmp/r/usr/share/fanus/renk"
+for d in fener gece; do bash "$kok/renk/uret.sh" "$P/usr/share/backgrounds/fanus/$d.jpg" "$tmp/r/usr/share/fanus/renk/$d" >/dev/null 2>&1; done
+g() { mkdir -p "$tmp/$1"; python3 "$P/usr/lib/fanus/masaustu-gorunum" "$1" "$2" "$tmp/$1" "$3" "$4" "$tmp/r" >"$tmp/$1.log" 2>&1 || { cat "$tmp/$1.log"; return 1; }; }
+for m in gnome kde cosmic cinnamon budgie xfce mate lxqt lxde niri umbriel mango sway wayfire i3 qtile; do ok "$m üretildi" g $m gece tr f; done
+chmod -R a+rX "$tmp"; chmod 755 "$tmp"; mkdir -m777 "$tmp/run"
+u() { setpriv --reuid=65534 --regid=65534 --clear-groups env HOME="$tmp/$1" XDG_RUNTIME_DIR="$tmp/run" "${@:2}" >"$tmp/cikti" 2>&1; local s=$?; ((s)) && head -12 "$tmp/cikti" | cut -c1-200 >&2; return $s; }
+chown -R 65534 "$tmp"/{sway,niri,i3,qtile,mango,umbriel}
+d() { echo "-- $1"; if u "${@:1}"; then echo "  tamam  $1 ayarı geçerli"; else echo "  HATA   $1 ayarı"; hata=1; fi; }
+d sway env WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 sway -C -c "$tmp/sway/.config/sway/config"
+d niri niri validate -c "$tmp/niri/.config/niri/config.kdl"
+d i3 i3 -C -c "$tmp/i3/.config/i3/config"
+d qtile python3 -c "import runpy,sys; runpy.run_path('$tmp/qtile/.config/qtile/config.py')"
+d mango mango -p -c "$tmp/mango/.config/mango/config.conf"
+d umbriel umbriel config validate -c "$tmp/umbriel/.config/umbriel/config.toml"
+for f in "$tmp"/{sway,niri,mango,wayfire,umbriel}/.config/waybar/config.jsonc; do ok "waybar $(basename "$(dirname "$(dirname "$(dirname "$f")")")")" jq -e . "$f"; done
+yok "None sızmamış" grep -rnE 'None[^,;)]|\{\{' "$tmp"/{niri,mango,wayfire,umbriel,sway,i3}/.config
+exit $hata

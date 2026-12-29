@@ -24,6 +24,7 @@ cp "$paylas"/backgrounds/fanus/*.jpg "$ev/.local/share/fanusshell/wallpapers/"
 mkdir -p "$root/usr/share/fanus/giris"
 alanlar='"primary=\(.primary)","onPrimary=\(.on_primary)","surface=\(.surface)","onSurface=\(.on_surface)","onSurfaceVariant=\(.on_surface_variant)","secondaryContainer=\(.secondary_container)","onSecondaryContainer=\(.on_secondary_container)","error=\(.error)"'
 for r in "$paylas"/backgrounds/fanus/*.jpg; do
+    bash "$paylas/../../../../../renk/uret.sh" "$r" "$root/usr/share/fanus/renk/$(basename "$r" .jpg)"
     renk="$(matugen image "$r" -m dark -t scheme-tonal-spot --source-color-index 0 -j hex --dry-run -q 2>/dev/null)" || true
     [[ -n $renk ]] || { echo "matugen renk üretmedi: $r" >&2; exit 1; }
     { echo '[General]'; echo 'background=background.jpg'; jq -r '.colors | with_entries(.value |= (.dark.color? // .dark // .default.color? // .default)) | '"$alanlar" <<<"$renk"; echo 'lang=tr'; } >"$root/usr/share/fanus/giris/$(basename "$r" .jpg).conf"

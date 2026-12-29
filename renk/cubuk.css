@@ -1,0 +1,7 @@
+@define-color ana {{colors.primary.dark.hex}};
+@define-color ana_yazi {{colors.on_primary.dark.hex}};
+@define-color zemin {{colors.surface.dark.hex}};
+@define-color kart {{colors.surface_container_high.dark.hex}};
+@define-color yazi {{colors.on_surface.dark.hex}};
+@define-color sonuk {{colors.on_surface_variant.dark.hex}};
+@define-color hata {{colors.error.dark.hex}};

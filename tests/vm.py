@@ -64,8 +64,8 @@ def komut(k, metin, sure=60):
             s.sendall(b"\n")
             if oku(r"login: $", 5): break
         else: sys.exit("giriş istemi gelmedi")
-        s.sendall(b"fanus\n"); time.sleep(6)
-        s.sendall(b"exec bash --norc --noprofile\n"); time.sleep(3); s.sendall(b"stty -echo cols 200; PS1=; bind 'set enable-bracketed-paste off'; unset PROMPT_COMMAND\n"); time.sleep(2); oku("$^", 2); open(f"{k}/oturum", "w").close()
+        s.sendall(b"fanus\n"); oku(r"\x1b\]133;B|[$#>] $", 40); time.sleep(2)
+        s.sendall(b"exec bash --norc --noprofile\n"); oku(r"bash-[0-9.]+[$#] ", 40); time.sleep(1); s.sendall(b"stty -echo cols 200; PS1=; bind 'set enable-bracketed-paste off'; unset PROMPT_COMMAND\n"); time.sleep(2); oku("$^", 2); open(f"{k}/oturum", "w").close()
     s.sendall(f"{{ {metin}\n}} 2>&1; echo \"BIT\"TI:$?\n".encode()); b = oku(r"BITTI:\d+", sure)
     if b is None: sys.exit("süre doldu")
     print(re.sub(r"\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b\[[0-9;?<>=]*[a-zA-Z]|\r", "", b).strip()); sys.exit(0 if b.rstrip().endswith("BITTI:0") else 1)

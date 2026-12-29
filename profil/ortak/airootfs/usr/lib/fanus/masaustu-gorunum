@@ -1,0 +1,678 @@
+#!/usr/bin/env python3
+"""Seçilen masaüstüne Fanus görünümünü verir: renkler, duvar kâğıdı, yazı tipi, kısayollar.
+
+  masaustu-gorunum <masaüstü> <manzara> <ev klasörü> <klavye düzeni> <klavye çeşidi> [kök]
+
+Ev klasöründeki dosyaları ve (kök verilmişse ya da root ise) sistem varsayılanlarını yazar.
+Kısayollar bütün pencere yöneticilerinde aynıdır."""
+import os, re, shutil, sys
+
+m, manzara, ev, duzen, cesit = sys.argv[1:6]; kok = (sys.argv[6] if len(sys.argv) > 6 else "").rstrip("/")
+PAY = kok + "/usr/share/fanus"; RENK = f"{PAY}/renk/{manzara}"; RESIM = f"/usr/share/backgrounds/fanus/{manzara}.jpg"
+r = dict(s.split("=", 1) for s in open(RENK + "/kabuk.sh").read().split("\n") if "=" in s and not s.startswith("#"))
+A, AY, KA, Z, K, Y, S, V, H = (r[x] for x in ("ANA", "ANA_YAZI", "KOYU_ANA", "ZEMIN", "KART", "YAZI", "SONUK", "VURGU", "HATA"))
+yazilan = []
+def yaz(yol, metin, kip=0o644, sistem=False):
+    y = (kok + yol) if sistem else os.path.join(ev, yol)
+    os.makedirs(os.path.dirname(y), exist_ok=True)
+    with open(y, "w") as f: f.write(metin.lstrip("\n"))
+    os.chmod(y, kip); yazilan.append(y)
+def kopya(kaynak, yol, sistem=False): yaz(yol, open(kaynak).read(), sistem=sistem)
+
+# ------------------------------------------------------------ hepsinde ortak
+def ortak():
+    gtk = open(RENK + "/gtk.css").read()
+    for s in ("3.0", "4.0"):
+        yaz(f".config/gtk-{s}/gtk.css", gtk)
+        yaz(f".config/gtk-{s}/settings.ini", "[Settings]\ngtk-theme-name=adw-gtk3-dark\ngtk-icon-theme-name=Papirus-Dark\ngtk-font-name=Rubik 11\ngtk-cursor-theme-name=Adwaita\ngtk-cursor-theme-size=24\ngtk-application-prefer-dark-theme=1\n")
+    yaz(".gtkrc-2.0", 'gtk-theme-name="Adwaita-dark"\ngtk-icon-theme-name="Papirus-Dark"\ngtk-font-name="Rubik 11"\n')
+    kopya(RENK + "/kitty.conf", ".config/kitty/fanus.conf")
+    yaz(".config/kitty/kitty.conf", "include fanus.conf\nfont_size 11.5\nwindow_padding_width 10\nconfirm_os_window_close 0\nenable_audio_bell no\n")
+    vurgu = {"fener": "orange", "mercan": "red", "derin": "teal", "gece": "yellow"}[manzara]
+    yaz("/etc/dconf/profile/user", "user-db:user\nsystem-db:fanus\n", sistem=True)
+    yaz("/etc/dconf/db/fanus.d/00-fanus", f"""
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+accent-color='{vurgu}'
+gtk-theme='adw-gtk3-dark'
+icon-theme='Papirus-Dark'
+font-name='Rubik 11'
+document-font-name='Rubik 11'
+[org/gnome/desktop/wm/preferences]
+titlebar-font='Rubik Medium 11'
+button-layout='appmenu:minimize,maximize,close'
+[org/gnome/desktop/background]
+picture-uri='file://{RESIM}'
+picture-uri-dark='file://{RESIM}'
+picture-options='zoom'
+primary-color='#{Z}'
+[org/gnome/desktop/screensaver]
+picture-uri='file://{RESIM}'
+[org/gnome/desktop/input-sources]
+sources=[('xkb','{duzen}{'+' + cesit if cesit else ''}')]
+[org/gnome/desktop/peripherals/touchpad]
+tap-to-click=true
+[org/gnome/shell]
+enabled-extensions=['dash-to-dock@micxgx.gmail.com','user-theme@gnome-shell-extensions.gcampax.github.com']
+favorite-apps=['firefox.desktop','org.gnome.Nautilus.desktop','kitty.desktop','org.gnome.TextEditor.desktop','org.gnome.Settings.desktop']
+[org/gnome/shell/extensions/user-theme]
+name='Fanus'
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=true
+custom-theme-shrink=true
+disable-overview-on-startup=true
+dash-max-icon-size=44
+show-show-apps-button=true
+transparency-mode='FIXED'
+background-opacity=0.9
+[org/cinnamon/desktop/interface]
+gtk-theme='adw-gtk3-dark'
+icon-theme='Papirus-Dark'
+font-name='Rubik 11'
+[org/cinnamon/desktop/background]
+picture-uri='file://{RESIM}'
+picture-options='zoom'
+[org/cinnamon/desktop/wm/preferences]
+theme='Adwaita'
+titlebar-font='Rubik Medium 11'
+[org/cinnamon/theme]
+name='Fanus'
+[org/mate/desktop/interface]
+gtk-theme='adw-gtk3-dark'
+icon-theme='Papirus-Dark'
+font-name='Rubik 11'
+[org/mate/desktop/background]
+picture-filename='{RESIM}'
+picture-options='zoom'
+[org/mate/marco/general]
+theme='BlackMATE'
+titlebar-font='Rubik Medium 11'
+[com/solus-project/budgie-panel]
+dark-theme=true
+""", sistem=True)
+
+# ------------------------------------------------------------ GNOME ve Cinnamon kabuk temaları
+def gnome():
+    yaz("/usr/share/themes/Fanus/gnome-shell/gnome-shell.css", f"""
+@import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
+stage {{ font-family: Rubik, sans-serif; }}
+#panel {{ background-color: #{Z}; color: #{Y}; font-weight: 500; }}
+#panel .panel-button {{ color: #{Y}; border-radius: 6px; }}
+#panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked {{ background-color: #{K}; }}
+#dash .dash-background, #dashtodockContainer #dash .dash-background {{ background-color: #{Z}; border-radius: 12px; border: 2px solid #{K}; }}
+.app-well-app-running-dot {{ background-color: #{A}; }}
+.quick-toggle:checked, .quick-toggle-menu-button:checked {{ background-color: #{A}; color: #{AY}; }}
+.quick-settings, .popup-menu-content, .candidate-popup-content {{ background-color: #{Z}; color: #{Y}; border-radius: 12px; }}
+.search-entry:focus {{ border-color: #{A}; }}
+.workspace-thumbnail-indicator, .workspace-indicator {{ border-color: #{A}; }}
+""", sistem=True)
+
+def cinnamon():
+    # Cinnamon temasını temelden yazmak gerekmez: kendi koyu temasının üstüne renk konur.
+    temel = kok + "/usr/share/cinnamon/theme"
+    if os.path.isdir(temel):
+        hedef = kok + "/usr/share/themes/Fanus/cinnamon"; shutil.copytree(temel, hedef, dirs_exist_ok=True)
+        with open(hedef + "/cinnamon.css", "a") as f: f.write(f"""
+/* Fanus */
+stage {{ font-family: Rubik; }}
+.panel-bottom, .panel-top, .panel-left, .panel-right {{ background-color: #{Z}; color: #{Y}; border: 0; }}
+.menu, .popup-menu-content {{ background-color: #{Z}; color: #{Y}; border: 1px solid #{K}; border-radius: 8px; }}
+.menu-application-button-selected, .menu-category-button-selected, .popup-menu-item:active {{ background-color: #{A}; color: #{AY}; border-radius: 6px; }}
+.window-list-item-box:active, .window-list-item-box:checked, .window-list-item-box:focus, .grouped-window-list-item-box:focus {{ background-color: #{K}; border-bottom-width: 2px; border-color: #{A}; }}
+""")
+
+# ------------------------------------------------------------ KDE Plasma
+def kde():
+    renk = open(RENK + "/Fanus.colors").read(); yaz("/usr/share/color-schemes/Fanus.colors", renk, sistem=True)
+    yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0\n", 1)
+        + "[Icons]\nTheme=Papirus-Dark\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
+    yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n", sistem=True)
+    yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=none\nTheme=None\n", sistem=True)
+    L = "/usr/share/plasma/look-and-feel/org.fanus.desktop"
+    yaz(L + "/metadata.json", '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"org.fanus.desktop","Name":"Fanus","License":"MIT","Category":""},"X-Plasma-APIVersion":"2"}\n', sistem=True)
+    yaz(L + "/contents/defaults", "[kdeglobals][General]\nColorScheme=Fanus\n[kdeglobals][Icons]\nTheme=Papirus-Dark\n[kdeglobals][KDE]\nwidgetStyle=Breeze\n[plasmarc][Theme]\nname=default\n[Wallpaper]\nImage=" + RESIM + "\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.breeze\n", sistem=True)
+    yaz(L + "/contents/layouts/org.kde.plasma.desktop-layout.js", f"""
+var d = desktops();
+for (var i = 0; i < d.length; i++) {{
+    d[i].wallpaperPlugin = "org.kde.image";
+    d[i].currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    d[i].writeConfig("Image", "file://{RESIM}");
+}}
+var p = new Panel;
+p.location = "bottom"; p.height = 48; p.floating = true; p.lengthMode = "fill";
+var k = p.addWidget("org.kde.plasma.kickoff"); k.currentConfigGroup = ["General"]; k.writeConfig("icon", "/usr/share/pixmaps/fanus.svg");
+p.addWidget("org.kde.plasma.panelspacer");
+var t = p.addWidget("org.kde.plasma.icontasks"); t.currentConfigGroup = ["General"];
+t.writeConfig("launchers", ["applications:firefox.desktop", "applications:org.kde.dolphin.desktop", "applications:kitty.desktop", "applications:systemsettings.desktop"]);
+p.addWidget("org.kde.plasma.panelspacer");
+p.addWidget("org.kde.plasma.systemtray"); p.addWidget("org.kde.plasma.digitalclock");
+""", sistem=True)
+
+# ------------------------------------------------------------ Xfce, LXQt, LXDE, COSMIC
+def xfce():
+    X = "/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/"
+    ozellik = lambda ad, tur, d: f'<property name="{ad}" type="{tur}" value="{d}"/>'
+    yaz(X + "xsettings.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xsettings" version="1.0"><property name="Net" type="empty">{ozellik("ThemeName", "string", "adw-gtk3-dark")}{ozellik("IconThemeName", "string", "Papirus-Dark")}</property><property name="Gtk" type="empty">{ozellik("FontName", "string", "Rubik 11")}</property></channel>\n', sistem=True)
+    yaz(X + "xfwm4.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty">{ozellik("theme", "string", "Default")}{ozellik("title_font", "string", "Rubik Medium 11")}</property></channel>\n', sistem=True)
+    # Ekran adları bilgisayara göre değişir; ilk açılışta bağlı ekranlara yazılır.
+    yaz("/usr/lib/fanus/xfce-duvar", f"""#!/bin/sh
+[ -e "$HOME/.config/fanus-xfce" ] && exit 0
+sleep 3
+xfconf-query -c xfce4-desktop -l | grep 'last-image$' | while read -r o; do xfconf-query -c xfce4-desktop -p "$o" -s {RESIM}; done
+for e in $(xrandr --query | awk '/ connected/{{print $1}}'); do
+    for w in 0 1 2 3; do xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$e/workspace$w/last-image" -n -t string -s {RESIM}; done
+done
+touch "$HOME/.config/fanus-xfce"
+""", 0o755, True)
+    yaz("/etc/xdg/autostart/fanus-xfce.desktop", "[Desktop Entry]\nType=Application\nName=Fanus\nExec=/usr/lib/fanus/xfce-duvar\nOnlyShowIn=XFCE;\nNoDisplay=true\n", sistem=True)
+
+def openbox(rc_yolu, kaynak):
+    # Openbox pencere başlıkları: düz, koyu, etkin pencerede ince vurgu çizgisi
+    yaz("/usr/share/themes/Fanus/openbox-3/themerc", f'''
+border.width: 2
+padding.width: 8
+padding.height: 5
+window.client.padding.width: 0
+window.handle.width: 0
+window.label.text.justify: center
+window.active.border.color: #{A}
+window.inactive.border.color: #{K}
+window.active.title.bg: flat solid
+window.active.title.bg.color: #{K}
+window.inactive.title.bg: flat solid
+window.inactive.title.bg.color: #{Z}
+window.active.title.separator.color: #{K}
+window.inactive.title.separator.color: #{Z}
+window.active.label.bg: parentrelative
+window.inactive.label.bg: parentrelative
+window.active.label.text.color: #{Y}
+window.inactive.label.text.color: #{S}
+window.active.button.*.bg: parentrelative
+window.inactive.button.*.bg: parentrelative
+window.active.button.unpressed.image.color: #{Y}
+window.active.button.hover.image.color: #{A}
+window.active.button.pressed.image.color: #{A}
+window.active.button.disabled.image.color: #{S}
+window.inactive.button.unpressed.image.color: #{S}
+menu.border.width: 1
+menu.border.color: #{K}
+menu.overlap.x: 0
+menu.items.padding.x: 10
+menu.items.padding.y: 6
+menu.title.bg: flat solid
+menu.title.bg.color: #{K}
+menu.title.text.color: #{Y}
+menu.items.bg: flat solid
+menu.items.bg.color: #{Z}
+menu.items.text.color: #{Y}
+menu.items.disabled.text.color: #{S}
+menu.items.active.bg: flat solid
+menu.items.active.bg.color: #{A}
+menu.items.active.text.color: #{AY}
+osd.border.width: 2
+osd.border.color: #{A}
+osd.bg: flat solid
+osd.bg.color: #{Z}
+osd.label.text.color: #{Y}
+''', sistem=True)
+    k = kok + kaynak
+    if os.path.exists(k):
+        x = open(k).read()
+        x = re.sub(r"(<theme>.*?<name>)[^<]*(</name>)", r"\1Fanus\2", x, count=1, flags=re.S)
+        x = re.sub(r"(<font place=\"[^\"]*\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rubik\g<2>11\g<3>", x)
+        yaz(rc_yolu, x)
+
+def lxqt():
+    openbox(".config/openbox/rc.xml", "/etc/xdg/openbox/rc.xml")
+    yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Papirus-Dark\n[Qt]\nfont=\"Rubik,11,-1,5,50,0,0,0,0,0\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
+    yaz("/etc/xdg/pcmanfm-qt/lxqt/settings.conf", f"[Desktop]\nWallpaper={RESIM}\nWallpaperMode=zoom\nBgColor=#{Z}\nFgColor=#ffffff\nFont=\"Rubik,11,-1,5,50,0,0,0,0,0\"\n[System]\nFallbackIconThemeName=Papirus-Dark\nTerminal=kitty\n", sistem=True)
+    yaz("/etc/xdg/lxqt/session.conf", "[General]\nwindow_manager=openbox\n[Environment]\nGTK_THEME=adw-gtk3-dark\n", sistem=True)
+
+def lxde():
+    openbox(".config/openbox/lxde-rc.xml", "/etc/xdg/openbox/LXDE/rc.xml")
+    yaz("/etc/xdg/pcmanfm/LXDE/pcmanfm.conf", "[config]\nbm_open_method=0\n[ui]\nview_mode=icon\n", sistem=True)
+    yaz(".config/pcmanfm/LXDE/desktop-items-0.conf", f"[*]\nwallpaper_mode=crop\nwallpaper_common=1\nwallpaper={RESIM}\ndesktop_bg=#{Z}\ndesktop_fg=#ffffff\ndesktop_shadow=#000000\ndesktop_font=Rubik 11\nshow_wm_menu=0\nshow_trash=1\n")
+    yaz(".config/lxsession/LXDE/desktop.conf", "[Session]\nwindow_manager=openbox-lxde\npanel/command=lxpanel\npanel/session=LXDE\ndesktop_manager/command=pcmanfm\ndesktop_manager/session=LXDE\npolkit/command=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1\n[GTK]\nsNet/ThemeName=Adwaita-dark\nsNet/IconThemeName=Papirus-Dark\nsGtk/FontName=Rubik 11\n")
+
+def cosmic():
+    C = ".config/cosmic/"
+    yaz(C + "com.system76.CosmicBackground/v1/all", f'(\n    output: "all",\n    source: Path("{RESIM}"),\n    filter_by_theme: false,\n    rotation_frequency: 300,\n    filter_method: Lanczos,\n    scaling_mode: Zoom,\n    sampling_method: Alphanumeric,\n)\n')
+    yaz(C + "com.system76.CosmicBackground/v1/same-on-all", "true\n")
+    f = lambda h: "(red: %.4f, green: %.4f, blue: %.4f)" % tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    yaz(C + "com.system76.CosmicTheme.Dark.Builder/v1/accent", f"Some({f(A)})\n")
+    yaz(C + "com.system76.CosmicComp/v1/xkb_config", f'(\n    rules: "",\n    model: "",\n    layout: "{duzen}",\n    variant: "{cesit}",\n    options: None,\n    repeat_delay: 400,\n    repeat_rate: 30,\n)\n')
+
+# ------------------------------------------------------------ pencere yöneticileri
+def cubuk(calisma):
+    bicim = '"%s": {"format": "{name}", "on-click": "activate"},' % calisma if calisma else ""
+    yaz(".config/waybar/config.jsonc", "{\n" + f"""
+  "layer": "top", "position": "top", "height": 36, "spacing": 4,
+  "modules-left": ["custom/fanus"{', "' + calisma + '"' if calisma else ''}], "modules-center": ["clock"],
+  "modules-right": ["tray", "network", "pulseaudio", "battery", "custom/guc"], {bicim}
+  "custom/fanus": {{"format": "{chr(0xF4F00)}", "tooltip": false, "on-click": "fuzzel"}},
+  "clock": {{"format": "{{:%H:%M}}", "tooltip-format": "{{:%d %B %Y, %A}}"}},
+  "network": {{"format-wifi": "{{essid}}", "format-ethernet": "Kablo", "format-disconnected": "Ağ yok", "on-click": "kitty nmtui"}},
+  "pulseaudio": {{"format": "Ses {{volume}}%", "format-muted": "Sessiz", "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"}},
+  "battery": {{"format": "{chr(0xF4F0B)} {{capacity}}%", "states": {{"az": 20}}}},
+  "custom/guc": {{"format": "Kapat", "tooltip": false, "on-click": "/usr/lib/fanus/guc-menusu"}}
+}}
+""".lstrip())
+    yaz(".config/waybar/style.css", f"""
+* {{ font-family: Rubik, "Fanus Simgeler"; font-size: 14px; border: 0; border-radius: 0; min-height: 0; }}
+window#waybar {{ background: #{Z}; color: #{Y}; }}
+button {{ color: #{S}; padding: 0 9px; border-bottom: 3px solid transparent; }}
+button.active, button.focused {{ color: #{A}; border-bottom-color: #{A}; }}
+button.urgent {{ color: #{H}; }}
+#custom-fanus {{ color: #{A}; font-size: 21px; padding: 0 14px; }}
+#clock {{ font-weight: 500; }}
+#network, #pulseaudio, #battery, #tray, #custom-guc {{ padding: 0 10px; color: #{Y}; }}
+#custom-guc {{ color: #{V}; }}
+#battery.az {{ color: #{H}; }}
+""")
+
+def ortak_wl():
+    yaz(".config/fuzzel/fuzzel.ini", f"[main]\nfont=Rubik:size=12\nicon-theme=Papirus-Dark\nterminal=kitty\nwidth=42\nlines=10\nhorizontal-pad=20\nvertical-pad=16\ninner-pad=8\nprompt=\"\"\n[colors]\nbackground={Z}ff\ntext={Y}ff\nmatch={A}ff\nselection={KA}ff\nselection-text={Y}ff\nselection-match={A}ff\nborder={A}ff\ninput={Y}ff\n[border]\nwidth=2\nradius=8\n")
+    yaz(".config/mako/config", f"font=Rubik 11\nbackground-color=#{Z}\ntext-color=#{Y}\nborder-color=#{A}\nborder-size=2\nborder-radius=8\npadding=12\ndefault-timeout=6000\n[urgency=critical]\nborder-color=#{H}\ndefault-timeout=0\n")
+    yaz(".config/swaylock/config", f"image={RESIM}\nscaling=fill\nfont=Rubik\nindicator-radius=90\nring-color={K}\nkey-hl-color={A}\ninside-color={Z}cc\ntext-color={Y}\nline-color=00000000\nseparator-color=00000000\nring-ver-color={A}\ninside-ver-color={Z}cc\ntext-ver-color={Y}\nring-wrong-color={H}\ninside-wrong-color={Z}cc\ntext-wrong-color={H}\n")
+    yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
+# Oturumla başlayanlar. Bir kez çalışır.
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
+swaybg -m fill -i {RESIM} &
+waybar &
+mako &
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+wl-paste --type text --watch cliphist store &
+swayidle -w timeout 600 'swaylock -f' before-sleep 'swaylock -f' &
+""", 0o755)
+
+SES = [("XF86AudioRaiseVolume", "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), ("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), ("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), ("XF86MonBrightnessUp", "brightnessctl set +5%"), ("XF86MonBrightnessDown", "brightnessctl set 5%-"), ("XF86AudioPlay", "playerctl play-pause"), ("XF86AudioNext", "playerctl next"), ("XF86AudioPrev", "playerctl previous")]
+EKRAN = '''sh -c 'mkdir -p ~/Pictures; grim -g "$(slurp)" ~/Pictures/$(date +%F_%H-%M-%S).png' '''.strip()
+UYG = [("Return", "kitty"), ("t", "kitty"), ("space", "fuzzel"), ("e", "nautilus"), ("w", "firefox"), ("l", "swaylock -f"), ("Escape", "/usr/lib/fanus/guc-menusu")]
+
+def sway():
+    ortak_wl(); cubuk("sway/workspaces")
+    yon = "\n".join(f"bindsym Mod4+{t} focus {d}\nbindsym Mod4+Shift+{t} move {d}" for t, d in (("Left", "left"), ("Right", "right"), ("Up", "up"), ("Down", "down")))
+    calisma = "\n".join(f"bindsym Mod4+{i % 10} workspace number {i}\nbindsym Mod4+Shift+{i % 10} move container to workspace number {i}" for i in range(1, 11))
+    yaz(".config/sway/config", f"""
+# Fanus OS: Sway
+input type:keyboard {{
+    xkb_layout {duzen}
+    {f'xkb_variant {cesit}' if cesit else ''}
+}}
+input type:touchpad {{
+    tap enabled
+    natural_scroll enabled
+}}
+font pango:Rubik 11
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 6
+gaps outer 4
+floating_modifier Mod4 normal
+client.focused #{A} #{A} #{AY} #{A} #{A}
+client.focused_inactive #{K} #{K} #{Y} #{K} #{K}
+client.unfocused #{K} #{Z} #{S} #{K} #{K}
+client.urgent #{H} #{H} #{Z} #{H} #{H}
+{chr(10).join(f'bindsym Mod4+{t} exec {k}' for t, k in UYG)}
+bindsym Mod4+q kill
+bindsym Mod4+f fullscreen
+bindsym Mod4+Mod1+space floating toggle
+bindsym Mod4+Shift+e exit
+bindsym Print exec {EKRAN}
+{chr(10).join(f'bindsym --locked {t} exec {k}' for t, k in SES)}
+{yon}
+{calisma}
+exec ~/.config/fanus/baslat.sh
+""")
+
+def niri():
+    ortak_wl(); cubuk("niri/workspaces")
+    tirnak = lambda k: " ".join('"%s"' % p.replace("~", ev if not kok else "~") for p in k.split())
+    yaz(".config/niri/config.kdl", f"""
+// Fanus OS: Niri
+input {{
+    keyboard {{
+        xkb {{
+            layout "{duzen}"
+            variant "{cesit}"
+        }}
+    }}
+    touchpad {{
+        tap
+        natural-scroll
+    }}
+}}
+layout {{
+    gaps 10
+    default-column-width {{ proportion 0.5; }}
+    focus-ring {{ off; }}
+    border {{
+        width 2
+        active-color "#{A}"
+        inactive-color "#{K}"
+        urgent-color "#{H}"
+    }}
+}}
+prefer-no-csd
+hotkey-overlay {{ skip-at-startup; }}
+window-rule {{
+    geometry-corner-radius 8
+    clip-to-geometry true
+}}
+spawn-sh-at-startup "exec ~/.config/fanus/baslat.sh"
+screenshot-path "~/Pictures/%Y-%m-%d_%H-%M-%S.png"
+binds {{
+{chr(10).join(f'    Mod+{t.capitalize() if len(t) > 1 else t.upper()} {{ spawn-sh "{k}"; }}' for t, k in UYG)}
+    Mod+Q repeat=false {{ close-window; }}
+    Mod+F {{ fullscreen-window; }}
+    Mod+M {{ maximize-column; }}
+    Mod+R {{ switch-preset-column-width; }}
+    Mod+Alt+Space {{ toggle-window-floating; }}
+    Mod+F1 {{ show-hotkey-overlay; }}
+    Mod+Tab {{ toggle-overview; }}
+    Mod+Shift+E {{ quit; }}
+    Print {{ screenshot; }}
+    Mod+Left {{ focus-column-left; }}
+    Mod+Right {{ focus-column-right; }}
+    Mod+Up {{ focus-window-or-workspace-up; }}
+    Mod+Down {{ focus-window-or-workspace-down; }}
+    Mod+Shift+Left {{ move-column-left; }}
+    Mod+Shift+Right {{ move-column-right; }}
+    Mod+Shift+Up {{ move-window-up-or-to-workspace-up; }}
+    Mod+Shift+Down {{ move-window-down-or-to-workspace-down; }}
+{chr(10).join(f'    {t} allow-when-locked=true {{ spawn-sh "{k}"; }}' for t, k in SES)}
+{chr(10).join(f'    Mod+{i} {{ focus-workspace {i}; }}{chr(10)}    Mod+Shift+{i} {{ move-column-to-workspace {i}; }}' for i in range(1, 10))}
+}}
+""")
+
+def mango():
+    ortak_wl(); cubuk("ext/workspaces")
+    yaz(".config/mango/config.conf", f"""
+# Fanus OS: MangoWM
+xkb_rules_layout={duzen}
+xkb_rules_variant={cesit}
+repeat_rate=35
+repeat_delay=300
+tap_to_click=1
+trackpad_natural_scrolling=1
+border_px=2
+border_radius=8
+gap_inner_horizontal=5
+gap_inner_vertical=5
+gap_outer_horizontal=8
+gap_outer_vertical=8
+root_color=0x{Z}ff
+border_color=0x{K}ff
+focus_color=0x{A}ff
+urgent_color=0x{H}ff
+animations=1
+animation_type_open=zoom
+animation_type_close=zoom
+animation_duration_open=260
+animation_duration_close=260
+animation_duration_move=300
+{chr(10).join(f'tag_rule=id:{i},layout_name:tile' for i in range(1, 10))}
+exec_once=~/.config/fanus/baslat.sh
+{chr(10).join(f'bind=SUPER,{t},spawn,{k}' for t, k in UYG)}
+bind=SUPER,q,killclient,
+bind=SUPER,f,togglefullscreen,
+bind=SUPER+ALT,space,togglefloating,
+bind=SUPER+SHIFT,e,quit
+bind=SUPER,Tab,toggleworkspaceoverview,all
+bind=NONE,Print,spawn_shell,{EKRAN}
+{chr(10).join(f'bind=SUPER,{t},focusdir,{t.lower()}{chr(10)}bind=SUPER+SHIFT,{t},move_client,{t.lower()}' for t in ('Left', 'Right', 'Up', 'Down'))}
+{chr(10).join(f'bind=SUPER,{i},view,{i},0{chr(10)}bind=SUPER+SHIFT,{i},tag,{i},0' for i in range(1, 10))}
+{chr(10).join(f'bindl=NONE,{t},spawn,{k}' for t, k in SES)}
+mousebind=SUPER,btn_left,moveresize,curmove
+mousebind=SUPER,btn_right,moveresize,curresize
+""")
+
+def wayfire():
+    ortak_wl(); cubuk(None)
+    tus = lambda t: {"Return": "KEY_ENTER", "space": "KEY_SPACE", "Escape": "KEY_ESC"}.get(t, "KEY_" + t.upper())
+    f = lambda h, a="1.0": "\\#%sFF" % h.upper()
+    yaz(".config/wayfire.ini", f"""
+# Fanus OS: Wayfire
+[core]
+plugins = alpha animate autostart command cube decoration expo fast-switcher foreign-toplevel grid gtk-shell idle move place resize session-lock shortcuts-inhibit switcher vswitch wayfire-shell window-rules wm-actions wobbly zoom
+close_top_view = <super> KEY_Q | <alt> KEY_F4
+vwidth = 3
+vheight = 1
+preferred_decoration_mode = server
+[input]
+xkb_layout = {duzen}
+xkb_variant = {cesit}
+natural_scroll = true
+tap_to_click = true
+[decoration]
+active_color = {f(K)}
+inactive_color = {f(Z)}
+border_size = 3
+title_height = 30
+font = Rubik
+[autostart]
+autostart_wf_shell = false
+fanus = ~/.config/fanus/baslat.sh
+[idle]
+dpms_timeout = 660
+[move]
+activate = <super> BTN_LEFT
+[resize]
+activate = <super> BTN_RIGHT
+[expo]
+toggle = <super> KEY_TAB
+[switcher]
+next_view = <alt> KEY_TAB
+[wm-actions]
+toggle_fullscreen = <super> KEY_F
+[grid]
+slot_l = <super> KEY_LEFT
+slot_r = <super> KEY_RIGHT
+slot_c = <super> KEY_UP
+restore = <super> KEY_DOWN
+[vswitch]
+binding_left = <ctrl> <super> KEY_LEFT
+binding_right = <ctrl> <super> KEY_RIGHT
+{chr(10).join(f'binding_{i} = <super> KEY_{i}' for i in range(1, 4))}
+[command]
+{chr(10).join(f'binding_u{i} = <super> {tus(t)}{chr(10)}command_u{i} = {k}' for i, (t, k) in enumerate(UYG))}
+binding_ekran = KEY_PRINT
+command_ekran = {EKRAN}
+{chr(10).join(f'repeatable_binding_s{i} = {t}{chr(10)}command_s{i} = {k}' for i, (t, k) in enumerate(zip(["KEY_VOLUMEUP", "KEY_VOLUMEDOWN", "KEY_MUTE", "KEY_BRIGHTNESSUP", "KEY_BRIGHTNESSDOWN", "KEY_PLAYPAUSE", "KEY_NEXTSONG", "KEY_PREVIOUSSONG"], [k for _, k in SES])))}
+""")
+
+def umbriel():
+    ortak_wl(); cubuk("ext/workspaces")
+    ad = {"Return": "Return", "space": "Space", "Escape": "Escape"}
+    yaz(".config/umbriel/config.toml", f"""
+# Fanus OS: Umbriel
+[general]
+autostart = ["sh -c ~/.config/fanus/baslat.sh"]
+[input.keyboard]
+layout = "{duzen}"
+variant = "{cesit}"
+[layout]
+extent_presets = [0.333, 0.5, 0.667]
+[keybinds]
+{chr(10).join(f'"Mod+{ad.get(t, t.upper())}" = {{ action = "spawn {k}", repeat = false }}' for t, k in UYG)}
+"Mod+Q" = {{ action = "window-close", repeat = false }}
+"Mod+F" = {{ action = "window-toggle-fullscreen", repeat = false }}
+"Mod+Alt+Space" = {{ action = "window-toggle-floating", repeat = false }}
+"Mod+Tab" = {{ action = "overview-toggle", repeat = false }}
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+E" = "session-quit"
+{chr(10).join(f'"Mod+{d}" = "window-focus-{d.lower()}"' for d in ('Left', 'Right', 'Up', 'Down'))}
+"Mod+Shift+Left" = "column-move-left"
+"Mod+Shift+Right" = "column-move-right"
+"Mod+Shift+Up" = "window-move-up"
+"Mod+Shift+Down" = "window-move-down"
+{chr(10).join(f'"Mod+{i}" = "workspace-switch --index {i}"{chr(10)}"Mod+Shift+{i}" = "window-move-to-workspace --index {i}"' for i in range(1, 10))}
+{chr(10).join(f'"{t}" = {{ action = "spawn {k}", allow_when_locked = true }}' for t, k in SES)}
+""")
+
+def ortak_x11():
+    yaz(".config/rofi/config.rasi", f"""
+configuration {{
+    modes: "drun";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    font: "Rubik 12";
+    drun-display-format: "{{name}}";
+}}
+* {{ background-color: transparent; text-color: #{Y}; }}
+window {{ width: 520px; background-color: #{Z}; border: 2px; border-color: #{A}; border-radius: 8px; padding: 16px; }}
+inputbar {{ padding: 4px 6px 12px; }}
+listview {{ lines: 9; spacing: 2px; }}
+element {{ padding: 7px 8px; border-radius: 6px; }}
+element selected {{ background-color: #{KA}; }}
+element-icon {{ size: 26px; margin: 0 10px 0 0; }}
+element-text {{ vertical-align: 0.5; }}
+""")
+    yaz(".config/dunst/dunstrc", f'[global]\nfont = Rubik 11\nframe_width = 2\nframe_color = "#{A}"\ncorner_radius = 8\npadding = 12\nhorizontal_padding = 14\noffset = (12, 48)\nicon_theme = Papirus-Dark\n[urgency_low]\nbackground = "#{Z}"\nforeground = "#{S}"\n[urgency_normal]\nbackground = "#{Z}"\nforeground = "#{Y}"\n[urgency_critical]\nbackground = "#{Z}"\nforeground = "#{Y}"\nframe_color = "#{H}"\n')
+    yaz(".config/picom.conf", 'backend = "xrender";\nvsync = true;\nshadow = false;\nfading = true;\nfade-delta = 5;\ncorner-radius = 0;\n')
+    yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
+setxkbmap {duzen} {cesit}
+picom -b
+feh --no-fehbg --bg-fill {RESIM}
+dunst &
+/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
+xss-lock -- i3lock -n -f -c {Z} &
+command -v polybar >/dev/null && [ "$1" = cubuk ] && polybar fanus &
+""", 0o755)
+
+UYG_X = [("Return", "kitty"), ("t", "kitty"), ("space", "rofi -show drun"), ("e", "nautilus"), ("w", "firefox"), ("l", "loginctl lock-session"), ("Escape", "/usr/lib/fanus/guc-menusu")]
+EKRAN_X = "sh -c 'mkdir -p ~/Pictures; maim -s ~/Pictures/$(date +%F_%H-%M-%S).png'"
+
+def i3():
+    ortak_x11()
+    yaz(".config/polybar/config.ini", f"""
+[bar/fanus]
+width = 100%
+height = 34
+background = #{Z}
+foreground = #{Y}
+padding = 1
+module-margin = 1
+font-0 = Rubik:size=11;3
+font-1 = Fanus Simgeler:size=15;4
+modules-left = fanus i3
+modules-center = saat
+modules-right = tray ses pil guc
+cursor-click = pointer
+[module/fanus]
+type = custom/text
+label = " {chr(0xF4F00)} "
+label-foreground = #{A}
+click-left = rofi -show drun
+[module/i3]
+type = internal/i3
+label-focused = %name%
+label-focused-foreground = #{A}
+label-focused-underline = #{A}
+label-focused-padding = 1
+label-unfocused = %name%
+label-unfocused-foreground = #{S}
+label-unfocused-padding = 1
+label-urgent = %name%
+label-urgent-foreground = #{H}
+label-urgent-padding = 1
+[module/saat]
+type = internal/date
+date = %H:%M
+[module/tray]
+type = internal/tray
+[module/ses]
+type = internal/pulseaudio
+format-volume = <label-volume>
+label-volume = Ses %percentage%%
+label-muted = Sessiz
+[module/pil]
+type = internal/battery
+label-charging = {chr(0xF4F0B)} %percentage%%
+label-discharging = {chr(0xF4F0B)} %percentage%%
+label-full = {chr(0xF4F0B)} %percentage%%
+[module/guc]
+type = custom/text
+label = Kapat
+label-foreground = #{V}
+click-left = /usr/lib/fanus/guc-menusu
+""")
+    yaz(".config/i3/config", f"""
+# Fanus OS: i3
+font pango:Rubik 11
+default_border pixel 2
+default_floating_border pixel 2
+gaps inner 6
+floating_modifier Mod4
+client.focused #{A} #{A} #{AY} #{A} #{A}
+client.focused_inactive #{K} #{K} #{Y} #{K} #{K}
+client.unfocused #{K} #{Z} #{S} #{K} #{K}
+client.urgent #{H} #{H} #{Z} #{H} #{H}
+{chr(10).join(f'bindsym Mod4+{t} exec --no-startup-id {k}' for t, k in UYG_X)}
+bindsym Mod4+q kill
+bindsym Mod4+f fullscreen toggle
+bindsym Mod4+Mod1+space floating toggle
+bindsym Mod4+Shift+e exit
+bindsym Mod4+Shift+r restart
+bindsym Print exec --no-startup-id {EKRAN_X}
+{chr(10).join(f'bindsym {t} exec --no-startup-id {k}' for t, k in SES)}
+{chr(10).join(f'bindsym Mod4+{t} focus {t.lower()}{chr(10)}bindsym Mod4+Shift+{t} move {t.lower()}' for t in ('Left', 'Right', 'Up', 'Down'))}
+{chr(10).join(f'bindsym Mod4+{i % 10} workspace number {i}{chr(10)}bindsym Mod4+Shift+{i % 10} move container to workspace number {i}' for i in range(1, 11))}
+exec --no-startup-id ~/.config/fanus/baslat.sh cubuk
+""")
+
+def qtile():
+    ortak_x11()
+    yaz(".config/qtile/config.py", f'''
+# Fanus OS: Qtile
+import os, subprocess
+from libqtile import bar, hook, layout, widget
+from libqtile.config import Click, Drag, Group, Key, Match, Screen
+from libqtile.lazy import lazy
+
+ANA, ZEMIN, KART, YAZI, SONUK, VURGU, HATA = "#{A}", "#{Z}", "#{K}", "#{Y}", "#{S}", "#{V}", "#{H}"
+M = "mod4"
+keys = [Key([M], t, lazy.spawn(k)) for t, k in {UYG_X!r}]
+keys += [Key([], t, lazy.spawn(k)) for t, k in {SES!r}]
+keys += [
+    Key([M], "q", lazy.window.kill()), Key([M], "f", lazy.window.toggle_fullscreen()), Key([M, "mod1"], "space", lazy.window.toggle_floating()),
+    Key([M], "Tab", lazy.next_layout()), Key([M, "shift"], "r", lazy.reload_config()), Key([M, "shift"], "e", lazy.shutdown()),
+    Key([], "Print", lazy.spawn({EKRAN_X!r})),
+]
+for t, y in (("Left", "left"), ("Right", "right"), ("Up", "up"), ("Down", "down")):
+    keys += [Key([M], t, getattr(lazy.layout, y)()), Key([M, "shift"], t, getattr(lazy.layout, "shuffle_" + y)())]
+groups = [Group(str(i)) for i in range(1, 10)]
+for g in groups:
+    keys += [Key([M], g.name, lazy.group[g.name].toscreen()), Key([M, "shift"], g.name, lazy.window.togroup(g.name))]
+kenar = dict(border_width=2, margin=6, border_focus=ANA, border_normal=KART)
+layouts = [layout.Columns(**kenar), layout.MonadTall(**kenar), layout.Max(margin=6)]
+floating_layout = layout.Floating(border_focus=ANA, border_normal=KART, border_width=2, float_rules=[*layout.Floating.default_float_rules, Match(title="pinentry")])
+mouse = [Drag([M], "Button1", lazy.window.set_position_floating(), start=lazy.window.get_position()), Drag([M], "Button3", lazy.window.set_size_floating(), start=lazy.window.get_size()), Click([M], "Button2", lazy.window.bring_to_front())]
+widget_defaults = dict(font="Rubik", fontsize=14, padding=8, foreground=YAZI)
+screens = [Screen(wallpaper="{RESIM}", wallpaper_mode="fill", top=bar.Bar([
+    widget.TextBox("{chr(0xF4F00)}", font="Fanus Simgeler", fontsize=22, foreground=ANA, mouse_callbacks={{"Button1": lazy.spawn("rofi -show drun")}}),
+    widget.GroupBox(highlight_method="line", highlight_color=[ZEMIN, ZEMIN], this_current_screen_border=ANA, active=YAZI, inactive=SONUK, urgent_text=HATA, disable_drag=True),
+    widget.Spacer(), widget.Clock(format="%H:%M"), widget.Spacer(), widget.Systray(),
+    widget.TextBox("Kapat", foreground=VURGU, mouse_callbacks={{"Button1": lazy.spawn("/usr/lib/fanus/guc-menusu")}}),
+], 36, background=ZEMIN))]
+auto_fullscreen = True
+focus_on_window_activation = "smart"
+wmname = "LG3D"
+
+@hook.subscribe.startup_once
+def basla(): subprocess.Popen([os.path.expanduser("~/.config/fanus/baslat.sh")])
+''')
+
+def main():
+    yaz("/usr/lib/fanus/guc-menusu", '''#!/bin/sh
+# Kapatma menüsü: Wayland'de fuzzel, X11'de rofi
+case "$LANG" in tr*) l="Kilitle\\nUyut\\nOturumu kapat\\nYeniden başlat\\nKapat" ;; *) l="Lock\\nSleep\\nLog out\\nRestart\\nShut down" ;; esac
+if [ -n "$WAYLAND_DISPLAY" ]; then s="$(printf "$l" | fuzzel --dmenu --index --lines 5 --width 20)"; else s="$(printf "$l" | rofi -dmenu -format i -l 5)"; fi
+case "$s" in 0) loginctl lock-session; [ -n "$WAYLAND_DISPLAY" ] && swaylock -f ;; 1) systemctl suspend ;; 2) loginctl terminate-session "$XDG_SESSION_ID" ;; 3) systemctl reboot ;; 4) systemctl poweroff ;; esac
+''', 0o755, True)
+    ortak(); {"gnome": gnome, "kde": kde, "cosmic": cosmic, "cinnamon": cinnamon, "xfce": xfce, "lxqt": lxqt, "lxde": lxde, "sway": sway, "niri": niri, "mango": mango, "wayfire": wayfire, "umbriel": umbriel, "i3": i3, "qtile": qtile}.get(m, lambda: None)()
+    print("\n".join(yazilan))
+main()

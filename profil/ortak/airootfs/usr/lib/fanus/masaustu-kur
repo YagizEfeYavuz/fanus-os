@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Bir masaüstünü depolardan kurar, Fanus görünümünü verir ve giriş ekranında öne alır. Root ister, internet ister.
+#   masaustu-kur <masaüstü> <manzara> <kullanıcı>
+set -euo pipefail
+ad="$1" manzara="$2" kisi="$3"
+. /usr/share/fanus/masaustu/liste.sh
+ev="$(getent passwd "$kisi" | cut -d: -f6)"
+if [[ $ad == hypr ]]; then oturum=hyprland
+else
+    [[ -n ${PAKET[$ad]:-} ]] || { echo "bilinmeyen masaüstü: $ad" >&2; exit 2; }
+    # shellcheck disable=SC2086
+    pacman -Syu --noconfirm --needed ${PAKET[$ad]} adw-gtk-theme papirus-icon-theme $([[ $ad == gnome ]] && echo gnome-shell-extension-dash-to-dock)
+    oturum="${OTURUM[$ad]}"
+    duzen="$(sed -nE 's/.*"XkbLayout"[[:space:]]+"([^"]*)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
+    cesit="$(sed -nE 's/.*"XkbVariant"[[:space:]]+"([^"]*)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
+    /usr/lib/fanus/masaustu-gorunum "$ad" "$manzara" "$ev" "${duzen:-tr}" "$cesit" | while IFS= read -r f; do
+        [[ $f != "$ev"/* ]] || { d="$f"; while [[ $d != "$ev" ]]; do chown -h "$kisi:" "$d"; d="$(dirname "$d")"; done; }
+    done
+    command -v dconf >/dev/null && dconf update
+    # GDM ve LightDM gelse de giriş ekranı Fanus'unkidir.
+    systemctl disable gdm lightdm cosmic-greeter plasmalogin >/dev/null 2>&1 || true
+    systemctl enable -f sddm >/dev/null 2>&1
+fi
+for t in wayland-sessions xsessions; do
+    f="/usr/share/$t/$oturum.desktop"
+    [[ -e $f ]] || continue
+    mkdir -p /var/lib/sddm; printf '[Last]\nSession=%s\nUser=%s\n' "$f" "$kisi" >/var/lib/sddm/state.conf; chown sddm: /var/lib/sddm /var/lib/sddm/state.conf 2>/dev/null || true
+    exit 0
+done
+echo "oturum dosyası yok: $oturum" >&2; exit 1

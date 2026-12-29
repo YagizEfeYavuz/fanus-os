@@ -23,9 +23,7 @@ if [[ -z $kok ]]; then
     pacman -U --hookdir "$kanca" --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
     rm -rf /usr/share/fanus/paketler
     # Yalnızca canlı ortamda ve kurulumda gerekenler. Başka bir paket istiyorsa kalır.
-    for p in webkitgtk-6.0 python-gobject arch-install-scripts mkinitcpio-archiso syslinux squashfs-tools; do
-        pacman -Rns --hookdir "$kanca" --noconfirm "$p" >/dev/null 2>&1 || true
-    done
+    pacman -Rnsu --hookdir "$kanca" --noconfirm webkitgtk-6.0 python-gobject arch-install-scripts mkinitcpio-archiso syslinux squashfs-tools || true
     rm -rf "$kanca" /usr/lib/fanus/kur /usr/lib/fanus/kurucu /usr/share/fanus/kurucu
     systemctl disable fanus-ekran.service >/dev/null 2>&1 || true
     rm -f /etc/systemd/system/fanus-ekran.service
