@@ -147,7 +147,7 @@ stage {{ font-family: Rubik; }}
 # ------------------------------------------------------------ KDE Plasma
 def kde():
     renk = open(RENK + "/Fanus.colors").read(); yaz("/usr/share/color-schemes/Fanus.colors", renk, sistem=True)
-    yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0\n", 1)
+    yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n", 1)
         + "[Icons]\nTheme=Papirus-Dark\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
     yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n", sistem=True)
     yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=none\nTheme=None\n", sistem=True)
@@ -247,8 +247,8 @@ osd.label.text.color: #{Y}
 
 def lxqt():
     openbox(".config/openbox/rc.xml", "/etc/xdg/openbox/rc.xml")
-    yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Papirus-Dark\n[Qt]\nfont=\"Rubik,11,-1,5,50,0,0,0,0,0\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
-    yaz("/etc/xdg/pcmanfm-qt/lxqt/settings.conf", f"[Desktop]\nWallpaper={RESIM}\nWallpaperMode=zoom\nBgColor=#{Z}\nFgColor=#ffffff\nFont=\"Rubik,11,-1,5,50,0,0,0,0,0\"\n[System]\nFallbackIconThemeName=Papirus-Dark\nTerminal=kitty\n", sistem=True)
+    yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Papirus-Dark\n[Qt]\nfont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
+    yaz("/etc/xdg/pcmanfm-qt/lxqt/settings.conf", f"[Desktop]\nWallpaper={RESIM}\nWallpaperMode=zoom\nBgColor=#{Z}\nFgColor=#ffffff\nFont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\n[System]\nFallbackIconThemeName=Papirus-Dark\nTerminal=kitty\n", sistem=True)
     yaz("/etc/xdg/lxqt/session.conf", "[General]\nwindow_manager=openbox\n[Environment]\nGTK_THEME=adw-gtk3-dark\n", sistem=True)
 
 def lxde():

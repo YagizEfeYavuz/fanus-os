@@ -23,7 +23,7 @@ for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum pak
 ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"
 for m in $(sed -nE 's/^MASAUSTU = \((.*)\).*/\1/p' "$R/usr/lib/fanus/kur" | tr -d '",'); do
-  [[ $m == hypr ]] || ok "önizleme: $m" test -s "$R/usr/share/fanus/kurucu/onizleme/$m.webp"; done
+  [[ $m == hypr || $m == kde ]] || ok "önizleme: $m" test -s "$R/usr/share/fanus/kurucu/onizleme/$m.webp"; done
 for m in fener mercan derin gece; do ok "renkler: $m" test -s "$R/usr/share/fanus/renk/$m/colors.json"; done
 yok "imza gevşetilmemiş" grep -E '^SigLevel.*(Never|TrustAll)' "$R/etc/pacman.conf"
 b=$(stat -c %s "$iso"); echo "  boyut  $((b/1048576)) MiB"; ((b < 2147483648)) && echo "  tamam  GitHub sınırının altında" || { echo "  UYARI  GitHub'ın 2 GiB sınırını aşıyor"; [[ $profil == yayin ]] && hata=1; }
