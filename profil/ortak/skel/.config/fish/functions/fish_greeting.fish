@@ -27,6 +27,6 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
     fastfetch -c $HOME/.config/fastfetch/fanus-$__fanus_dil.jsonc --logo-type file-raw --logo $hazir \
         --color-keys "#$__fanus_p[1]" --color-title "#$__fanus_p[3]" 2>/dev/null
     set -l ipucu 'Kısayollar: Süper + F1    Yardım: yardim'
-    test $__fanus_dil = en; and set ipucu 'Shortcuts: Super + F1    Help: yardim'
+    test $__fanus_dil = en; and set ipucu 'Shortcuts: Super + F1    Help: fanus'
     printf '\n  %s%s%s\n\n' (set_color $__fanus_p[4]) $ipucu (set_color normal)
 end

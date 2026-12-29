@@ -40,7 +40,7 @@ Bundan sonraki kararlar aksi yazmadıkça bizim önerimizdir; hepsi değiştiril
 - **Disk:** Btrfs, Snapper ile her güncellemeden önce anlık görüntü.
 - **Kabuk:** Fanusshell'in starship istemi kurulur (bash, zsh, fish). Fanusshell'in eski adı "fishy"dir; o yapılandırma bugünkü Fanusshell'in kendisidir. Depoda fish kabuğu için ayrı bir ayar dosyası yok.
 - **Güncelleme:** `pacman -Syu`. Fanus paketleri (tema, uygulama, kurucu) GitHub Releases üzerindeki küçük, imzalı bir pacman deposundan gelir.
-- **Giriş ekranı:** Üç masaüstünde de Fanusshell'in SDDM teması.
+- **Giriş ekranı:** Fanusshell'in SDDM teması. Yalnızca GNOME, ekran kilidi GDM istediği için GDM ile gelir.
 
 ## Masaüstleri
 
@@ -56,7 +56,7 @@ Kurulumda biri seçilir, diğerleri sonradan Fanus Merkez'den eklenir. Ortak dil
 
 Liste, CachyOS kurucusunun (`cachyos-calamares-next` 3.4.2-16) 17 masaüstüyle aynıdır. Ayar dosyalarını CachyOS'tan kopyalamayız, kendimiz yazarız.
 
-**Önizlemeler:** Sabit görüntü değil, kısa hareketli önizleme (kullanıcının kararı): 4-5 saniye, 30 FPS, sessiz, döngülü. Taslakta her masaüstünün kendi çizilmiş animasyonu var. Yayında kendi derlediğimiz sistemden alınan kayıtlar kullanılır. Yalnızca görünür olanlar oynar; "hareketi azalt" açıksa ilk kare durur.
+**Önizlemeler:** Sabit görüntü değil, kısa hareketli önizleme (kullanıcının kararı): 4-5 saniye, 30 FPS, sessiz, döngülü. Kendi temamızla açtığımız masaüstlerinin gerçek kayıtları (`kurucu/onizleme`) kullanılır; kaydı olmayanlar çizimle gösterilir. Yalnızca görünür olanlar oynar; "hareketi azalt" açıksa ilk kare durur.
 
 **Yayın kuralı:** Bir masaüstü, sanal makinede kurulup açıldığı ve oturum açtığı doğrulanmadan kurucuda görünmez. 17'si aynı anda değil, hazır oldukça eklenir.
 
@@ -66,9 +66,9 @@ Liste, CachyOS kurucusunun (`cachyos-calamares-next` 3.4.2-16) 17 masaüstüyle 
 
 Adımlar: dil, klavye, disk, hesap, masaüstü, görünüm, özet, kurulum, bitti. Canlı oturumda Fanusshell masaüstü açılır, kurucu pencere ortadadır, "Kurmadan dene" pencereyi kapatır.
 
-- **Arayüz:** QML ile kendi kurucumuz, taslaktaki animasyonlarla. Animasyonlar "hareketi azalt" ayarına uyar.
+- **Arayüz:** Kendi kurucumuz (GTK4 + WebKitGTK penceresi, taslakla aynı `kurucu/index.html`). Animasyonlar "hareketi azalt" ayarına uyar.
 - **Disk işleri:** `sfdisk`, `ntfsresize`, `cryptsetup`, `mkfs.btrfs` gibi standart araçlar. Özet onaylanana kadar diske yazılmaz. Silinecek disk adı ve boyutuyla gösterilir.
-- **Sıra:** İlk ISO'da CachyOS deposundaki Calamares, Fanus görünümüyle kullanılır. Kendi kurucumuz sanal makinedeki disk testlerini geçince onun yerini alır.
+- **Calamares yok.** Kullanıcının isteğiyle ("Calamares yerine sen kurulum ekranı yap") baştan kendi kurucumuz kullanılır. Yetki isteyen işleri küçük ve ayrı bir program (`/usr/lib/fanus/kur`) yapar.
 - **"Windows'un yanına kur"** ayrı testlerini geçmeden yayınlanmaz.
 - **Hata olursa:** kurulum durur, ne olduğu düz bir cümleyle yazılır, günlük USB'ye kaydedilebilir.
 
@@ -80,11 +80,10 @@ Adımlar: dil, klavye, disk, hesap, masaüstü, görünüm, özet, kurulum, bitt
 
 ## Özgün uygulamalar
 
-- **Fanus Merkez:** ilk açılış turu, güncelleme, sürücüler, masaüstü ekleme.
-- **Fanus Zaman:** anlık görüntüleri gün gün listeler, seçilene döndürür.
+- **Fanus Merkez:** ilk açılışta karşılama, güncelleme, dönüş noktaları, masaüstü ekleme. Ayrı düşünülen "Fanus Zaman" bunun "Geri dön" sayfası oldu; iki pencere gereksizdi.
 - **Fanus Müzik:** `kplay-gui`. Sesi YouTube'dan aldığı için yalnızca kişisel ISO'da.
 
-İlk ikisi üç masaüstünde de çalışır, Türkçe ve İngilizcedir.
+Fanus Merkez bütün masaüstlerinde çalışır, Türkçe ve İngilizcedir.
 
 ## Duvar kâğıtları
 

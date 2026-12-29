@@ -24,7 +24,7 @@ The installer is our own: language, keyboard, disk, account, desktop, view, summ
 
 - The **Fanusshell** desktop in the colours of the view you pick; the boot menu (Limine), boot animation and login screen use the same view.
 - **Fanus Center:** updates, restore points, more desktops.
-- The **fish** shell with colours from the wallpaper and icons drawn for this project. Type `yardim` for help.
+- The **fish** shell with colours from the wallpaper and icons drawn for this project. Type `fanus` for help.
 - Btrfs and Snapper: a restore point before every update. If the system will not start, choose an earlier one under Snapshots in the boot menu.
 
 ## Build the ISO
