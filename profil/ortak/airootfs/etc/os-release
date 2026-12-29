@@ -1,0 +1,8 @@
+NAME="Fanus OS"
+PRETTY_NAME="Fanus OS"
+ID=fanus
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;208;188;255"
+HOME_URL="https://github.com/YagizEfeYavuz/Fanusshell"
+LOGO=fanus

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Zayıf ya da 3B desteği olmayan ekran kartında Fanusshell'in bulanıklığını kapalı başlatır.
+#   ekran-ayari <ev klasörü> ["lspci -n" çıktısı]
+# Kullanıcının look.lua dosyası varsa dokunmaz; bulanıklık Ayarlar'dan açılabilir.
+set -euo pipefail
+home="$1" look="$1/.config/hypr/look.lua"
+[[ -e $look ]] && exit 0
+pci="${2-$(lspci -n 2>/dev/null || true)}"
+gpu="$(grep -E '(^| )03[0-9a-f]{2}: ' <<<"$pci" || true)"
+[[ -n $gpu ]] || gpu="$pci"
+# Intel GT1 (UHD 610 ve benzeri), eski Intel ve sanal makine kartları.
+weak='8086:(3ea1|3ea4|3e90|3e93|3e99|3e9c|5902|5906|590a|590b|1902|1906|190b|9b21|9ba2|9ba5|9ba8|9baa|9bac|3184|3185|5a84|5a85|22b0|22b1|0f3[01])|1af4:|1b36:|1234:|15ad:|80ee:'
+strong='10de:|1002:'
+grep -qiE "$weak" <<<"$gpu" || exit 0
+grep -qiE "$strong" <<<"$gpu" && exit 0
+mkdir -p -- "$(dirname -- "$look")"
+printf -- '-- Zayıf ekran kartı için kuruldu; Ayarlar penceresinden değiştirilebilir.\nreturn {\n    blur = false,\n}\n' >"$look"
+chown --reference="$home" -- "$look"
