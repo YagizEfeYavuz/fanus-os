@@ -8,17 +8,25 @@ if grep -q '^fanus:x:1000:' "$kok/etc/passwd"; then
     sed -i '/^fanus:/d' "$kok"/etc/{passwd,shadow,group,gshadow}
     sed -i -E 's/([:,])fanus(,|$)/\1\2/; s/,,/,/; s/:,/:/; s/,$//' "$kok"/etc/{group,gshadow}
     [[ ! -f $kok/etc/subuid ]] || sed -i '/^fanus:/d' "$kok/etc/subuid" "$kok/etc/subgid"
-    rm -rf -- "${kok:?}/home/fanus" 2>/dev/null || rm -rf -- "$kok/home/fanus"
+    rm -rf -- "$kok/home/fanus"
 fi
 rm -f -- "$kok/etc/sddm.conf.d/canli.conf" "$kok/etc/sudoers.d/canli" "$kok/etc/polkit-1/rules.d/49-canli.rules" \
     "$kok/etc/mkinitcpio.conf.d/archiso.conf" "$kok/usr/share/applications/fanus-kur.desktop"
 if [[ -z $kok ]]; then
     [[ -s /etc/pacman.d/gnupg/pubring.gpg || -s /etc/pacman.d/gnupg/pubring.kbx ]] || { pacman-key --init; pacman-key --populate; }
     mkdir -p /etc/default
-    pacman -U --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
+    # Açılış kaydı ve initramfs en sonda bir kez yazılır; ara adımlarda bu kancalar susturulur.
+    kanca="$(mktemp -d)"
+    for k in 60-limine-mkinitcpio-remove-pre 60-mkinitcpio-remove 80-limine-efi-deploy 90-limine-mkinitcpio-remove-post 90-mkinitcpio-install 05-snap-pac-pre zz-snap-pac-post 10-limine-snapper-lock; do
+        ln -s /dev/null "$kanca/$k.hook"
+    done
+    pacman -U --hookdir "$kanca" --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
     rm -rf /usr/share/fanus/paketler
-    # Kurucu canlı ortamda çalışıyor; kurulan sistemde yeri yok.
-    pacman -Rns --noconfirm cachyos-calamares-next
-    rm -rf /etc/calamares /usr/lib/fanus/kurucu /etc/systemd/system/graphical.target.wants/fanus-ekran.service /etc/systemd/system/fanus-ekran.service
-    sed -i -e '/^# Kurucunun ayarları/d' -e '/^NoExtract *= etc\/calamares/d' /etc/pacman.conf
+    # Yalnızca canlı ortamda ve kurulumda gerekenler. Başka bir paket istiyorsa kalır.
+    for p in webkitgtk-6.0 python-gobject arch-install-scripts mkinitcpio-archiso syslinux squashfs-tools; do
+        pacman -Rns --hookdir "$kanca" --noconfirm "$p" >/dev/null 2>&1 || true
+    done
+    rm -rf "$kanca" /usr/lib/fanus/kur /usr/lib/fanus/kurucu /usr/share/fanus/kurucu
+    systemctl disable fanus-ekran.service >/dev/null 2>&1 || true
+    rm -f /etc/systemd/system/fanus-ekran.service
 fi

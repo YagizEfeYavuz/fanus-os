@@ -8,7 +8,6 @@ kur() { # $1 düzen, $2 çeşit, $3 LANG
     touch "$tmp/k/etc/sddm.conf.d/canli.conf" "$tmp/k/etc/sudoers.d/canli" "$tmp/k/etc/mkinitcpio.conf.d/archiso.conf"; cp "$L/ekran-ayari" "$tmp/k/usr/lib/fanus/"
     printf 'Section "InputClass"\n    Option "XkbLayout" "%s"\n    Option "XkbVariant" "%s"\nEndSection\n' "$1" "$2" >"$tmp/k/etc/X11/xorg.conf.d/00-keyboard.conf"
     echo "LANG=$3" >"$tmp/k/etc/locale.conf"; printf '[General]\nlang=tr\n' >"$tmp/k/usr/share/sddm/themes/fanusshell/theme.conf.user"
-    printf 'timeout: 5\n\ncomment: machine-id=abc\n/+CachyOS\n' >"$tmp/k/boot/limine.conf"; echo 'ESP_PATH="/boot"' >"$tmp/k/etc/default/limine"
     bash "$L/kurulum-basi" "$tmp/k" && echo 'deniz:x:1000:1000::/home/deniz:/bin/bash' >>"$tmp/k/etc/passwd" && FANUS_LSPCI="00:02.0 0300: 8086:3ea1" bash "$L/kurulum-sonu" "$tmp/k"
 }
 K="$tmp/k/home/deniz/.config/hypr/keyboard.lua"
@@ -18,10 +17,16 @@ for f in etc/sddm.conf.d/canli.conf etc/sudoers.d/canli etc/mkinitcpio.conf.d/ar
 yok "canlı kullanıcı yok" grep -w fanus "$tmp/k/etc/passwd" "$tmp/k/etc/shadow" "$tmp/k/etc/group" "$tmp/k/etc/gshadow"
 ok "diğer üyeler kalır" grep -x "video:x:985:a,b" "$tmp/k/etc/group"
 ok "zayıf kartta bulanıklık kapalı" grep -x '    blur = false,' "$tmp/k/home/deniz/.config/hypr/look.lua"
-ok "açılış menüsü adı" grep -x '/+Fanus OS' "$tmp/k/boot/limine.conf"; yok "CachyOS adı kalmaz" grep CachyOS "$tmp/k/boot/limine.conf"
 once="$(cd "$tmp/k" && find . -type f -exec sha256sum {} + | sort)"; FANUS_LSPCI="00:02.0 0300: 8086:3ea1" bash "$L/kurulum-sonu" "$tmp/k"
 ok "ikinci çalıştırma aynı sonuç" test "$once" = "$(cd "$tmp/k" && find . -type f -exec sha256sum {} + | sort)"
 kur us "" en_US.UTF-8; ok "ABD klavyesi" grep -x 'return { layout = "us", variant = "" }' "$K"; ok "giriş ekranı İngilizce" grep -x lang=en "$tmp/k/usr/share/sddm/themes/fanusshell/theme.conf.user"
 kur 'tr"; os.execute("x' "" tr_TR.UTF-8; ok "bozuk düzen koda dönüşmez" grep -x 'return { layout = "tr", variant = "" }' "$K"
-if python3 -c 'import yaml' 2>/dev/null; then for f in "$kok"/profil/ortak/airootfs/usr/share/fanus/calamares/{settings.conf,modules/*.conf,branding/fanus/branding.desc}; do ok "yaml $(basename "$f")" python3 -c 'import sys,yaml; yaml.safe_load(open(sys.argv[1]))' "$f"; done; else echo "  ATLANDI yaml denetimi (python-yaml yok)"; fi
+# Seçilen manzara
+mkdir -p "$tmp/k/home/deniz/.local/state/fanusshell" "$tmp/k/usr/share/fanus/giris" "$tmp/k/usr/share/backgrounds/fanus" "$tmp/k/usr/share/plymouth/themes/fanus-mercan"
+printf '[General]\nprimary=#abc\nlang=tr\n' >"$tmp/k/usr/share/fanus/giris/mercan.conf"; echo resim >"$tmp/k/usr/share/backgrounds/fanus/mercan.jpg"
+FANUS_DUVAR=mercan FANUS_LSPCI="00:02.0 0300: 8086:3ea1" bash "$L/kurulum-sonu" "$tmp/k"
+ok "masaüstü resmi" test "$(readlink "$tmp/k/home/deniz/.local/state/fanusshell/current-wallpaper")" = /home/deniz/.local/share/fanusshell/wallpapers/mercan.jpg
+ok "giriş ekranı renkleri" grep -x 'primary=#abc' "$tmp/k/usr/share/sddm/themes/fanusshell/theme.conf.user"; ok "açılış animasyonu" grep -x 'Theme=fanus-mercan' "$tmp/k/etc/plymouth/plymouthd.conf"
+FANUS_DUVAR='../x' FANUS_LSPCI="x" bash "$L/kurulum-sonu" "$tmp/k"; ok "geçersiz manzara yok sayılır" grep -x 'Theme=fanus-mercan' "$tmp/k/etc/plymouth/plymouthd.conf"
+yok "kök dosya sisteminde :? tuzağı yok" grep -F ':?}' "$L/kurulum-basi" "$L/kurulum-sonu"
 exit $hata

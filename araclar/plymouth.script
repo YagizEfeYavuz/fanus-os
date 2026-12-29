@@ -1,0 +1,49 @@
+# Fanus OS açılış ekranı: fanus, açılış ilerledikçe dolar.
+Window.SetBackgroundTopColor(@ZEMIN@);
+Window.SetBackgroundBottomColor(@ZEMIN@);
+
+for (i = 0; i < 52; i++) kare[i] = Image("kare-" + i + ".png");
+en = Window.GetWidth(); boy = Window.GetHeight();
+fanus = Sprite(kare[0]);
+fanus.SetPosition(en / 2 - kare[0].GetWidth() / 2, boy / 2 - kare[0].GetHeight() / 2 - 30, 10);
+
+hedef = 0; seviye = 0; an = 0;
+
+fun yenile() {
+    an++;
+    seviye += (hedef - seviye) * 0.06;
+    if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot") seviye = Math.Max(0, 12 - an / 8);
+    fanus.SetImage(kare[Math.Int(Math.Min(12, seviye)) * 4 + Math.Int(an / 9) % 4]);
+}
+Plymouth.SetRefreshFunction(yenile);
+
+fun ilerleme(sure, oran) { hedef = Math.Min(12, oran * 13); }
+Plymouth.SetBootProgressFunction(ilerleme);
+
+# Şifreli disk: parola kutusu
+kutu_resim = Image("kutu.png"); nokta_resim = Image("nokta.png");
+kutu = Sprite(); yazi = Sprite();
+for (i = 0; i < 20; i++) nokta[i] = Sprite();
+
+fun temizle() {
+    kutu.SetImage(NULL); yazi.SetImage(NULL);
+    for (i = 0; i < 20; i++) nokta[i].SetImage(NULL);
+}
+fun parola(soru, adet) {
+    y = boy / 2 + 170;
+    kutu.SetImage(kutu_resim); kutu.SetPosition(en / 2 - kutu_resim.GetWidth() / 2, y, 20);
+    m = Image.Text(soru, 0.12, 0.11, 0.14); yazi.SetImage(m); yazi.SetPosition(en / 2 - m.GetWidth() / 2, y + 62, 20);
+    n = Math.Min(20, adet);
+    for (i = 0; i < 20; i++) {
+        if (i < n) { nokta[i].SetImage(nokta_resim); nokta[i].SetPosition(en / 2 - n * 8 + i * 16, y + 18, 30); }
+        else nokta[i].SetImage(NULL);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(parola);
+Plymouth.SetDisplayNormalFunction(temizle);
+
+mesaj = Sprite();
+fun goster(m) { r = Image.Text(m, 0.12, 0.11, 0.14); mesaj.SetImage(r); mesaj.SetPosition(en / 2 - r.GetWidth() / 2, boy - 80, 20); }
+fun gizle(m) { mesaj.SetImage(NULL); }
+Plymouth.SetDisplayMessageFunction(goster);
+Plymouth.SetHideMessageFunction(gizle);

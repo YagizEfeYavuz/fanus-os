@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Fanus OS kurucusunun arka ucu. Root çalışır, ekranla JSON konuşur.
+
+  kur diskler          kurulabilecek diskleri yazar
+  kur basla  <istek    isteği stdin'den okur, diski siler ve kurar; her satır bir olay:
+                       {"yuzde": 12, "asama": "kopya"} | {"hata": {"tr": .., "en": ..}} | {"bitti": true}
+"""
+import json, os, re, shutil, subprocess, sys, time, traceback
+
+KOK, SFS = "/mnt/fanus", os.environ.get("FANUS_SFS", "/run/archiso/bootmnt/fanus/x86_64/airootfs.sfs")
+DENEME = os.environ.get("FANUS_DENEME") == "1"  # loop disk üzerinde otomatik test
+EN_AZ = 20 * 10**9
+GUNLUK = "/var/log/fanus-kur.log"
+# X11 düzeni, X11 çeşidi, konsol düzeni
+KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
+DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
+DUVAR = ("fener", "mercan", "derin", "gece")
+MASAUSTU = ("hypr",)
+YASAK = {"root", "nobody", "sddm", "http", "dbus", "polkitd", "git", "daemon", "bin", "mail", "ftp", "uuidd", "avahi", "rtkit", "wheel", "users", "video", "audio", "input", "autologin", "fanus"}
+ALT = [("@", "/"), ("@home", "/home"), ("@log", "/var/log"), ("@pkg", "/var/cache/pacman/pkg")]
+
+class Hata(Exception):
+    def __init__(self, tr, en): super().__init__(tr); self.tr, self.en = tr, en
+
+def olay(**k): print(json.dumps(k, ensure_ascii=False), flush=True)
+def yaz(yol, metin, kip=0o644):
+    os.makedirs(os.path.dirname(yol), exist_ok=True)
+    with open(yol, "w") as f: f.write(metin)
+    os.chmod(yol, kip)
+
+def calistir(*k, girdi=None, bos=False):
+    """Komutu çalıştırır; çıktısı günlüğe gider. Parolalar yalnızca girdi ile verilir ve günlüğe yazılmaz."""
+    with open(GUNLUK, "a") as g: g.write("+ " + " ".join(k) + "\n")
+    s = subprocess.run(k, input=girdi, stdin=None if girdi is not None else subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    with open(GUNLUK, "a") as g: g.write(s.stdout)
+    if s.returncode and not bos: raise Hata(f"“{k[0]}” komutu başarısız oldu.", f"The “{k[0]}” command failed.")
+    return s.stdout.strip()
+
+# --------------------------------------------------------------------- diskler
+def agac(d):
+    yield d
+    for c in d.get("children") or []: yield from agac(c)
+
+def kimlik(d): return "|".join(str(d.get(k) or "") for k in ("path", "size", "serial", "ptuuid"))
+
+def uygun_diskler(ham):
+    cikti = []
+    for d in ham:
+        if d["type"] not in (("disk", "loop") if DENEME else ("disk",)) or d["ro"] or d["name"].startswith(("zram", "sr", "fd")): continue
+        if int(d["size"]) < EN_AZ: continue
+        # Canlı USB ve kullanımdaki her disk: kendisi ya da altındaki bir şey bağlıysa listeye girmez.
+        if any(m for p in agac(d) for m in p.get("mountpoints") or []): continue
+        turler = {(p.get("fstype") or "").lower() for p in agac(d)} | {(p.get("parttypename") or "").lower() for p in agac(d)}
+        icerik = "windows" if turler & {"ntfs", "bitlocker", "microsoft reserved"} else "linux" if turler & {"ext4", "btrfs", "xfs", "f2fs", "crypto_luks", "lvm2_member"} else "dolu" if d.get("children") else "bos"
+        cikti.append({"yol": d["path"], "boyut": int(d["size"]), "ad": (d.get("model") or d["name"]).strip(), "usb": d.get("tran") == "usb", "icerik": icerik, "kimlik": kimlik(d)})
+    return cikti
+
+def ham_diskler():
+    subprocess.run(["udevadm", "settle", "-t", "10"], stderr=subprocess.DEVNULL)
+    s = subprocess.run(["lsblk", "-J", "-b", "-o", "NAME,PATH,SIZE,TYPE,RO,RM,MODEL,SERIAL,TRAN,PTUUID,MOUNTPOINTS,FSTYPE,PARTTYPENAME"], capture_output=True, text=True, check=True)
+    return json.loads(s.stdout)["blockdevices"]
+
+def denetle(i, ham):
+    """İsteği diske dokunmadan denetler; temizlenmiş halini döndürür."""
+    al = lambda k: i.get(k) if isinstance(i.get(k), str) else ""
+    d = next((x for x in uygun_diskler(ham) if x["yol"] == al("disk")), None)
+    if not d: raise Hata("Seçilen disk artık kullanılamıyor.", "The chosen disk is no longer available.")
+    if d["kimlik"] != al("kimlik"): raise Hata("Disk, sen seçtikten sonra değişmiş. Yeniden seç.", "The disk changed after you chose it. Choose it again.")
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", al("kullanici")) or al("kullanici") in YASAK or al("kullanici").startswith("systemd-"):
+        raise Hata("Bu kullanıcı adı olmaz.", "That user name cannot be used.")
+    if not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?", al("bilgisayar")) or al("bilgisayar").lower() == "localhost":
+        raise Hata("Bu bilgisayar adı olmaz.", "That computer name cannot be used.")
+    if len(al("parola")) < 4 or re.search(r"[\x00-\x1f\x7f]", al("parola")): raise Hata("Parola en az 4 karakter olmalı.", "The password needs at least 4 characters.")
+    if al("sifre") and (len(al("sifre")) < 8 or re.search(r"[\x00-\x1f\x7f]", al("sifre"))): raise Hata("Disk parolası en az 8 karakter olmalı.", "The disk password needs at least 8 characters.")
+    for alan, gecerli in (("dil", DIL), ("klavye", KLAVYE), ("duvar", DUVAR), ("masaustu", MASAUSTU)):
+        if al(alan) not in gecerli: raise Hata(f"Geçersiz seçim: {alan}", f"Invalid choice: {alan}")
+    return {**{k: al(k) for k in ("disk", "kullanici", "bilgisayar", "parola", "sifre", "dil", "klavye", "duvar", "masaustu")}, "ad": re.sub(r"[:,=\\\x00-\x1f\x7f]", "", al("ad"))[:80].strip()}
+
+# --------------------------------------------------------------------- üretilen dosyalar
+def bolum(d, n): return f"{d}{'p' if d[-1].isdigit() else ''}{n}"
+def satir(kok, luks): return (f"rd.luks.name={luks}=fanus root=/dev/mapper/fanus" if luks else f"root=UUID={kok}") + " rootflags=subvol=/@ rw quiet splash"
+def fstab(kok, boot):
+    s = [f"UUID={kok} {yer} btrfs defaults,noatime,compress=zstd,subvol=/{ad} 0 0" for ad, yer in ALT]
+    return "# Fanus OS\n" + "\n".join(s + [f"UUID={boot} /boot vfat defaults,umask=0077 0 2"]) + "\n"
+def xkb(k): return 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "%s"\n    Option "XkbVariant" "%s"\nEndSection\n' % KLAVYE[k][:2]
+def yuzde_oku(s):
+    m = re.search(r"(?:^|\s)(\d{1,3})%?\s*$", s)
+    return int(m[1]) if m and int(m[1]) <= 100 else None
+
+# --------------------------------------------------------------------- kurulum
+def icinde(*k, **a): return calistir("arch-chroot", KOK, *k, **a)
+def uuid(aygit): return calistir("blkid", "-s", "UUID", "-o", "value", aygit)
+
+def temizle():
+    if os.path.ismount(KOK): calistir("umount", "-R", KOK, bos=True)
+    if os.path.exists("/dev/mapper/fanus"): calistir("cryptsetup", "close", "fanus", bos=True)
+
+def diski_hazirla(i, uefi):
+    d = i["disk"]
+    for p in reversed([x["path"] for h in ham_diskler() if h["path"] == d for x in agac(h)]): calistir("wipefs", "-a", "-f", p)
+    if uefi: tablo = "label: gpt\nsize=1GiB, type=uefi, name=FANUS_BOOT\ntype=linux, name=FANUS\n"
+    else: tablo = "label: dos\nsize=1GiB, type=c, bootable\ntype=83\n"  # Limine BIOS'ta yalnızca FAT okur
+    calistir("sfdisk", "--wipe", "always", "--wipe-partitions", "always", d, girdi=tablo)
+    calistir("partprobe", d, bos=True); calistir("udevadm", "settle", "-t", "15", bos=True)
+    b, k = bolum(d, 1), bolum(d, 2)
+    for _ in range(50):
+        if os.path.exists(b) and os.path.exists(k): break
+        time.sleep(0.2)
+    else: raise Hata("Diskin yeni bölümleri görünmedi.", "The new partitions did not appear.")
+    olay(yuzde=4, asama="disk")
+    calistir("mkfs.fat", "-F", "32", "-n", "FANUS_BOOT", b)
+    luks = None
+    if i["sifre"]:
+        calistir("cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", "-", k, girdi=i["sifre"])
+        calistir("cryptsetup", "open", "--key-file", "-", k, "fanus", girdi=i["sifre"])
+        luks, k = uuid(k), "/dev/mapper/fanus"
+    calistir("mkfs.btrfs", "-f", "-L", "fanus", k)
+    os.makedirs(KOK, exist_ok=True)
+    calistir("mount", k, KOK)
+    for ad, _ in ALT: calistir("btrfs", "subvolume", "create", f"{KOK}/{ad}")
+    calistir("umount", KOK)
+    for ad, yer in ALT:
+        os.makedirs(KOK + yer, exist_ok=True)
+        calistir("mount", "-o", f"noatime,compress=zstd,subvol=/{ad}", k, KOK + yer)
+    os.makedirs(KOK + "/boot", exist_ok=True); calistir("mount", "-o", "umask=0077", b, KOK + "/boot")
+    return uuid(k), uuid(b), luks
+
+def kopyala():
+    p = subprocess.Popen(["unsquashfs", "-f", "-percentage", "-d", KOK, SFS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    son, kuyruk = -1, []
+    for s in p.stdout:
+        y = yuzde_oku(s)
+        if y is None: kuyruk = (kuyruk + [s])[-20:]
+        elif y != son: son = y; olay(yuzde=8 + y * 68 // 100, asama="kopya")
+    if p.wait():
+        with open(GUNLUK, "a") as g: g.writelines(kuyruk)
+        if any("No space" in s for s in kuyruk): raise Hata("Diskte yer kalmadı.", "The disk is full.")
+        raise Hata("Sistem kopyalanamadı. USB bellek bozuk olabilir, ISO'yu yeniden yazmayı dene.", "The system could not be copied. The USB stick may be damaged; try writing the ISO again.")
+
+def ayarla(i, kok, boot):
+    yaz(KOK + "/etc/fstab", fstab(kok, boot))
+    icinde("/usr/lib/fanus/kurulum-basi", "/")
+    yaz(KOK + "/etc/machine-id", ""); icinde("systemd-machine-id-setup")
+    yaz(KOK + "/etc/locale.conf", f"LANG={DIL[i['dil']]}\n"); yaz(KOK + "/etc/vconsole.conf", f"KEYMAP={KLAVYE[i['klavye']][2]}\n")
+    yaz(KOK + "/etc/X11/xorg.conf.d/00-keyboard.conf", xkb(i["klavye"]))
+    yaz(KOK + "/etc/hostname", i["bilgisayar"] + "\n")
+    yaz(KOK + "/etc/hosts", f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {i['bilgisayar']}\n")
+    icinde("useradd", "-m", "-G", "wheel,video,audio,input", "-s", "/usr/bin/fish", "-c", i["ad"], i["kullanici"])
+    icinde("chpasswd", girdi=f"{i['kullanici']}:{i['parola']}\n")
+    yaz(KOK + "/etc/sudoers.d/10-wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
+    calistir("hwclock", "--systohc", "--utc", bos=True)
+
+def acilis(i, kok, luks, uefi):
+    kancalar = ["base", "systemd", "autodetect", "microcode", "modconf", "kms", "keyboard", "sd-vconsole", "plymouth", "block", *(["sd-encrypt"] if luks else []), "filesystems"]
+    if DENEME: kancalar.remove("autodetect")
+    if not os.path.exists(KOK + "/usr/lib/initcpio/install/plymouth"): kancalar.remove("plymouth")
+    yaz(KOK + "/etc/mkinitcpio.conf.d/fanus.conf", f"HOOKS=({' '.join(kancalar)})\n")
+    yaz(KOK + "/etc/default/limine", f'ESP_PATH="/boot"\nTARGET_OS_NAME="Fanus OS"\nKERNEL_CMDLINE[default]+="{satir(kok, luks)}"\nBOOT_ORDER="*, *lts, *fallback, Snapshots"\n' + ("ENABLE_LIMINE_FALLBACK=yes\n" if uefi else ""))
+    shutil.copyfile(KOK + "/usr/share/fanus/limine.conf", KOK + "/boot/limine.conf")
+    shutil.copyfile(f"{KOK}/usr/share/fanus/limine/{i['duvar']}.jpg", KOK + "/boot/fanus.jpg")
+    if uefi:
+        if DENEME: icinde("limine-install", "--skip-uefi", "--fallback")
+        else:
+            # Kendi kaydını yazamayan anakartlar var; bu disk bizim, yedek yol her durumda yazılır.
+            icinde("limine-install", bos=True); icinde("limine-install", "--skip-uefi", "--fallback")
+    else:
+        shutil.copyfile(KOK + "/usr/share/limine/limine-bios.sys", KOK + "/boot/limine-bios.sys")
+        icinde("limine", "bios-install", i["disk"])
+
+def kur(i):
+    uefi = os.path.isdir("/sys/firmware/efi") if not DENEME else os.environ.get("FANUS_UEFI", "1") == "1"
+    yaz(GUNLUK, time.strftime("%F %T\n"), 0o600)
+    try:
+        temizle()
+        olay(yuzde=1, asama="disk"); kok, boot, luks = diski_hazirla(i, uefi)
+        olay(yuzde=8, asama="kopya"); kopyala()
+        olay(yuzde=77, asama="ayar"); ayarla(i, kok, boot)
+        olay(yuzde=84, asama="acilis"); acilis(i, kok, luks, uefi)
+        icinde("env", f"FANUS_DUVAR={i['duvar']}", "/usr/lib/fanus/kurulum-sonu", "/")
+        shutil.copyfile(GUNLUK, KOK + "/var/log/fanus-kur.log"); os.chmod(KOK + "/var/log/fanus-kur.log", 0o600)
+        olay(yuzde=98, asama="bitis"); calistir("sync")
+    finally: temizle()
+    olay(yuzde=100, asama="bitis"); olay(bitti=True)
+
+def main():
+    if sys.argv[1:] == ["diskler"]: print(json.dumps({"diskler": uygun_diskler(ham_diskler()), "uefi": os.path.isdir("/sys/firmware/efi")}, ensure_ascii=False)); return 0
+    if sys.argv[1:] != ["basla"]: print(__doc__, file=sys.stderr); return 2
+    try:
+        if os.geteuid(): raise Hata("Yönetici yetkisi gerekli.", "Administrator rights are needed.")
+        kur(denetle(json.load(sys.stdin), ham_diskler())); return 0
+    except Hata as h: olay(hata={"tr": h.tr, "en": h.en}); return 1
+    except Exception as h:
+        with open(GUNLUK, "a") as g: g.write(traceback.format_exc())
+        olay(hata={"tr": "Beklenmeyen bir sorun oldu.", "en": "Something unexpected went wrong."}); return 1
+
+if __name__ == "__main__": sys.exit(main())

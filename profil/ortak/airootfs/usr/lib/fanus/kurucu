@@ -1,7 +1,68 @@
-#!/usr/bin/env bash
-# Canlı oturumda kurulum programını açar.
-set -euo pipefail
-tur=bios; [[ -d /sys/firmware/efi/efivars ]] && tur=uefi
-sudo cp "/etc/calamares/modules/partition-$tur.conf" /etc/calamares/modules/partition.conf
-exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XDG_SESSION_TYPE,LANG \
-    env QT_QPA_PLATFORM=wayland QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough systemd-inhibit --what=sleep:idle:handle-lid-switch --who="Fanus OS" --why=Kurulum calamares
+#!/usr/bin/env python3
+"""Fanus OS kurucusunun penceresi. Ekran: /usr/share/fanus/kurucu/index.html, işi yapan: /usr/lib/fanus/kur"""
+import json, os, re, subprocess, sys, threading
+import gi
+gi.require_version("Gtk", "4.0"); gi.require_version("WebKit", "6.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
+
+EKRAN = os.environ.get("FANUS_EKRAN", "/usr/share/fanus/kurucu/index.html")
+KUR = ["sudo", "-n", "/usr/lib/fanus/kur"]
+KLAVYE = {"trq": ("tr", ""), "trf": ("tr", "f"), "us": ("us", "")}
+
+class Kurucu(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id="org.fanus.Kurucu"); self.calisiyor = False
+
+    def do_activate(self):
+        if self.get_active_window(): return self.get_active_window().present()
+        yonetici = WebKit.UserContentManager()
+        yonetici.connect("script-message-received::fanus", self.mesaj); yonetici.register_script_message_handler("fanus")
+        self.web = WebKit.WebView(user_content_manager=yonetici, network_session=WebKit.NetworkSession.new_ephemeral())
+        a = self.web.get_settings(); a.set_enable_developer_extras(False); a.set_enable_page_cache(False)
+        self.web.set_background_color(Gdk.RGBA(0.125, 0.118, 0.145, 1))
+        self.web.connect("context-menu", lambda *_: True)
+        self.web.connect("decide-policy", self.gezinme)
+        with open(EKRAN) as f: self.web.load_html(f.read(), None)
+        p = Gtk.ApplicationWindow(application=self, title="Fanus OS", default_width=1060, default_height=660, decorated=False, child=self.web)
+        p.connect("close-request", lambda *_: self.calisiyor)  # kurulum sürerken kapanmaz
+        p.present()
+
+    def gezinme(self, _w, karar, tur):
+        # Ekran tek sayfadır: başka hiçbir adrese gidilmez.
+        if tur == WebKit.PolicyDecisionType.NAVIGATION_ACTION and karar.get_navigation_action().get_request().get_uri() not in ("about:blank", ""): karar.ignore(); return True
+        return False
+
+    def olay(self, e): GLib.idle_add(lambda: self.web.evaluate_javascript(f"FANUS_OLAY({json.dumps(e)})", -1, None, None, None, None) and False)
+
+    def mesaj(self, _y, deger):
+        m = json.loads(deger.to_string()); d = m.get("deger")
+        if m["is"] in ("hazirim", "diskler") and not self.calisiyor: threading.Thread(target=self.diskler, daemon=True).start()
+        elif m["is"] == "klavye" and d in KLAVYE: self.klavye(*KLAVYE[d])
+        elif m["is"] == "kur" and not self.calisiyor: self.calisiyor = True; threading.Thread(target=self.kur, args=(d,), daemon=True).start()
+        elif m["is"] == "yeniden": subprocess.Popen(["systemctl", "reboot"])
+        elif m["is"] == "kapat" and not self.calisiyor: self.quit()
+
+    def diskler(self):
+        s = subprocess.run([*KUR, "diskler"], capture_output=True, text=True)
+        try: self.olay(json.loads(s.stdout))
+        except ValueError: self.olay({"diskler": []})
+
+    def klavye(self, duzen, cesit):
+        with open(os.path.expanduser("~/.config/hypr/keyboard.lua"), "w") as f: f.write(f'return {{ layout = "{duzen}", variant = "{cesit}" }}\n')
+        subprocess.Popen(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def kur(self, istek):
+        bitti = False
+        try:
+            p = subprocess.Popen(["systemd-inhibit", "--what=sleep:idle:handle-lid-switch", "--who=Fanus OS", "--why=Kurulum", *KUR, "basla"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+            p.stdin.write(json.dumps(istek)); p.stdin.close(); istek.clear()
+            for satir in p.stdout:
+                try: e = json.loads(satir)
+                except ValueError: continue
+                bitti = bitti or "bitti" in e or "hata" in e; self.olay(e)
+            p.wait()
+        except OSError: pass
+        self.calisiyor = False
+        if not bitti: self.olay({"hata": {"tr": "Kurulum programı beklenmedik biçimde kapandı.", "en": "The installer closed unexpectedly."}})
+
+sys.exit(Kurucu().run(sys.argv))

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 3
+    }
+  },
+  "display": {
+    "separator": "  "
+  },
+  "modules": [
+    "break",
+    {
+      "type": "title",
+      "format": "{user-name}@{host-name}"
+    },
+    {
+      "type": "os",
+      "key": "󴼀  Sistem     ",
+      "format": "{name}"
+    },
+    {
+      "type": "kernel",
+      "key": "󴼁  Çekirdek   ",
+      "format": "{release}"
+    },
+    {
+      "type": "host",
+      "key": "󴼊  Bilgisayar ",
+      "format": "{name}"
+    },
+    {
+      "type": "cpu",
+      "key": "󴼇  İşlemci    ",
+      "format": "{name} ({cores-logical})"
+    },
+    {
+      "type": "gpu",
+      "key": "󴼉  Ekran kartı",
+      "format": "{name}"
+    },
+    {
+      "type": "wm",
+      "key": "󴼂  Masaüstü   "
+    },
+    {
+      "type": "shell",
+      "key": "󴼈  Kabuk      "
+    },
+    {
+      "type": "packages",
+      "key": "󴼃  Paket      ",
+      "format": "{all}"
+    },
+    {
+      "type": "memory",
+      "key": "󴼄  Bellek     ",
+      "format": "{used} / {total}"
+    },
+    {
+      "type": "disk",
+      "key": "󴼅  Disk       ",
+      "folders": "/",
+      "format": "{size-used} / {size-total}"
+    },
+    {
+      "type": "uptime",
+      "key": "󴼆  Açık       "
+    },
+    {
+      "type": "battery",
+      "key": "󴼋  Pil        ",
+      "format": "{capacity}"
+    }
+  ]
+}

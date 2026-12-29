@@ -9,6 +9,7 @@ mkinitcpio-archiso
 syslinux
 efibootmgr
 limine
+plymouth
 archlinux-keyring
 cachyos-keyring
 cachyos-mirrorlist
@@ -58,6 +59,7 @@ rsync
 jq
 git
 starship
+fish
 ttf-material-symbols-variable
 qt6-imageformats
 kitty
@@ -88,5 +90,10 @@ xdg-user-dirs
 noto-fonts
 noto-fonts-emoji
 adwaita-icon-theme
-# Kurucu
-cachyos-calamares-next
+# Kurucu (kurulan sistemden kaldırılır)
+webkitgtk-6.0
+python-gobject
+arch-install-scripts
+squashfs-tools
+gptfdisk
+parted

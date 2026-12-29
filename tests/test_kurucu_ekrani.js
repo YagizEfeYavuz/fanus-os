@@ -1,0 +1,44 @@
+// Kurucunun ekranı, sahte arka uçla: node tests/test_kurucu_ekrani.js [ekran görüntüsü klasörü]
+const { chromium } = require('playwright'), { execFileSync } = require('child_process'), path = require('path'), fs = require('fs');
+const kok = path.resolve(__dirname, '..'), g = process.argv[2]; let hata = 0;
+const ok = (ad, x) => { console.log((x ? '  tamam  ' : '  HATA   ') + ad); if (!x) hata = 1 };
+const DISKLER = [{ yol: '/dev/sda', ad: 'KINGSTON <b>SA400', boyut: 240057409536, icerik: 'windows', usb: false, kimlik: 'K1' }, { yol: '/dev/sdb', ad: 'Eski disk', boyut: 500107862016, icerik: 'bos', usb: true, kimlik: 'K2' }];
+(async () => {
+  const html = fs.mkdtempSync('/tmp/kurucu-') + '/i.html'; execFileSync('python3', [kok + '/kurucu/derle.py', 'gercek', html]);
+  const b = await chromium.launch();
+  const ac = async (diskler) => { const p = await b.newPage({ viewport: { width: 1060, height: 660 } }); p.setDefaultTimeout(4000); p.hatalar = []; p.on('pageerror', e => p.hatalar.push(e.message)); p.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) p.hatalar.push('ağ: ' + r.url()) });
+    await p.addInitScript(d => { window.gelen = []; window.webkit = { messageHandlers: { fanus: { postMessage: m => { m = JSON.parse(m); gelen.push(m); if (m.is === 'diskler') setTimeout(() => FANUS_OLAY({ diskler: d }), 30) } } } } }, diskler);
+    await p.goto('file://' + html); await p.waitForTimeout(150); return p };
+  const cek = async (p, n) => { if (g) { await p.waitForTimeout(950); await p.screenshot({ path: `${g}/${n}.png` }) } };
+  const kapali = p => p.locator('#go').isDisabled(), metin = p => p.textContent('#v');
+  let p = await ac(DISKLER);
+  await cek(p, 'g1'); await p.click('#go'); await p.check('[value=trf]', { force: true });
+  ok('klavye seçimi hemen iletilir', await p.evaluate(() => gelen.some(m => m.is === 'klavye' && m.deger === 'trf')));
+  await p.click('#go'); await p.waitForSelector('[name=disk]', { state: 'attached' });
+  ok('iki disk varken hiçbiri kendiliğinden seçilmez', await p.locator('[name=disk]:checked').count() === 0 && await kapali(p));
+  ok('disk adı HTML olarak yorumlanmaz', (await metin(p)).includes('KINGSTON <b>SA400'));
+  ok('taslağa özel seçenekler yok', !/yanına kur|systemd-boot/.test(await metin(p)));
+  await p.check('[value="/dev/sda"]', { force: true }); ok('disk seçince ilerlenir', !(await kapali(p)));
+  await p.check('#sif'); ok('şifreleme parola ister', await kapali(p)); await p.fill('#d1', 'uzunparola'); await p.fill('#d2', 'uzunparolb'); ok('farklı disk parolası kabul edilmez', await kapali(p)); await p.fill('#d2', 'uzunparola'); ok('aynı disk parolası kabul edilir', !(await kapali(p)));
+  await cek(p, 'g2'); await p.click('#go');
+  await p.fill('#ad', 'Çağrı Işık'); ok('kullanıcı adı addan türer', await p.inputValue('#kul') === 'cagri');
+  ok('parolasız ilerlenmez', await kapali(p)); await p.fill('#p1', 'gizli1'); await p.fill('#p2', 'gizli1'); ok('hesap tamam', !(await kapali(p)));
+  await p.fill('#kul', 'root'); ok('root kabul edilmez', await kapali(p)); await p.fill('#kul', 'cagri'); await p.fill('#pc', 'a b'); ok('boşluklu bilgisayar adı olmaz', await kapali(p)); await p.fill('#pc', 'fanus');
+  await cek(p, 'g3'); await p.click('#go'); ok('tek masaüstü varken o adım atlanır', /manzara/.test(await metin(p)));
+  await p.check('[value=gece]', { force: true }); await cek(p, 'g4'); await p.click('#go');
+  ok('onaysız kurulmaz', await kapali(p)); ok('Windows uyarısı', /Windows ve içindeki bütün dosyalar/.test(await metin(p)));
+  await p.check('#onay'); await cek(p, 'g5'); await p.click('#back'); await p.click('#go'); ok('geri dönünce onay sıfırlanır', await kapali(p));
+  await p.check('#onay'); await p.click('#go');
+  const k = await p.evaluate(() => gelen.filter(m => m.is === 'kur'));
+  ok('istek bir kez ve eksiksiz gider', k.length === 1 && JSON.stringify(k[0].deger) === JSON.stringify({ dil: 'tr', klavye: 'trf', disk: '/dev/sda', kimlik: 'K1', sifre: 'uzunparola', ad: 'Çağrı Işık', kullanici: 'cagri', parola: 'gizli1', bilgisayar: 'fanus', masaustu: 'hypr', duvar: 'gece' }));
+  await p.evaluate(() => FANUS_OLAY({ yuzde: 42, asama: 'kopya' })); await p.waitForTimeout(300); ok('ilerleme görünür', /%42/.test(await metin(p)) && /kopyalanıyor/.test(await metin(p)));
+  ok('kurulum sürerken düğme yok', await p.locator('#n button').count() === 0); await cek(p, 'g6');
+  await p.evaluate(() => FANUS_OLAY({ hata: { tr: 'Diskte yer <i>kalmadı.', en: 'x' } })); ok('hata düz yazıyla görünür', (await metin(p)).includes('Diskte yer <i>kalmadı.')); await cek(p, 'g7');
+  await p.click('#tekrar'); ok('hatadan sonra disk adımına dönülür', /Nereye/.test(await metin(p))); await p.waitForTimeout(100); ok('disk parolası da yeniden istenir', await kapali(p)); await p.uncheck('#sif'); await p.click('#go'); ok('parola yeniden istenir', await p.inputValue('#p1') === '' && await kapali(p));
+  await p.evaluate(() => FANUS_OLAY({ bitti: true })); ok('bitiş ekranı', /hazır/.test(await metin(p))); await cek(p, 'g8'); await p.click('#re'); ok('yeniden başlatma iletilir', await p.evaluate(() => gelen.at(-1).is === 'yeniden'));
+  ok('sayfa hatası ve ağ isteği yok', !p.hatalar.length || console.log(p.hatalar));
+  p = await ac([DISKLER[0]]); await p.check('[value=en]', { force: true }); await cek(p, 'g9'); const tum = []; for (const a of ['', '#go', '#go']) { if (a) await p.click(a); await p.waitForTimeout(100); tum.push(await p.textContent('main')) }
+  ok('tek disk kendiliğinden seçilir', !(await kapali(p))); ok('İngilizcede Türkçe kalmaz', !/[ğşıİ]/.test(tum.join('').replace(/ğ ü ş ı ö ç|Türkçe/g, '')) || console.log(tum.join('').match(/.{20}[ğşıİ].{20}/g)));
+  p = await ac([]); await p.click('#go'); await p.click('#go'); await p.waitForTimeout(100); ok('disk yoksa söyler ve ilerletmez', /bulunamadı/.test(await metin(p)) && await kapali(p));
+  await b.close(); process.exit(hata);
+})();
