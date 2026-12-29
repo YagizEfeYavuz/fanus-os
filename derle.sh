@@ -9,6 +9,7 @@ profil="${1:-}" is="${FANUS_WORK:-$PWD/work}/$1" cikti="${FANUS_OUT:-$PWD/out}"
 mkdir -p "$is" "$cikti"
 ./compose.sh "$profil" "$is/profil"
 ./skel.sh "$is/profil/airootfs"
+[[ ! -f profil/$profil/ek.sh ]] || bash "profil/$profil/ek.sh" "$is/profil/airootfs"
 mkdir -p "$is/profil/airootfs/usr/share/fanus/kurucu"
 python3 kurucu/derle.py gercek "$is/profil/airootfs/usr/share/fanus/kurucu/index.html"
 # Kurulumda internetsiz kurulacak paketler (imzaları burada doğrulanır)

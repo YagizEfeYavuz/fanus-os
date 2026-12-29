@@ -2,6 +2,7 @@
 """Fanus OS kurucusunun arka ucu. Root çalışır, ekranla JSON konuşur.
 
   kur diskler          kurulabilecek diskleri yazar
+  kur internet         depolara ulaşılıyor mu, hangi masaüstleri kurulabilir
   kur basla  <istek    isteği stdin'den okur, diski siler ve kurar; her satır bir olay:
                        {"yuzde": 12, "asama": "kopya"} | {"hata": {"tr": .., "en": ..}} | {"bitti": true}
 """
@@ -15,7 +16,9 @@ GUNLUK = "/var/log/fanus-kur.log"
 KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
 DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
 DUVAR = ("fener", "mercan", "derin", "gece")
-MASAUSTU = ("hypr",)
+# Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
+MASAUSTU = ("hypr", "xfce", "mate", "lxqt", "lxde", "sway", "wayfire", "i3", "qtile")
+AYNALAR = ("https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db", "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db")
 YASAK = {"root", "nobody", "sddm", "http", "dbus", "polkitd", "git", "daemon", "bin", "mail", "ftp", "uuidd", "avahi", "rtkit", "wheel", "users", "video", "audio", "input", "autologin", "fanus"}
 ALT = [("@", "/"), ("@home", "/home"), ("@log", "/var/log"), ("@pkg", "/var/cache/pacman/pkg")]
 
@@ -125,13 +128,13 @@ def diski_hazirla(i, uefi):
     os.makedirs(KOK + "/boot", exist_ok=True); calistir("mount", "-o", "umask=0077", b, KOK + "/boot")
     return uuid(k), uuid(b), luks
 
-def kopyala():
+def kopyala(son_yuzde=76):
     p = subprocess.Popen(["unsquashfs", "-f", "-percentage", "-d", KOK, SFS], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     son, kuyruk = -1, []
     for s in p.stdout:
         y = yuzde_oku(s)
         if y is None: kuyruk = (kuyruk + [s])[-20:]
-        elif y != son: son = y; olay(yuzde=8 + y * 68 // 100, asama="kopya")
+        elif y != son: son = y; olay(yuzde=8 + y * (son_yuzde - 8) // 100, asama="kopya")
     if p.wait():
         with open(GUNLUK, "a") as g: g.writelines(kuyruk)
         if any("No space" in s for s in kuyruk): raise Hata("Diskte yer kalmadı.", "The disk is full.")
@@ -167,23 +170,45 @@ def acilis(i, kok, luks, uefi):
         shutil.copyfile(KOK + "/usr/share/limine/limine-bios.sys", KOK + "/boot/limine-bios.sys")
         icinde("limine", "bios-install", i["disk"])
 
+def masaustu(i):
+    """Seçilen masaüstünü indirip kurar. Olmazsa sistem yine açılır: Hyprland zaten kurulu."""
+    olay(yuzde=60, asama="masaustu")
+    p = subprocess.Popen(["arch-chroot", KOK, "/usr/lib/fanus/masaustu-kur", i["masaustu"], i["duvar"], i["kullanici"]], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    son = 60
+    with open(GUNLUK, "a") as g:
+        for s in p.stdout:
+            g.write(s); m = re.match(r"\(\s*(\d+)/(\d+)\)", s)
+            if m:
+                y = 60 + 36 * int(m[1]) // max(1, int(m[2]))
+                if y > son: son = y; olay(yuzde=y, asama="masaustu")
+    if p.wait() == 0: return None
+    return {"tr": "Seçtiğin masaüstü indirilemedi. Sistem Hyprland ile açılacak, sonra yeniden deneyebilirsin: sudo /usr/lib/fanus/masaustu-kur " + " ".join((i["masaustu"], i["duvar"], i["kullanici"])),
+            "en": "The desktop you chose could not be downloaded. The system will start with Hyprland; you can try again later: sudo /usr/lib/fanus/masaustu-kur " + " ".join((i["masaustu"], i["duvar"], i["kullanici"]))}
+
+def internet():
+    return all(subprocess.run(["curl", "-fsI", "-m", "8", "-o", "/dev/null", a], stderr=subprocess.DEVNULL).returncode == 0 for a in AYNALAR)
+
 def kur(i):
     uefi = os.path.isdir("/sys/firmware/efi") if not DENEME else os.environ.get("FANUS_UEFI", "1") == "1"
     yaz(GUNLUK, time.strftime("%F %T\n"), 0o600)
     try:
         temizle()
         olay(yuzde=1, asama="disk"); kok, boot, luks = diski_hazirla(i, uefi)
-        olay(yuzde=8, asama="kopya"); kopyala()
-        olay(yuzde=77, asama="ayar"); ayarla(i, kok, boot)
-        olay(yuzde=84, asama="acilis"); acilis(i, kok, luks, uefi)
+        # İnternetten masaüstü inecekse çubukta ona yer bırakılır.
+        ek = i["masaustu"] != "hypr"; a, b, c = (45, 46, 52) if ek else (76, 77, 84)
+        olay(yuzde=8, asama="kopya"); kopyala(a)
+        olay(yuzde=b, asama="ayar"); ayarla(i, kok, boot)
+        olay(yuzde=c, asama="acilis"); acilis(i, kok, luks, uefi)
         icinde("env", f"FANUS_DUVAR={i['duvar']}", "/usr/lib/fanus/kurulum-sonu", "/")
+        uyari = masaustu(i) if ek else None
         shutil.copyfile(GUNLUK, KOK + "/var/log/fanus-kur.log"); os.chmod(KOK + "/var/log/fanus-kur.log", 0o600)
         olay(yuzde=98, asama="bitis"); calistir("sync")
     finally: temizle()
-    olay(yuzde=100, asama="bitis"); olay(bitti=True)
+    olay(yuzde=100, asama="bitis"); olay(bitti=True, **({"uyari": uyari} if uyari else {}))
 
 def main():
     if sys.argv[1:] == ["diskler"]: print(json.dumps({"diskler": uygun_diskler(ham_diskler()), "uefi": os.path.isdir("/sys/firmware/efi")}, ensure_ascii=False)); return 0
+    if sys.argv[1:] == ["internet"]: print(json.dumps({"internet": internet(), "masaustleri": MASAUSTU})); return 0
     if sys.argv[1:] != ["basla"]: print(__doc__, file=sys.stderr); return 2
     try:
         if os.geteuid(): raise Hata("Yönetici yetkisi gerekli.", "Administrator rights are needed.")

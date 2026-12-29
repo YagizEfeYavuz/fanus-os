@@ -3,3 +3,9 @@ claude-desktop
 claude-code
 base-devel
 code
+python-gobject
+python-cairo
+gtk4
+libadwaita
+mpv
+yt-dlp

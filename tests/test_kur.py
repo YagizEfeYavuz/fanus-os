@@ -45,6 +45,12 @@ class Istek(unittest.TestCase):
         for k in ({"dil": "xx"}, {"klavye": "xx"}, {"duvar": "../x"}, {"masaustu": "olmayan"}): self.assertRaises(kur.Hata, self.dene, **k)
     def test_eksik_alan(self): self.assertRaises(kur.Hata, kur.denetle, {}, [disk()])
 
+class Masaustleri(unittest.TestCase):
+    def test_listede_tanimli(self):
+        t = open(os.path.join(os.path.dirname(yol), "../../share/fanus/masaustu/liste.sh")).read()
+        for m in kur.MASAUSTU:
+            if m != "hypr": self.assertIn(f"PAKET[{m}]=", t); self.assertIn(f"OTURUM[{m}]=", t)
+
 class Dosyalar(unittest.TestCase):
     def test_bolum_yolu(self):
         for d, b in (("/dev/sda", "/dev/sda2"), ("/dev/nvme0n1", "/dev/nvme0n1p2"), ("/dev/mmcblk0", "/dev/mmcblk0p2"), ("/dev/loop0", "/dev/loop0p2")): self.assertEqual(kur.bolum(d, 2), b)

@@ -20,10 +20,11 @@ chmod 440 /etc/sudoers.d/canli
 h=/home/fanus/.config/hypr
 # Canlı oturum: kurucu açılır, ekran kilitlenmez ve uyumaz.
 cat >>"$h/user.lua" <<'LUA'
-hl.window_rule({ name = "fanus-kurucu", match = { class = "^(org\\.fanus\\.Kurucu)$" }, float = true, center = true, size = "1060 660" })
+hl.window_rule({ name = "fanus-kurucu", match = { class = "^(org\\.fanus\\.Kurucu)$" }, float = true, center = true, size = "1060 660", opacity = "1.0 override 1.0 override" })
 hl.on("hyprland.start", function() hl.exec_cmd("/usr/lib/fanus/kurucu") end)
 LUA
 printf 'general {\n    ignore_dbus_inhibit = false\n}\n' >"$h/hypridle.conf"
+ln -sfn /home/fanus/.local/share/fanusshell/wallpapers/fener.jpg /home/fanus/.local/state/fanusshell/current-wallpaper
 chown -R fanus:fanus /home/fanus
 cat >/etc/systemd/system/fanus-ekran.service <<'UNIT'
 [Unit]

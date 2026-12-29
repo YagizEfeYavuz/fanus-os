@@ -19,10 +19,12 @@ class Kurucu(Gtk.Application):
         yonetici.connect("script-message-received::fanus", self.mesaj); yonetici.register_script_message_handler("fanus")
         self.web = WebKit.WebView(user_content_manager=yonetici, network_session=WebKit.NetworkSession.new_ephemeral())
         a = self.web.get_settings(); a.set_enable_developer_extras(False); a.set_enable_page_cache(False)
-        self.web.set_background_color(Gdk.RGBA(0.125, 0.118, 0.145, 1))
+        self.web.set_background_color(Gdk.RGBA(0.149, 0.118, 0.094, 1))
         self.web.connect("context-menu", lambda *_: True)
         self.web.connect("decide-policy", self.gezinme)
         with open(EKRAN) as f: self.web.load_html(f.read(), None)
+        stil = Gtk.CssProvider(); stil.load_from_string("window { background: #261e18; }")  # yüklenirken beyaz parlamasın
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), stil, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         p = Gtk.ApplicationWindow(application=self, title="Fanus OS", default_width=1060, default_height=660, decorated=False, child=self.web)
         p.connect("close-request", lambda *_: self.calisiyor)  # kurulum sürerken kapanmaz
         p.present()
@@ -36,16 +38,17 @@ class Kurucu(Gtk.Application):
 
     def mesaj(self, _y, deger):
         m = json.loads(deger.to_string()); d = m.get("deger")
-        if m["is"] in ("hazirim", "diskler") and not self.calisiyor: threading.Thread(target=self.diskler, daemon=True).start()
+        if m["is"] in ("hazirim", "diskler") and not self.calisiyor: threading.Thread(target=self.sor, args=("diskler", {"diskler": []}), daemon=True).start()
+        elif m["is"] == "internet" and not self.calisiyor: threading.Thread(target=self.sor, args=("internet", {"internet": False}), daemon=True).start()
         elif m["is"] == "klavye" and d in KLAVYE: self.klavye(*KLAVYE[d])
         elif m["is"] == "kur" and not self.calisiyor: self.calisiyor = True; threading.Thread(target=self.kur, args=(d,), daemon=True).start()
         elif m["is"] == "yeniden": subprocess.Popen(["systemctl", "reboot"])
         elif m["is"] == "kapat" and not self.calisiyor: self.quit()
 
-    def diskler(self):
-        s = subprocess.run([*KUR, "diskler"], capture_output=True, text=True)
+    def sor(self, ne, yoksa):
+        s = subprocess.run([*KUR, ne], capture_output=True, text=True)
         try: self.olay(json.loads(s.stdout))
-        except ValueError: self.olay({"diskler": []})
+        except ValueError: self.olay(yoksa)
 
     def klavye(self, duzen, cesit):
         with open(os.path.expanduser("~/.config/hypr/keyboard.lua"), "w") as f: f.write(f'return {{ layout = "{duzen}", variant = "{cesit}" }}\n')

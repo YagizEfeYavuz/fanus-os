@@ -3,10 +3,10 @@
 . "$(dirname "$0")/lib.sh"
 iso="$1" profil="$2"
 osirrox -indev "$iso" -extract /fanus/x86_64/airootfs.sfs "$tmp/a.sfs" >/dev/null 2>&1
-unsquashfs -no-progress -d "$tmp/r" "$tmp/a.sfs" etc root home opt usr/lib/fanus usr/lib/os-release usr/lib/systemd/system usr/share/{fanus,sddm,wayland-sessions,fonts/fanus,ca-certificates} var/lib/pacman/local var/log usr/bin/Xorg >/dev/null 2>&1
+unsquashfs -no-progress -d "$tmp/r" "$tmp/a.sfs" etc root home opt usr/lib/fanus usr/lib/os-release usr/lib/systemd/system usr/share/applications usr/share/{fanus,sddm,wayland-sessions,fonts/fanus,ca-certificates} var/lib/pacman/local var/log usr/bin/Xorg >/dev/null 2>&1
 R="$tmp/r" P="$tmp/r/var/lib/pacman/local"
 ok "sistem dosyaları açıldı" test -d "$P"
-if [[ $profil == yayin ]]; then yok "Claude yok" compgen -G "$P/claude-*"; else for x in claude-desktop claude-code; do ok "$x" compgen -G "$P/$x-*"; done; fi
+if [[ $profil == yayin ]]; then yok "Claude yok" compgen -G "$P/claude-*"; else for x in claude-desktop claude-code mpv; do ok "$x" compgen -G "$P/$x-*"; done; ok "müzik uygulaması" test -s "$R/usr/share/applications/local.kplay.Music.desktop"; ok "dock'ta Claude" grep -q com.anthropic.Claude "$R/etc/skel/.config/fanusshell/dock.json"; yok "Claude hesabı ya da anahtarı yok" compgen -G "$R/etc/skel/.claude*"; fi
 ok "ccr-ca dosyası yok" test -z "$(find "$R" -name 'ccr-ca*')"
 yok "vekil ya da anahtar sızmıyor" grep -rIlE 'proxy-injected|127\.0\.0\.1:4[0-9]{4}|sk-ant-|ghp_[A-Za-z0-9]{20}' "$R/etc" "$R/root" "$R/home" "$R/var/log" "$R/usr/lib/fanus"
 for u in sddm NetworkManager bluetooth fanus-ekran; do ok "$u etkin" bash -c "find '$R/etc/systemd/system' -name '$u.service' -o -name display-manager.service -lname '*$u*' | grep -q ."; done
