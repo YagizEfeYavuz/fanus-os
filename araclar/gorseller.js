@@ -30,7 +30,7 @@ const maskot = JSON.parse(fs.readFileSync(kok + '/kurucu/maskot.json')).maskot;
     await s2.setContent(`<style>*{margin:0}</style><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${p1}"/></svg>`); await s2.setViewportSize({ width: 14, height: 14 }); await s2.screenshot({ path: `${T}/nokta.png`, omitBackground: true }); await s2.close();
     const c = oda.match(/\w\w/g).map(x => (parseInt(x, 16) / 255).toFixed(3));
     fs.writeFileSync(`${T}/fanus-${k}.plymouth`, `[Plymouth Theme]\nName=Fanus ${W[k][0]}\nDescription=Sistem açıldıkça dolan fanus\nModuleName=script\nFont=Rubik 13\n\n[script]\nImageDir=/usr/share/plymouth/themes/fanus-${k}\nScriptFile=/usr/share/plymouth/themes/fanus-${k}/fanus.script\n`);
-    fs.writeFileSync(`${T}/fanus.script`, fs.readFileSync(kok + '/araclar/plymouth.script', 'utf8').replaceAll('@ZEMIN@', c.join(', ')));
+    fs.writeFileSync(`${T}/fanus.script`, fs.readFileSync(kok + '/araclar/plymouth.script', 'utf8').replaceAll('@ZEMIN@', c.join(', ')).replaceAll('@YAZI@', c[0] * .3 + c[1] * .59 + c[2] * .11 > .45 ? '0.12, 0.11, 0.14' : '0.96, 0.94, 0.91'));
   }
   await b.close(); fs.rmSync(gecici, { recursive: true });
 })();

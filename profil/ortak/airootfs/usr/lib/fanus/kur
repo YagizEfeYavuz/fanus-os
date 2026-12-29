@@ -19,7 +19,7 @@ DUVAR = ("fener", "mercan", "derin", "gece")
 # Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
 MASAUSTU = ("hypr", "xfce", "mate", "lxqt", "lxde", "sway", "wayfire", "i3", "qtile")
 AYNALAR = ("https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db", "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db")
-YASAK = {"root", "nobody", "sddm", "http", "dbus", "polkitd", "git", "daemon", "bin", "mail", "ftp", "uuidd", "avahi", "rtkit", "wheel", "users", "video", "audio", "input", "autologin", "fanus"}
+YASAK = {"root", "gdm", "lightdm", "colord", "geoclue", "nobody", "sddm", "http", "dbus", "polkitd", "git", "daemon", "bin", "mail", "ftp", "uuidd", "avahi", "rtkit", "wheel", "users", "video", "audio", "input", "autologin", "fanus"}
 ALT = [("@", "/"), ("@home", "/home"), ("@log", "/var/log"), ("@pkg", "/var/cache/pacman/pkg")]
 
 class Hata(Exception):

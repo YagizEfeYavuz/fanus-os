@@ -9,7 +9,7 @@ if [[ $ad == hypr ]]; then oturum=hyprland
 else
     [[ -n ${PAKET[$ad]:-} ]] || { echo "bilinmeyen masaüstü: $ad" >&2; exit 2; }
     # shellcheck disable=SC2086
-    pacman -Syu --noconfirm --needed ${PAKET[$ad]} adw-gtk-theme papirus-icon-theme $([[ $ad == gnome ]] && echo gnome-shell-extension-dash-to-dock)
+    pacman -Syu --noconfirm --needed ${PAKET[$ad]} adw-gtk-theme papirus-icon-theme
     oturum="${OTURUM[$ad]}"
     duzen="$(sed -nE 's/.*"XkbLayout"[[:space:]]+"([^"]*)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
     cesit="$(sed -nE 's/.*"XkbVariant"[[:space:]]+"([^"]*)".*/\1/p' /etc/X11/xorg.conf.d/00-keyboard.conf 2>/dev/null | head -n1)"
@@ -17,9 +17,16 @@ else
         [[ $f != "$ev"/* ]] || { d="$f"; while [[ $d != "$ev" ]]; do chown -h "$kisi:" "$d"; d="$(dirname "$d")"; done; }
     done
     command -v dconf >/dev/null && dconf update
-    # GDM ve LightDM gelse de giriş ekranı Fanus'unkidir.
-    systemctl disable gdm lightdm cosmic-greeter plasmalogin >/dev/null 2>&1 || true
-    systemctl enable -f sddm >/dev/null 2>&1
+    # Giriş ekranı Fanus'unkidir; yalnızca GNOME kendininkini ister, yoksa ekranını kilitleyemez.
+    systemctl disable sddm gdm lightdm cosmic-greeter plasmalogin >/dev/null 2>&1 || true
+    if [[ $ad == gnome ]]; then
+        mkdir -p /etc/dconf/profile /etc/dconf/db/gdm.d
+        printf 'user-db:user\nsystem-db:gdm\nfile-db:/usr/share/gdm/greeter-dconf-defaults\n' >/etc/dconf/profile/gdm
+        printf "[org/gnome/login-screen]\nlogo='/usr/share/pixmaps/fanus.svg'\n[org/gnome/desktop/interface]\nfont-name='Rubik 11'\ncolor-scheme='prefer-dark'\n" >/etc/dconf/db/gdm.d/00-fanus
+        dconf update
+        mkdir -p /var/lib/AccountsService/users; printf '[User]\nSession=gnome\nSystemAccount=false\n' >"/var/lib/AccountsService/users/$kisi"
+        systemctl enable -f gdm >/dev/null 2>&1
+    else systemctl enable -f sddm >/dev/null 2>&1; fi
 fi
 for t in wayland-sessions xsessions; do
     f="/usr/share/$t/$oturum.desktop"

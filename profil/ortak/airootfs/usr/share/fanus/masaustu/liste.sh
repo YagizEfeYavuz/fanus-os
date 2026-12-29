@@ -5,7 +5,7 @@ WL="waybar fuzzel mako swaybg swayidle swaylock xdg-desktop-portal-wlr xdg-deskt
 X11="polybar rofi picom feh dunst xss-lock i3lock maim xclip xorg-xrandr xorg-setxkbmap"
 GVFS="gvfs gvfs-mtp file-roller"
 
-PAKET[gnome]="gnome-shell gnome-control-center gnome-session gnome-text-editor gnome-calculator gnome-system-monitor gnome-disk-utility gnome-tweaks gnome-shell-extensions loupe ptyxis xdg-desktop-portal-gnome $GVFS"
+PAKET[gnome]="gdm gst-plugin-pipewire gst-plugins-good gnome-shell gnome-shell-extension-dash-to-dock gnome-control-center gnome-session gnome-text-editor gnome-calculator gnome-system-monitor gnome-disk-utility gnome-tweaks gnome-shell-extensions loupe ptyxis xdg-desktop-portal-gnome $GVFS"
 OTURUM[gnome]=gnome TUR[gnome]=gtk
 PAKET[kde]="plasma-desktop plasma-nm plasma-pa plasma-systemmonitor bluedevil powerdevil kscreen kinfocenter konsole dolphin kate gwenview spectacle ark kcalc kde-gtk-config breeze-gtk xdg-desktop-portal-kde"
 OTURUM[kde]=plasma TUR[kde]=kde

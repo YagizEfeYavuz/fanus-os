@@ -99,6 +99,7 @@ def gnome():
     yaz("/usr/share/themes/Fanus/gnome-shell/gnome-shell.css", f"""
 @import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
 stage {{ font-family: Rubik, sans-serif; }}
+#overviewGroup {{ background-color: #{Z}; }}
 #panel {{ background-color: #{Z}; color: #{Y}; font-weight: 500; }}
 #panel .panel-button {{ color: #{Y}; border-radius: 6px; }}
 #panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked {{ background-color: #{K}; }}
@@ -107,8 +108,27 @@ stage {{ font-family: Rubik, sans-serif; }}
 .quick-toggle:checked, .quick-toggle-menu-button:checked {{ background-color: #{A}; color: #{AY}; }}
 .quick-settings, .popup-menu-content, .candidate-popup-content {{ background-color: #{Z}; color: #{Y}; border-radius: 12px; }}
 .search-entry:focus {{ border-color: #{A}; }}
+.message, .notification-banner {{ background-color: #{Z}; color: #{Y}; border-radius: 12px; border: 1px solid #{K}; }}
+.message:hover, .notification-banner:hover {{ background-color: #{K}; }}
 .workspace-thumbnail-indicator, .workspace-indicator {{ border-color: #{A}; }}
 """, sistem=True)
+
+def budgie():
+    # Budgie'nin kendi ürettiği ayarda labwc'nin artık tanımadığı satırlar var; her açılışta kırmızı hata çubuğu
+    # çıkmasın diye hatalar yalnızca günlüğe yazılır. Budgie dosyayı güncellerken bu bölüme dokunmaz.
+    sablon = "/usr/share/budgie-desktop/labwc/rc.xml"
+    if os.path.exists(sablon):
+        s = open(sablon).read()
+        if "<core>" not in s: yaz(".config/budgie-desktop/labwc/rc.xml", s.replace("</labwc_config>", "\t<core>\n\t\t<errorCommand>true</errorCommand>\n\t</core>\n</labwc_config>"))
+    yaz(".config/budgie-desktop/labwc/themerc-override", f"""window.active.border.color: #{A}
+window.inactive.border.color: #{K}
+window.active.title.bg.color: #{K}
+window.inactive.title.bg.color: #{Z}
+window.active.label.text.color: #{Y}
+window.inactive.label.text.color: #{S}
+window.active.button.unpressed.image.color: #{Y}
+window.inactive.button.unpressed.image.color: #{S}
+""")
 
 def cinnamon():
     # Cinnamon temasını temelden yazmak gerekmez: kendi koyu temasının üstüne renk konur.
@@ -239,6 +259,7 @@ def lxde():
 
 def cosmic():
     C = ".config/cosmic/"
+    yaz(C + "com.system76.CosmicAppletTime/v1/military_time", "true")
     yaz(C + "com.system76.CosmicBackground/v1/all", f'(\n    output: "all",\n    source: Path("{RESIM}"),\n    filter_by_theme: false,\n    rotation_frequency: 300,\n    filter_method: Lanczos,\n    scaling_mode: Zoom,\n    sampling_method: Alphanumeric,\n)\n')
     yaz(C + "com.system76.CosmicBackground/v1/same-on-all", "true\n")
     f = lambda h: "(red: %.4f, green: %.4f, blue: %.4f)" % tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
@@ -678,6 +699,6 @@ case "$LANG" in tr*) l="Kilitle\\nUyut\\nOturumu kapat\\nYeniden başlat\\nKapat
 if [ -n "$WAYLAND_DISPLAY" ]; then s="$(printf "$l" | fuzzel --dmenu --index --lines 5 --width 20)"; else s="$(printf "$l" | rofi -dmenu -format i -l 5)"; fi
 case "$s" in 0) loginctl lock-session; [ -n "$WAYLAND_DISPLAY" ] && swaylock -f ;; 1) systemctl suspend ;; 2) loginctl terminate-session "$XDG_SESSION_ID" ;; 3) systemctl reboot ;; 4) systemctl poweroff ;; esac
 ''', 0o755, True)
-    ortak(); {"gnome": gnome, "kde": kde, "cosmic": cosmic, "cinnamon": cinnamon, "xfce": xfce, "lxqt": lxqt, "lxde": lxde, "sway": sway, "niri": niri, "mango": mango, "wayfire": wayfire, "umbriel": umbriel, "i3": i3, "qtile": qtile}.get(m, lambda: None)()
+    ortak(); {"gnome": gnome, "budgie": budgie, "kde": kde, "cosmic": cosmic, "cinnamon": cinnamon, "xfce": xfce, "lxqt": lxqt, "lxde": lxde, "sway": sway, "niri": niri, "mango": mango, "wayfire": wayfire, "umbriel": umbriel, "i3": i3, "qtile": qtile}.get(m, lambda: None)()
     print("\n".join(yazilan))
 main()
