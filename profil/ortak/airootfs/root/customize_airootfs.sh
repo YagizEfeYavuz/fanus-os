@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # mkarchiso, paketler kurulunca canlı sistemin içinde çalıştırır ve sonra siler.
 set -euo pipefail
+# Bu dosyaları paketler de getirir: paketler kurulduktan sonra yerlerine konur.
+mkdir -p /etc/calamares
+cp -rT /usr/share/fanus/calamares /etc/calamares
+rm -rf /usr/share/fanus/calamares /etc/os-release
+install -m644 /usr/share/fanus/os-release /etc/os-release
 sed -i -E 's/^#(tr_TR.UTF-8|en_US.UTF-8)/\1/' /etc/locale.gen
 locale-gen >/dev/null
 ln -sf /usr/share/zoneinfo/Europe/Istanbul /etc/localtime

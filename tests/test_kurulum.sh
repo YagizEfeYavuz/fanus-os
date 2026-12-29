@@ -23,5 +23,5 @@ once="$(cd "$tmp/k" && find . -type f -exec sha256sum {} + | sort)"; FANUS_LSPCI
 ok "ikinci çalıştırma aynı sonuç" test "$once" = "$(cd "$tmp/k" && find . -type f -exec sha256sum {} + | sort)"
 kur us "" en_US.UTF-8; ok "ABD klavyesi" grep -x 'return { layout = "us", variant = "" }' "$K"; ok "giriş ekranı İngilizce" grep -x lang=en "$tmp/k/usr/share/sddm/themes/fanusshell/theme.conf.user"
 kur 'tr"; os.execute("x' "" tr_TR.UTF-8; ok "bozuk düzen koda dönüşmez" grep -x 'return { layout = "tr", variant = "" }' "$K"
-if python3 -c 'import yaml' 2>/dev/null; then for f in "$kok"/profil/ortak/airootfs/etc/calamares/{settings.conf,modules/*.conf,branding/fanus/branding.desc}; do ok "yaml $(basename "$f")" python3 -c 'import sys,yaml; yaml.safe_load(open(sys.argv[1]))' "$f"; done; else echo "  ATLANDI yaml denetimi (python-yaml yok)"; fi
+if python3 -c 'import yaml' 2>/dev/null; then for f in "$kok"/profil/ortak/airootfs/usr/share/fanus/calamares/{settings.conf,modules/*.conf,branding/fanus/branding.desc}; do ok "yaml $(basename "$f")" python3 -c 'import sys,yaml; yaml.safe_load(open(sys.argv[1]))' "$f"; done; else echo "  ATLANDI yaml denetimi (python-yaml yok)"; fi
 exit $hata

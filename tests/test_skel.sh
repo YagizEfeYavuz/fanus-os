@@ -14,5 +14,5 @@ hypr() { local o; o="$(setpriv --reuid=65534 --regid=65534 --clear-groups env HO
 ok "Hyprland ayarı geçerli" hypr
 ok "Rubik" test -s "$tmp/r/usr/share/fonts/fanus/Rubik.ttf"
 ok "giriş teması" grep -q '^primary=#' "$tmp/r/usr/share/sddm/themes/fanusshell/theme.conf.user"
-O="$kok/profil/ortak/airootfs/etc/os-release"; ok "ID=fanus" grep -x ID=fanus "$O"; ok "ID_LIKE=arch" grep -x ID_LIKE=arch "$O"
+O="$kok/profil/ortak/airootfs/usr/share/fanus/os-release"; ok "ID=fanus" grep -x ID=fanus "$O"; ok "ID_LIKE=arch" grep -x ID_LIKE=arch "$O"
 exit $hata

@@ -11,6 +11,8 @@ ok "ccr-ca dosyası yok" test -z "$(find "$R" -name 'ccr-ca*')"
 yok "vekil ya da anahtar sızmıyor" grep -rIlE 'proxy-injected|127\.0\.0\.1:4[0-9]{4}|sk-ant-|ghp_[A-Za-z0-9]{20}' "$R/etc" "$R/root" "$R/home" "$R/var/log" "$R/usr/lib/fanus"
 for u in sddm NetworkManager bluetooth fanus-ekran; do ok "$u etkin" bash -c "find '$R/etc/systemd/system' -name '$u.service' -o -name display-manager.service -lname '*$u*' | grep -q ."; done
 ok "Xorg var (SDDM için)" test -e "$R/usr/bin/Xorg"; ok "Calamares var" test -e "$R/usr/bin/calamares"
+yok "CachyOS kurucu ayarı yok" grep -rqi "cachyos" "$R/etc/calamares"
+ok "kurucu ayarımız yerinde" grep -x "branding: fanus" "$R/etc/calamares/settings.conf"
 ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı değil" test -L "$R/etc/os-release"
 ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
 yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"

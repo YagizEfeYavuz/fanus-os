@@ -17,4 +17,8 @@ if [[ -z $kok ]]; then
     mkdir -p /etc/default
     pacman -U --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
     rm -rf /usr/share/fanus/paketler
+    # Kurucu canlı ortamda çalışıyor; kurulan sistemde yeri yok.
+    pacman -Rns --noconfirm cachyos-calamares-next
+    rm -rf /etc/calamares /usr/lib/fanus/kurucu /etc/systemd/system/graphical.target.wants/fanus-ekran.service /etc/systemd/system/fanus-ekran.service
+    sed -i -e '/^# Kurucunun ayarları/d' -e '/^NoExtract *= etc\/calamares/d' /etc/pacman.conf
 fi
