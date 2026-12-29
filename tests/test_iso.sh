@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# test_iso.sh <iso> <yayin|kisisel>
+. "$(dirname "$0")/lib.sh"
+iso="$1" profil="$2"
+osirrox -indev "$iso" -extract /fanus/x86_64/airootfs.sfs "$tmp/a.sfs" >/dev/null 2>&1
+unsquashfs -no-progress -d "$tmp/r" "$tmp/a.sfs" etc root home opt usr/lib/fanus usr/lib/os-release usr/lib/systemd/system usr/share/{fanus,sddm,wayland-sessions,fonts/fanus,ca-certificates} var/lib/pacman/local var/log usr/bin/Xorg usr/bin/calamares >/dev/null 2>&1
+R="$tmp/r" P="$tmp/r/var/lib/pacman/local"
+ok "sistem dosyaları açıldı" test -d "$P"
+if [[ $profil == yayin ]]; then yok "Claude yok" compgen -G "$P/claude-*"; else for x in claude-desktop claude-code; do ok "$x" compgen -G "$P/$x-*"; done; fi
+ok "ccr-ca dosyası yok" test -z "$(find "$R" -name 'ccr-ca*')"
+yok "vekil ya da anahtar sızmıyor" grep -rIlE 'proxy-injected|127\.0\.0\.1:4[0-9]{4}|sk-ant-|ghp_[A-Za-z0-9]{20}' "$R/etc" "$R/root" "$R/home" "$R/var/log" "$R/usr/lib/fanus"
+for u in sddm NetworkManager bluetooth fanus-ekran; do ok "$u etkin" bash -c "find '$R/etc/systemd/system' -name '$u.service' -o -name display-manager.service -lname '*$u*' | grep -q ."; done
+ok "Xorg var (SDDM için)" test -e "$R/usr/bin/Xorg"; ok "Calamares var" test -e "$R/usr/bin/calamares"
+ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı değil" test -L "$R/etc/os-release"
+ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
+yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"
+for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum paketi $x" compgen -G "$R/usr/share/fanus/paketler/$x-*.zst"; done
+yok "imza gevşetilmemiş" grep -E '^SigLevel.*(Never|TrustAll)' "$R/etc/pacman.conf"
+b=$(stat -c %s "$iso"); echo "  boyut  $((b/1048576)) MiB"; ((b < 2147483648)) && echo "  tamam  GitHub sınırının altında" || { echo "  UYARI  GitHub'ın 2 GiB sınırını aşıyor"; [[ $profil == yayin ]] && hata=1; }
+exit $hata

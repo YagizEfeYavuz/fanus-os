@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Canlı oturumda kurulum programını açar.
+set -euo pipefail
+tur=bios; [[ -d /sys/firmware/efi/efivars ]] && tur=uefi
+sudo cp "/etc/calamares/modules/partition-$tur.conf" /etc/calamares/modules/partition.conf
+exec sudo --preserve-env=WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XDG_SESSION_TYPE,LANG \
+    env QT_QPA_PLATFORM=wayland QT_SCALE_FACTOR_ROUNDING_POLICY=PassThrough systemd-inhibit --what=sleep:idle:handle-lid-switch --who="Fanus OS" --why=Kurulum calamares

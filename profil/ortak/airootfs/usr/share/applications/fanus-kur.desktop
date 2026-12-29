@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Fanus OS
+Name[tr]=Fanus OS'u kur
+Exec=/usr/lib/fanus/kurucu
+Icon=/usr/share/pixmaps/fanus.svg
+Categories=System;

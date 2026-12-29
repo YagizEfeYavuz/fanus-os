@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Diske açılan canlı görüntüyü gerçek sisteme çevirir (kullanıcı oluşturulmadan önce).
+#   kurulum-basi <kök>
+set -euo pipefail
+kok="${1%/}"
+if grep -q '^fanus:x:1000:' "$kok/etc/passwd"; then
+    # Yönetici yetkisi grup üyeliğinde de kalmasın: aynı adla açılan bir hesap onu devralırdı.
+    sed -i '/^fanus:/d' "$kok"/etc/{passwd,shadow,group,gshadow}
+    sed -i -E 's/([:,])fanus(,|$)/\1\2/; s/,,/,/; s/:,/:/; s/,$//' "$kok"/etc/{group,gshadow}
+    [[ ! -f $kok/etc/subuid ]] || sed -i '/^fanus:/d' "$kok/etc/subuid" "$kok/etc/subgid"
+    rm -rf -- "${kok:?}/home/fanus" 2>/dev/null || rm -rf -- "$kok/home/fanus"
+fi
+rm -f -- "$kok/etc/sddm.conf.d/canli.conf" "$kok/etc/sudoers.d/canli" "$kok/etc/polkit-1/rules.d/49-canli.rules" \
+    "$kok/etc/mkinitcpio.conf.d/archiso.conf" "$kok/usr/share/applications/fanus-kur.desktop"
+if [[ -z $kok ]]; then
+    [[ -s /etc/pacman.d/gnupg/pubring.gpg || -s /etc/pacman.d/gnupg/pubring.kbx ]] || { pacman-key --init; pacman-key --populate; }
+    mkdir -p /etc/default
+    pacman -U --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
+    rm -rf /usr/share/fanus/paketler
+fi

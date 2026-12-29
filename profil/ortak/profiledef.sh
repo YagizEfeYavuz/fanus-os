@@ -13,5 +13,6 @@ airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '19' '-b' '1M'
 file_permissions=(
   ["/usr/lib/fanus/ekran-ayari"]="0:0:755"
   ["/usr/lib/fanus/kurulum-sonu"]="0:0:755"
+  ["/usr/lib/fanus/kurulum-basi"]="0:0:755"
   ["/usr/lib/fanus/kurucu"]="0:0:755"
 )

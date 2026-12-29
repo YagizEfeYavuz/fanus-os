@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# mkarchiso, paketler kurulunca canlı sistemin içinde çalıştırır ve sonra siler.
+set -euo pipefail
+sed -i -E 's/^#(tr_TR.UTF-8|en_US.UTF-8)/\1/' /etc/locale.gen
+locale-gen >/dev/null
+ln -sf /usr/share/zoneinfo/Europe/Istanbul /etc/localtime
+groupadd -f -r autologin
+useradd -m -u 1000 -G wheel,video,audio,input,autologin -s /bin/bash fanus
+passwd -d fanus
+passwd -l root
+echo 'fanus ALL=(ALL:ALL) NOPASSWD: ALL' >/etc/sudoers.d/canli
+chmod 440 /etc/sudoers.d/canli
+h=/home/fanus/.config/hypr
+# Canlı oturum: kurucu açılır, ekran kilitlenmez ve uyumaz.
+cat >"$h/user.lua" <<'LUA'
+hl.window_rule({ name = "fanus-kurucu", match = { class = "^(.*calamares.*)$" }, float = true, center = true })
+hl.on("hyprland.start", function() hl.exec_cmd("/usr/lib/fanus/kurucu") end)
+LUA
+printf 'general {\n    ignore_dbus_inhibit = false\n}\n' >"$h/hypridle.conf"
+chown -R fanus:fanus /home/fanus
+cat >/etc/systemd/system/fanus-ekran.service <<'UNIT'
+[Unit]
+Description=Fanus OS canlı oturum ekran ayarı
+ConditionPathExists=/run/archiso
+Before=display-manager.service
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/fanus/ekran-ayari /home/fanus
+[Install]
+WantedBy=graphical.target
+UNIT
+systemctl enable NetworkManager bluetooth sddm systemd-timesyncd fstrim.timer fanus-ekran
+systemctl set-default graphical.target
+gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+fc-cache -s

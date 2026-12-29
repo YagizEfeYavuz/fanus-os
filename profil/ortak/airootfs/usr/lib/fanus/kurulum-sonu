@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Kullanıcı oluşturulduktan ve açılış yöneticisi yazıldıktan sonraki son ayarlar.
+#   kurulum-sonu <kök>
+set -euo pipefail
+kok="${1%/}"
+xkb() { sed -nE 's/^[[:space:]]*Option[[:space:]]+"'"$1"'"[[:space:]]+"([^"]*)".*/\1/p' "$kok/etc/X11/xorg.conf.d/00-keyboard.conf" 2>/dev/null | head -n1; }
+duzen="$(xkb XkbLayout)" cesit="$(xkb XkbVariant)"
+[[ $duzen =~ ^[a-z]+(,[a-z]+)*$ ]] || { duzen=tr; cesit=; }
+[[ $cesit =~ ^[a-z0-9_,-]*$ ]] || cesit=
+while IFS=: read -r ad _ uid gid _ ev _; do
+    ((uid >= 1000 && uid < 60000)) || continue
+    d="$kok$ev/.config/hypr"; [[ -d $d ]] || continue
+    printf -- '-- Klavye düzeni (hyprland kb_layout / kb_variant).\nreturn { layout = "%s", variant = "%s" }\n' "$duzen" "$cesit" >"$d/keyboard.lua"
+    chown "$uid:$gid" "$d/keyboard.lua"
+    if [[ -n ${FANUS_LSPCI:-} ]]; then "$kok/usr/lib/fanus/ekran-ayari" "$kok$ev" "$FANUS_LSPCI"; else "$kok/usr/lib/fanus/ekran-ayari" "$kok$ev"; fi
+done <"$kok/etc/passwd"
+# Giriş ekranı dili sistem diliyle aynı olsun.
+dil=en; grep -q '^LANG=tr' "$kok/etc/locale.conf" 2>/dev/null && dil=tr
+tema="$kok/usr/share/sddm/themes/fanusshell/theme.conf.user"
+[[ ! -f $tema ]] || sed -i "s/^lang=.*/lang=$dil/" "$tema"
+# Açılış menüsü: ad ve kernel kayıtları
+conf="$kok/boot/limine.conf" ayar="$kok/etc/default/limine"
+if [[ -f $conf ]]; then sed -i 's#^/+CachyOS$#/+Fanus OS#' "$conf"; fi
+if [[ -f $ayar ]]; then
+    sed -i '/^TARGET_OS_NAME=/d' "$ayar"; echo 'TARGET_OS_NAME="Fanus OS"' >>"$ayar"
+fi
+[[ -n $kok ]] && exit 0
+
+if [[ $(findmnt -no FSTYPE /) == btrfs && ! -e /etc/snapper/configs/root ]]; then
+    snapper --no-dbus -c root create-config /
+    sed -i -e 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="no"/' -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="10"/' /etc/snapper/configs/root
+    systemctl enable snapper-cleanup.timer limine-snapper-sync.service
+fi
+limine-mkinitcpio
+# Kernel kaydı yoksa sistem açılmaz: sessizce geçme.
+grep -qE '^[[:space:]]*(kernel_)?path: ' "$conf" || { echo "limine.conf içinde kernel kaydı yok" >&2; exit 1; }

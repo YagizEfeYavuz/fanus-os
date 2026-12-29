@@ -1,0 +1,5 @@
+# ISO'ya dosya olarak konur, kurulumda hedef sisteme internetsiz kurulur.
+# Canlı ortama kurulmazlar: pacman kancaları orada açılış kaydı yazmaya çalışırdı.
+limine-mkinitcpio-hook
+limine-snapper-sync
+snap-pac

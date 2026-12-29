@@ -7,7 +7,7 @@ profil="${1:-}" hedef="${2:-}"
 [[ ! -e $hedef ]] || { echo "hedef zaten var: $hedef" >&2; exit 1; }
 mkdir -p -- "$hedef"
 cp -a profil/ortak/. "$hedef/"
-rm "$hedef/paketler"
+rm "$hedef/paketler" "$hedef/kurulum-paketleri"
 listeler=(profil/ortak/paketler)
 [[ -f profil/$profil/paketler ]] && listeler+=("profil/$profil/paketler")
 sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${listeler[@]}" | sort -u >"$hedef/packages.x86_64"

@@ -27,6 +27,7 @@ e2fsprogs
 ntfs-3g
 cryptsetup
 snapper
+pciutils
 # Ağ ve ses
 networkmanager
 wpa_supplicant
@@ -75,6 +76,7 @@ power-profiles-daemon
 polkit-gnome
 gnome-keyring
 sddm
+xorg-server
 # Masaüstü: ekler
 firefox-i18n-tr
 qt6-wayland

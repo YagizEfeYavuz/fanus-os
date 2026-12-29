@@ -1,0 +1,28 @@
+---
+componentName: fanus
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,620px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+  productName: "Fanus OS"
+  shortProductName: "Fanus OS"
+  version: ""
+  shortVersion: ""
+  versionedName: "Fanus OS"
+  shortVersionedName: "Fanus OS"
+  bootloaderEntryName: "Fanus OS"
+images:
+  productLogo: "logo.svg"
+  productIcon: "logo.svg"
+  productWelcome: "logo.svg"
+style:
+  SidebarBackground: "#211f26"
+  SidebarText: "#cac4d0"
+  SidebarTextCurrent: "#381e72"
+  SidebarBackgroundCurrent: "#d0bcff"
+slideshow: "show.qml"
+slideshowAPI: 2
