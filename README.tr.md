@@ -10,20 +10,29 @@ Arch tabanlı, masaüstü [Fanusshell](https://github.com/YagizEfeYavuz/Fanusshe
 
 1. ISO'yu en az 4 GB'lık bir USB belleğe yaz (Ventoy, balenaEtcher ya da `dd`). Bellekteki her şey silinir.
 2. Bilgisayarı USB'den başlat. Secure Boot kapalı olmalı.
-3. Masaüstü kendiliğinden açılır. Kurucuyu kapatıp önce deneyebilirsin: Wi-Fi, ses, parlaklık ve uykuya bak.
+3. Masaüstü kendiliğinden açılır. "Kurmadan dene" deyip önce bakabilirsin: Wi-Fi, ses, parlaklık ve uykuya bak.
 
 Ekran gelmezse açılış menüsünden "güvenli grafik" satırını seç.
 
 ## Kurmak
 
-**Önce yedek al.** Diskin tamamını seçersen üzerindeki her şey silinir ve geri gelmez. Kurulum internet istemez.
+**Önce yedek al.** Seçtiğin diskin tamamı silinir ve geri gelmez; şimdilik Windows'un yanına kurma seçeneği yok.
+
+Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, özet. Hyprland internetsiz kurulur; Xfce, MATE, LXQt, LXDE, Sway, Wayfire, i3 ve Qtile kurulum sırasında internetten iner. İstersen diski şifreler. Kurulum günlüğü `/var/log/fanus-kur.log` dosyasındadır.
+
+## İçinde ne var
+
+- **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü (Limine), açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
+- **Fanus Merkez:** güncelleme, eski ana dönüş, başka masaüstü ekleme.
+- **fish** kabuğu: duvar kâğıdından gelen renkler, kendi çizdiğimiz simgeler. `yardim` yazınca kısaltmaları gösterir.
+- Btrfs ve Snapper: her güncellemeden önce dönüş noktası. Sistem açılmazsa açılış menüsündeki Snapshots satırından eskisini seç.
 
 ## ISO derlemek
 
 Arch tabanlı bir sistemde, `[cachyos]` deposu ekliyken:
 
 ```bash
-sudo pacman -S --needed archiso hyprland starship rsync jq git
+sudo pacman -S --needed archiso hyprland starship rsync jq git fish matugen
 sudo ./derle.sh yayin
 ```
 
@@ -32,7 +41,9 @@ ISO `out/` klasörüne çıkar. `kisisel` profili ek olarak Claude ve geliştirm
 ## Test
 
 ```bash
-for t in compose ekran skel kurulum; do sudo bash tests/test_$t.sh; done
+for t in compose ekran skel kurulum temalar; do sudo bash tests/test_$t.sh; done
+python3 tests/test_kur.py                 # kurucunun disk güvenliği
+node tests/test_kurucu_ekrani.js          # kurucunun ekranı (playwright)
 sudo bash tests/test_iso.sh out/<iso> yayin
 ```
 
@@ -40,4 +51,4 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 
 ## Henüz olmayanlar
 
-Hyprland dışındaki masaüstleri, animasyonlu kurucu, açılış teması ve Plymouth, Fanus Merkez ve Fanus Zaman, NVIDIA'nın kendi sürücüsü, Secure Boot.
+Windows'un yanına kurma, GNOME, KDE Plasma, Cinnamon, Budgie, COSMIC, Niri, MangoWM ve Umbriel (görünümleri yazıldı, kurulumda denenmedi), GRUB ve systemd-boot seçeneği, NVIDIA'nın kendi sürücüsü, Secure Boot.

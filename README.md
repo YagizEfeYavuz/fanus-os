@@ -10,20 +10,29 @@ An Arch-based Linux distribution whose desktop is [Fanusshell](https://github.co
 
 1. Write the ISO to a USB stick of at least 4 GB (Ventoy, balenaEtcher or `dd`). Everything on the stick is erased.
 2. Boot from the stick. Secure Boot must be off.
-3. The desktop opens by itself. Close the installer to look around first: check Wi-Fi, sound, brightness and sleep.
+3. The desktop opens by itself. Choose "Try without installing" to look around first: check Wi-Fi, sound, brightness and sleep.
 
 If the screen stays blank, choose the "güvenli grafik" (safe graphics) line in the boot menu.
 
 ## Install
 
-**Back up first.** Choosing the whole disk erases everything on it for good. Installing needs no internet.
+**Back up first.** The disk you choose is erased completely; installing beside Windows is not possible yet.
+
+The installer is our own: language, keyboard, disk, account, desktop, view, summary. Hyprland installs offline; Xfce, MATE, LXQt, LXDE, Sway, Wayfire, i3 and Qtile are downloaded during installation. Disk encryption is optional. The log is in `/var/log/fanus-kur.log`.
+
+## What is inside
+
+- The **Fanusshell** desktop in the colours of the view you pick; the boot menu (Limine), boot animation and login screen use the same view.
+- **Fanus Center:** updates, restore points, more desktops.
+- The **fish** shell with colours from the wallpaper and icons drawn for this project. Type `yardim` for help.
+- Btrfs and Snapper: a restore point before every update. If the system will not start, choose an earlier one under Snapshots in the boot menu.
 
 ## Build the ISO
 
 On an Arch-based system with the `[cachyos]` repository enabled:
 
 ```bash
-sudo pacman -S --needed archiso hyprland starship rsync jq git
+sudo pacman -S --needed archiso hyprland starship rsync jq git fish matugen
 sudo ./derle.sh yayin
 ```
 
@@ -32,7 +41,9 @@ The ISO lands in `out/`. The `kisisel` profile adds Claude and development tools
 ## Test
 
 ```bash
-for t in compose ekran skel kurulum; do sudo bash tests/test_$t.sh; done
+for t in compose ekran skel kurulum temalar; do sudo bash tests/test_$t.sh; done
+python3 tests/test_kur.py                 # the installer's disk safety
+node tests/test_kurucu_ekrani.js          # the installer's screen (playwright)
 sudo bash tests/test_iso.sh out/<iso> yayin
 ```
 
@@ -40,4 +51,4 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 
 ## Not there yet
 
-Desktops other than Hyprland, the animated installer, boot themes and Plymouth, the Fanus apps, NVIDIA's own driver, Secure Boot.
+Installing beside Windows; GNOME, KDE Plasma, Cinnamon, Budgie, COSMIC, Niri, MangoWM and Umbriel (their look is written but not tried in an installation); GRUB and systemd-boot; NVIDIA's own driver; Secure Boot.
