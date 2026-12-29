@@ -6,6 +6,7 @@ gi.require_version("Gtk", "4.0"); gi.require_version("WebKit", "6.0")
 from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
 
 EKRAN = os.environ.get("FANUS_EKRAN", "/usr/share/fanus/kurucu/index.html")
+ADRES = "file://" + EKRAN
 KUR = ["sudo", "-n", "/usr/lib/fanus/kur"]
 KLAVYE = {"trq": ("tr", ""), "trf": ("tr", "f"), "us": ("us", "")}
 
@@ -22,7 +23,7 @@ class Kurucu(Gtk.Application):
         self.web.set_background_color(Gdk.RGBA(0.149, 0.118, 0.094, 1))
         self.web.connect("context-menu", lambda *_: True)
         self.web.connect("decide-policy", self.gezinme)
-        with open(EKRAN) as f: self.web.load_html(f.read(), None)
+        self.web.load_uri(ADRES)
         stil = Gtk.CssProvider(); stil.load_from_string("window { background: #261e18; }")  # yüklenirken beyaz parlamasın
         Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), stil, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         p = Gtk.ApplicationWindow(application=self, title="Fanus OS", default_width=1060, default_height=660, decorated=False, child=self.web)
@@ -31,7 +32,7 @@ class Kurucu(Gtk.Application):
 
     def gezinme(self, _w, karar, tur):
         # Ekran tek sayfadır: başka hiçbir adrese gidilmez.
-        if tur == WebKit.PolicyDecisionType.NAVIGATION_ACTION and karar.get_navigation_action().get_request().get_uri() not in ("about:blank", ""): karar.ignore(); return True
+        if tur == WebKit.PolicyDecisionType.NAVIGATION_ACTION and karar.get_navigation_action().get_request().get_uri() != ADRES: karar.ignore(); return True
         return False
 
     def olay(self, e): GLib.idle_add(lambda: self.web.evaluate_javascript(f"FANUS_OLAY({json.dumps(e)})", -1, None, None, None, None) and False)

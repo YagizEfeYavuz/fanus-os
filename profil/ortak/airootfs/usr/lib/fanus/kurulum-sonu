@@ -25,6 +25,8 @@ if [[ $duvar =~ ^(fener|mercan|derin|gece)$ ]]; then
         s="$kok$ev/.local/state/fanusshell"; [[ -d $s ]] || continue
         ln -sfn "$ev/.local/share/fanusshell/wallpapers/$duvar.jpg" "$s/current-wallpaper"
         chown -h "$uid:$gid" "$s/current-wallpaper"
+        # Renkler ilk açılışı beklemeden manzaraya uysun.
+        if [[ -f $kok/usr/share/fanus/renk/$duvar/colors.json ]]; then cp "$kok/usr/share/fanus/renk/$duvar/colors.json" "$s/colors.json"; chown "$uid:$gid" "$s/colors.json"; fi
     done <"$kok/etc/passwd"
     if [[ -f $kok/usr/share/fanus/giris/$duvar.conf ]]; then
         cp "$kok/usr/share/fanus/giris/$duvar.conf" "$tema"
