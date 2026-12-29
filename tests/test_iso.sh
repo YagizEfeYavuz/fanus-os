@@ -17,6 +17,8 @@ for d in fener mercan derin gece; do ok "giriş renkleri $d" grep -E "^primary=#
 ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı değil" test -L "$R/etc/os-release"
 ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
 yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"
+for f in Fanusshell/scripts/fanusshell Fanusshell/scripts/wallpaper.sh; do ok "çalıştırılabilir: $f" test -x "$R/etc/skel/$f" -a -x "$R/home/fanus/$f"; done
+for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-gorunum; do ok "çalıştırılabilir: $f" test -x "$R/usr/lib/fanus/$f"; done
 for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum paketi $x" compgen -G "$R/usr/share/fanus/paketler/$x-*.zst"; done
 yok "imza gevşetilmemiş" grep -E '^SigLevel.*(Never|TrustAll)' "$R/etc/pacman.conf"
 b=$(stat -c %s "$iso"); echo "  boyut  $((b/1048576)) MiB"; ((b < 2147483648)) && echo "  tamam  GitHub sınırının altında" || { echo "  UYARI  GitHub'ın 2 GiB sınırını aşıyor"; [[ $profil == yayin ]] && hata=1; }

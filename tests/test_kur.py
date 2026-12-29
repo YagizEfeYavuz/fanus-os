@@ -58,5 +58,8 @@ class Dosyalar(unittest.TestCase):
     def test_klavye(self):
         self.assertIn('"XkbVariant" "f"', kur.xkb("trf")); self.assertIn('"XkbLayout" "us"', kur.xkb("us"))
         self.assertEqual({k: v[2] for k, v in kur.KLAVYE.items()}, {"trq": "trq", "trf": "trf", "us": "us"})
+    def test_acilis_menusu_kendiliginden_ilerler(self):
+        t = open(os.path.join(os.path.dirname(yol), "../../share/fanus/limine.conf")).read().splitlines()
+        self.assertIn("default_entry: 2", t); self.assertIn("timeout: 5", t)
     def test_yuzde_okuma(self): self.assertEqual([kur.yuzde_oku(s) for s in ("[====/   ]  50/200  25%", "7", "100", "xattr hata")], [25, 7, 100, None])
 unittest.main()

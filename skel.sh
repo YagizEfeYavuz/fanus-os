@@ -16,6 +16,7 @@ cp -rT "$(dirname -- "$(readlink -f -- "$0")")/profil/ortak/skel" "$ev"; ((EUID)
 "${yetkisiz[@]}" git -C "$ev/Fanusshell" reset -q --hard "refs/tags/$surum"
 "${yetkisiz[@]}" bash "$ev/Fanusshell/scripts/install.sh" --no-deps </dev/null
 ln -sfn ../../Fanusshell/scripts/fanusshell "$ev/.local/bin/fanusshell"
+printf '\n-- Fanus OS: yavaş açılışta duvar kâğıdı yetişmezse yeniden dener.\nhl.on("hyprland.start", function() hl.exec_cmd("/usr/lib/fanus/duvar-denetle") end)\n' >>"$ev/.config/hypr/user.lua"
 rm -rf -- "$ev/.local/share/fanusshell-backups" "$ev/.local/share/fanusshell-original" "$ev/.cache" "$ev/.run"
 printf -- '-- Klavye düzeni (hyprland kb_layout / kb_variant).\nreturn { layout = "tr", variant = "" }\n' >"$ev/.config/hypr/keyboard.lua"
 # Dört özgün manzara: ayarlarda hazır resimler arasında görünür, giriş ekranı renkleri şimdiden üretilir.

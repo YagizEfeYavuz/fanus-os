@@ -67,7 +67,8 @@
     },
     {
       "type": "uptime",
-      "key": "󴼆  Açık       "
+      "key": "󴼆  Açık       ",
+      "format": "{days} gün {hours} saat {minutes} dk"
     },
     {
       "type": "battery",

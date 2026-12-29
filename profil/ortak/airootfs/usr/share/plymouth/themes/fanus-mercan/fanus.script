@@ -1,6 +1,6 @@
 # Fanus OS açılış ekranı: fanus, açılış ilerledikçe dolar.
 Window.SetBackgroundTopColor(0.851, 0.376, 0.416);
-Window.SetBackgroundBottomColor(@ZEMIN@);
+Window.SetBackgroundBottomColor(0.851, 0.376, 0.416);
 
 for (i = 0; i < 52; i++) kare[i] = Image("kare-" + i + ".png");
 en = Window.GetWidth(); boy = Window.GetHeight();

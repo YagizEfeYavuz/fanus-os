@@ -67,7 +67,8 @@
     },
     {
       "type": "uptime",
-      "key": "󴼆  Up for   "
+      "key": "󴼆  Up for   ",
+      "format": "{days}d {hours}h {minutes}m"
     },
     {
       "type": "battery",

@@ -27,7 +27,7 @@ def qmp(k, *komutlar):
 
 def tus(k, t): qmp(k, ("send-key", {"keys": [{"type": "qcode", "data": x} for x in t.split("-")], "hold-time": 40})); time.sleep(0.09)
 
-OZEL = {" ": "spc", "\n": "ret", "-": "minus", ".": "dot", "/": "slash", ",": "comma", ";": "semicolon", "=": "equal", "'": "apostrophe",
+OZEL = {" ": "spc", "+": "shift-equal", "@": "shift-2", "!": "shift-1", "%": "shift-5", "{": "shift-bracket_left", "}": "shift-bracket_right", "[": "bracket_left", "]": "bracket_right", "?": "shift-slash", "\\": "backslash", "\n": "ret", "-": "minus", ".": "dot", "/": "slash", ",": "comma", ";": "semicolon", "=": "equal", "'": "apostrophe",
         "_": "shift-minus", ":": "shift-semicolon", "|": "shift-backslash", ">": "shift-dot", "*": "shift-8", "&": "shift-7", "$": "shift-4",
         '"': "shift-apostrophe", "(": "shift-9", ")": "shift-0", "~": "shift-grave_accent"}
 
