@@ -75,7 +75,8 @@ Adımlar: dil, klavye, disk, hesap, masaüstü, görünüm, özet, kurulum, bitt
 ## Açılış
 
 - **Limine (varsayılan)** ve **GRUB:** Fanus teması, eski anlık görüntülerden açılış.
-- **systemd-boot:** seçilebilir; tema desteklemez, anlık görüntü menüsü sunulmaz.
+- **systemd-boot:** seçilebilir, yalnızca UEFI; tema desteklemez, son beş anlık görüntüyü menüde gösterir.
+- **GRUB ve systemd-boot menüsünü** `/usr/lib/fanus/acilis` yazar. Çekirdek güncellenince eskisi, onu isteyen bir dönüş noktası durdukça `/boot/eski/<sürüm>` içinde saklanır. Seçilen nokta salt okunur açılır, üstüne bellekte bir yazma katmanı konur; kalıcı dönüşü `geri-don` yapar ve bugünkü hali `@_onceki` olarak saklar.
 - **Plymouth:** açılış ilerledikçe dolan fanus. Şifreli diskte parola ekranı aynı görünümdedir.
 
 ## Özgün uygulamalar

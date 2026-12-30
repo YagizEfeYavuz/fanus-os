@@ -18,7 +18,7 @@ ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı de�
 ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
 yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"
 for f in Fanusshell/scripts/fanusshell Fanusshell/scripts/wallpaper.sh; do ok "çalıştırılabilir: $f" test -x "$R/etc/skel/$f" -a -x "$R/home/fanus/$f"; done
-for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-gorunum merkez merkez-is manzara manzara-yaz manzara-sistem acilis geri-don gecmis-ac; do ok "çalıştırılabilir: $f" test -x "$R/usr/lib/fanus/$f"; done
+for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-gorunum merkez merkez-is manzara manzara-yaz manzara-sistem acilis geri-don gecmis-ac kitty-renk.py; do ok "çalıştırılabilir: $f" test -x "$R/usr/lib/fanus/$f"; done
 for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac grub; do ok "kurulum paketi $x" compgen -G "$R/usr/share/fanus/paketler/$x-*.zst"; done
 ok "parola penceresi öne gelir" grep -qF 'title = "^Fanus: .*$"' "$R/etc/skel/.config/hypr/user.lua"
 ok "Merkez iş sürerken uyutmaz" grep -q "what=idle:sleep:handle-lid-switch" "$R/usr/share/fanus/merkez/shell.qml"

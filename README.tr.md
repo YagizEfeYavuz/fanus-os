@@ -24,13 +24,14 @@ Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, öz
 
 ## İçinde ne var
 
-- **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü (Limine), açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
+- **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü, açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
 - **Altı özgün manzara:** Fener, Mercan, Derin deniz, Gece limanı, Buzul, Pencere. Her birinde küçük turuncu bir balık saklı.
 - **Fanus Merkez:** güncelleme, eski ana dönüş, başka masaüstü ekleme, manzara değiştirme.
 - **Günlük programlar:** resim, PDF, video, metin, arşiv, hesap makinesi, disk ve sistem izleme.
 - **Adlar:** açılış menüsünde çekirdek `Fanus OS <sürüm>`, güncellemede depo `fanus` diye görünür. Çekirdek ve bu depodaki paketler CachyOS'undur; değiştirilmeden onun aynasından gelir, onun anahtarıyla denetlenir.
-- **fish** kabuğu: duvar kâğıdından gelen renkler, kendi çizdiğimiz simgeler. `yardim` yazınca kısaltmaları gösterir.
-- Btrfs ve Snapper: her güncellemeden önce dönüş noktası. Sistem açılmazsa açılış menüsündeki Snapshots satırından eskisini seç.
+- **fish** kabuğu: duvar kâğıdından gelen renkler, kendi çizdiğimiz simgeler. Kitty terminali aynı renkleri alır ve hafif şeffaftır. `yardim` yazınca kısaltmaları gösterir.
+- Btrfs ve Snapper: her güncellemeden önce dönüş noktası. Sistem açılmazsa açılış menüsünden eski bir gün seç (Limine'de Snapshots, GRUB'da "Eski bir güne dön"), sonra Fanus Merkez'den kalıcı yap.
+- Açılış yöneticisi: Limine (önerilen), GRUB ya da systemd-boot. Kurulumda disk adımının altında seçilir. systemd-boot tema desteklemez ve yalnızca UEFI'de çalışır.
 
 ## ISO derlemek
 
@@ -56,4 +57,4 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 
 ## Henüz olmayanlar
 
-Windows'un yanına kurma, Cinnamon, MangoWM ve Umbriel (görünümleri yazıldı, denenmedi), GRUB ve systemd-boot seçeneği, NVIDIA'nın kendi sürücüsü, Secure Boot.
+Windows'un yanına kurma, Cinnamon, MangoWM ve Umbriel (görünümleri yazıldı, denenmedi), NVIDIA'nın kendi sürücüsü, Secure Boot.
