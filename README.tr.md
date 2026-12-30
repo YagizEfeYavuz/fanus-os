@@ -20,6 +20,8 @@ Ekran gelmezse açılış menüsünden "güvenli grafik" satırını seç.
 
 Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, özet. Hyprland internetsiz kurulur; GNOME, KDE Plasma, COSMIC, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Sway, Wayfire, i3 ve Qtile kurulum sırasında internetten iner. İstersen diski şifreler. Kurulum günlüğü `/var/log/fanus-kur.log` dosyasındadır.
 
+**Giriş ekranı gelmezse** (açılış animasyonundan sonra ekran siyah kalırsa): bilgisayarı kapatıp aç. Tekrarlarsa açılış menüsünde `E` tuşuna bas, `splash` sözcüğünü sil ve F10 ile başlat. Sanal makinede eski bir deneme sürümünde 18 açılışın 2'sinde görüldü.
+
 ## İçinde ne var
 
 - **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü (Limine), açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
