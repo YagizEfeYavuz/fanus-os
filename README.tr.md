@@ -27,6 +27,8 @@ Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, öz
 - **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü (Limine), açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
 - **Altı özgün manzara:** Fener, Mercan, Derin deniz, Gece limanı, Buzul, Pencere. Her birinde küçük turuncu bir balık saklı.
 - **Fanus Merkez:** güncelleme, eski ana dönüş, başka masaüstü ekleme, manzara değiştirme.
+- **Günlük programlar:** resim, PDF, video, metin, arşiv, hesap makinesi, disk ve sistem izleme.
+- **Adlar:** açılış menüsünde çekirdek `Fanus OS <sürüm>`, güncellemede depo `fanus` diye görünür. Çekirdek ve bu depodaki paketler CachyOS'undur; değiştirilmeden onun aynasından gelir, onun anahtarıyla denetlenir.
 - **fish** kabuğu: duvar kâğıdından gelen renkler, kendi çizdiğimiz simgeler. `yardim` yazınca kısaltmaları gösterir.
 - Btrfs ve Snapper: her güncellemeden önce dönüş noktası. Sistem açılmazsa açılış menüsündeki Snapshots satırından eskisini seç.
 
