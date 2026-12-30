@@ -1,0 +1,10 @@
+#!/bin/bash
+# "fanus" deposu: pacman'in isteğini paketlerin asıl yerine, CachyOS aynasına yönlendirir (HTTP 302).
+# Paketler ve imzaları değişmez; pacman onları yine CachyOS'un anahtarıyla denetler.
+IFS=' ' read -r -t 10 _ yol _ || exit 0
+while IFS= read -r -t 10 satir && [[ -n ${satir%$'\r'} ]]; do :; done
+ad="${yol##*/}"; ad="${ad%%\?*}"
+if [[ $ad =~ ^[A-Za-z0-9@._+:%-]+$ ]]; then
+    [[ $ad == fanus.* ]] && ad="cachyos.${ad#fanus.}"
+    printf 'HTTP/1.1 302 Found\r\nLocation: https://mirror.cachyos.org/repo/x86_64/cachyos/%s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n' "$ad"
+else printf 'HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'; fi

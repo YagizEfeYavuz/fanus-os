@@ -37,7 +37,8 @@ ExecStart=/usr/lib/fanus/ekran-ayari /home/fanus
 [Install]
 WantedBy=graphical.target
 UNIT
-systemctl enable NetworkManager bluetooth sddm systemd-timesyncd fstrim.timer fanus-ekran
+printf 'Fanus OS (\\l)\n\n' >/etc/issue
+systemctl enable NetworkManager bluetooth sddm systemd-timesyncd fstrim.timer fanus-ekran fanus-depo.socket
 systemctl set-default graphical.target
 gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 # mkarchiso'nun sabitlediği tarih yüzünden önbellek eski klasör listesini geçerli sanıyor: zorla yenile ve denetle.

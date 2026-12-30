@@ -29,4 +29,13 @@ ok "masaüstü resmi" test "$(readlink "$tmp/k/home/deniz/.local/state/fanusshel
 ok "giriş ekranı renkleri" grep -x 'primary=#abc' "$tmp/k/usr/share/sddm/themes/fanusshell/theme.conf.user"; ok "açılış animasyonu" grep -x 'Theme=fanus-mercan' "$tmp/k/etc/plymouth/plymouthd.conf"
 FANUS_DUVAR='../x' FANUS_LSPCI="x" bash "$L/kurulum-sonu" "$tmp/k"; ok "geçersiz manzara yok sayılır" grep -x 'Theme=fanus-mercan' "$tmp/k/etc/plymouth/plymouthd.conf"
 yok "kök dosya sisteminde :? tuzağı yok" grep -F ':?}' "$L/kurulum-basi" "$L/kurulum-sonu"
+# Açılış menüsündeki ad: sürüm kendiliğinden gelir, dosyanın kalanına dokunulmaz, ikinci çalıştırma bir şey değiştirmez
+printf '%s\n' 'timeout: 5' '/+Fanus OS' 'comment: machine-id=x' '  //linux-cachyos' '  comment: Kernel version: 7.3.9-1-cachyos' '  comment: kernel-id=linux-cachyos ' '  path: boot():/x/linux-cachyos/vmlinuz#ab' '  //linux-cachyos-lts' '  comment: Kernel version: 6.18.3-2-cachyos-lts' '  comment: kernel-id=linux-cachyos-lts' '/Windows' '  protocol: efi' >"$tmp/l.conf"
+cp "$tmp/l.conf" "$tmp/l0"; H="$kok/profil/ortak/airootfs/etc/boot/hooks/post.d/50-fanus-ad"; FANUS_LIMINE="$tmp/l.conf" "$H"
+ok "menüde Fanus OS ve sürüm" grep -qx "  //Fanus OS 7.3.9" "$tmp/l.conf"; ok "lts ayrı görünür" grep -qx "  //Fanus OS 6.18.3 lts" "$tmp/l.conf"
+ok "çekirdek yolu ve kimliği aynı" bash -c 'cmp <(grep -E "path:|kernel-id|Windows|efi|timeout" "$1") <(grep -E "path:|kernel-id|Windows|efi|timeout" "$2")' _ "$tmp/l.conf" "$tmp/l0"
+cp "$tmp/l.conf" "$tmp/l1"; FANUS_LIMINE="$tmp/l.conf" "$H"; ok "ikinci kez aynı" cmp "$tmp/l.conf" "$tmp/l1"
+D="$kok/profil/ortak/airootfs/usr/lib/fanus/depo"; d() { printf "GET %s HTTP/1.1\r\nHost: x\r\n\r\n" "$1" | "$D"; }
+ok "depo listesi yönlenir" grep -q "Location: https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db.sig" <(d /fanus.db.sig); ok "paket yönlenir" grep -q "cachyos/linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst" <(d /linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst)
+yok "depo başka adrese yönlenmez" grep -E '^Location: ' <(for y in "/a%0d%0aLocation: http" //kotu.example/x "/../../x" "http://kotu.example/y" '/a"b' /; do d "$y"; done | grep -v "^Location: https://mirror.cachyos.org/repo/x86_64/cachyos/[^/]*$(printf '\r')$")
 exit $hata

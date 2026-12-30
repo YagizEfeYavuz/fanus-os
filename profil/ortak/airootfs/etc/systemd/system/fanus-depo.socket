@@ -1,0 +1,8 @@
+[Unit]
+Description=Fanus paket deposu (yalnızca bu bilgisayardan erişilir)
+[Socket]
+ListenStream=127.0.0.1:8733
+Accept=yes
+MaxConnections=64
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Fanus paket deposu isteği
+CollectMode=inactive-or-failed
+[Service]
+ExecStart=-/usr/lib/fanus/depo
+StandardInput=socket
+StandardError=journal
+DynamicUser=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+LogLevelMax=notice

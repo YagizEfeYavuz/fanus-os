@@ -22,9 +22,9 @@
       "format": "{name}"
     },
     {
-      "type": "kernel",
+      "type": "command",
       "key": "󴼁  Kernel   ",
-      "format": "{release}"
+      "text": "uname -r | sed s/-cachyos/-fanus/"
     },
     {
       "type": "host",

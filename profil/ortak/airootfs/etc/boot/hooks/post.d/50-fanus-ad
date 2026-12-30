@@ -1,0 +1,25 @@
+#!/bin/sh
+# Açılış menüsündeki çekirdek girişlerine "Fanus OS <sürüm>" adını verir. Her çekirdek güncellemesinden sonra çalışır.
+# limine-entry-tool girişleri "kernel-id" açıklamasından tanır; görünen adın değişmesi güncellemeyi bozmaz.
+c="${FANUS_LIMINE:-/boot/limine.conf}"; [ -f "$c" ] || exit 0
+g="$(mktemp "$c.XXXXXX")" || exit 1
+awk '
+    { s[NR] = $0 }
+    END {
+        for (i = 1; i <= NR; i++) {
+            if (match(s[i], /^[ \t]*\/+\+?/)) {
+                bas = substr(s[i], 1, RLENGTH); surum = ""; kimlik = ""
+                for (j = i + 1; j <= NR && s[j] !~ /^[ \t]*\//; j++) {
+                    if (s[j] ~ /^[ \t]*comment: Kernel version: /) { surum = s[j]; sub(/^[ \t]*comment: Kernel version: /, "", surum); k = j }
+                    if (s[j] ~ /kernel-id=/) { kimlik = s[j]; sub(/.*kernel-id=/, "", kimlik); sub(/[ \t].*/, "", kimlik) }
+                }
+                if (kimlik ~ /^linux-cachyos/ && surum != "") {
+                    v = surum; sub(/-.*/, "", v); ek = kimlik; sub(/^linux-cachyos-?/, "", ek)
+                    s[i] = bas "Fanus OS " v (ek == "" ? "" : " " ek)
+                    sub(/-cachyos/, "-fanus", s[k])
+                }
+            }
+        }
+        for (i = 1; i <= NR; i++) print s[i]
+    }' "$c" >"$g" && [ "$(wc -l <"$g")" = "$(wc -l <"$c")" ] && cat "$g" >"$c"
+r=$?; rm -f "$g"; exit $r

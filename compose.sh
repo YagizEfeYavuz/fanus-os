@@ -13,4 +13,8 @@ listeler=(profil/ortak/paketler)
 sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${listeler[@]}" | sort -u >"$hedef/packages.x86_64"
 [[ -d profil/$profil/airootfs ]] && cp -a "profil/$profil/airootfs/." "$hedef/airootfs/"
 sed -i "s/@PROFIL@/$profil/" "$hedef/profiledef.sh"
-cp "$hedef/pacman.conf" "$hedef/airootfs/etc/pacman.conf"
+# ISO'daki ve kurulan sistemdeki depo adı "fanus"tur; istekler /usr/lib/fanus/depo üzerinden CachyOS aynasına gider.
+# Derleme bu servise bağlı olmasın diye dıştaki dosya asıl adıyla kalır.
+awk '/^\[cachyos\]/ {print "# Paketler CachyOS deposundan gelir (bkz. /usr/lib/fanus/depo) ve onun anahtarıyla imzalıdır."; print "[fanus]"; b=1; next}
+     b && /^Server/ {print "Server = http://127.0.0.1:8733"; print "Server = https://mirror.cachyos.org/repo/$arch/cachyos"; b=0; next} {print}' "$hedef/pacman.conf" >"$hedef/airootfs/etc/pacman.conf"
+grep -q '^\[fanus\]' "$hedef/airootfs/etc/pacman.conf"

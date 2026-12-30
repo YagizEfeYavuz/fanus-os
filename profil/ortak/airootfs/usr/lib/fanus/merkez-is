@@ -12,7 +12,7 @@ def genel():
     k = pwd.getpwuid(os.getuid()); ad = k.pw_gecos.split(",")[0] or k.pw_name
     paket = c("pacman", "-Qq"); fs = c("fanusshell", "--version")
     s = os.path.expanduser("~/Fanusshell/VERSION")
-    return {"ad": ad, "cekirdek": os.uname().release, "paket": len(paket.stdout.split()) if ok(paket) else 0,
+    return {"ad": ad, "cekirdek": os.uname().release.replace("-cachyos", "-fanus"), "paket": len(paket.stdout.split()) if ok(paket) else 0,
             "fanusshell": open(s).read().strip() if os.path.exists(s) else "", "hyprland": os.environ.get("XDG_CURRENT_DESKTOP", "") == "Hyprland"}
 
 def guncelleme():

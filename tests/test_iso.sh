@@ -23,6 +23,9 @@ for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum pak
 ok "parola penceresi öne gelir" grep -qF 'title = "^Fanus: .*$"' "$R/etc/skel/.config/hypr/user.lua"
 ok "Merkez iş sürerken uyutmaz" grep -q "what=idle:sleep:handle-lid-switch" "$R/usr/share/fanus/merkez/shell.qml"
 for d in $(sed -nE 's/^[^#]*=(.*\.desktop)$/\1/p' "$R/etc/xdg/sway-mimeapps.list" | sort -u); do ok "dosya türü programı: ${d%.desktop}" test -s "$R/usr/share/applications/$d"; done
+ok "depo adı fanus" bash -c 'grep -qx "\[fanus\]" "$1" && ! grep -q "^\[cachyos\]" "$1"' _ "$R/etc/pacman.conf"
+ok "depo servisi açık" test -L "$R/etc/systemd/system/sockets.target.wants/fanus-depo.socket"
+for f in usr/lib/fanus/depo etc/boot/hooks/post.d/50-fanus-ad; do ok "çalıştırılabilir: $f" test -x "$R/$f"; done
 ok "Realtek Wi-Fi ayarı" grep -q '^options rtw88_pci disable_aspm=y' "$R/etc/modprobe.d/fanus-wifi.conf"
 ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"
