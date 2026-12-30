@@ -3,3 +3,4 @@
 limine-mkinitcpio-hook
 limine-snapper-sync
 snap-pac
+grub

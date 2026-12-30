@@ -39,8 +39,9 @@ if [[ $(findmnt -no FSTYPE /) == btrfs && ! -e /etc/snapper/configs/root ]]; the
     # Yönetici grubundakiler dönüş noktalarını parola sormadan görebilsin ve kaydedebilsin (Fanus Merkez).
     sed -i -e 's/^ALLOW_GROUPS=.*/ALLOW_GROUPS="wheel"/' -e 's/^SYNC_ACL=.*/SYNC_ACL="yes"/' /etc/snapper/configs/root
     setfacl -m g:wheel:rx /.snapshots 2>/dev/null || true
-    systemctl enable snapper-cleanup.timer limine-snapper-sync.service
+    systemctl enable snapper-cleanup.timer; [[ -e /etc/fanus/acilis ]] || systemctl enable limine-snapper-sync.service
 fi
+if [[ -e /etc/fanus/acilis ]]; then /usr/lib/fanus/acilis; exit 0; fi  # GRUB ya da systemd-boot; eksik varsa kendisi hata verir
 conf=/boot/limine.conf
 limine-mkinitcpio
 # Kernel kaydı yoksa sistem açılmaz: sessizce geçme.

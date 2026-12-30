@@ -19,6 +19,50 @@ const maskot = JSON.parse(fs.readFileSync(kok + '/kurucu/maskot.json')).maskot;
     await cek(1280, 720, sv, `${A}/backgrounds/fanus/${k}.jpg`, { k: 2 });
     await cek(1920, 1080, sv, `${A}/fanus/limine/${k}.jpg`);
     await cek(1280, 720, sv, `${kok}/kurucu/manzara/${k}.jpg`);
+    // GRUB teması: dokuz parçalı menü zemini ve seçili satır. Yazı tipleri: araclar/grub-yazi.py
+    const G = `${A}/fanus/grub/${k}`; fs.mkdirSync(G, { recursive: true });
+    const dokuz = async (ad, r, renk, op) => { // r köşe yarıçaplı kutuyu dokuz parçaya böler
+      const s = await b.newPage({ viewport: { width: 3 * r, height: 3 * r } });
+      await s.setContent(`<style>*{margin:0;background:transparent}</style><svg width="${3 * r}" height="${3 * r}" style="display:block"><rect width="${3 * r}" height="${3 * r}" rx="${r}" fill="${renk}" fill-opacity="${op}"/></svg>`);
+      const yon = { nw: [0, 0], n: [1, 0], ne: [2, 0], w: [0, 1], c: [1, 1], e: [2, 1], sw: [0, 2], s: [1, 2], se: [2, 2] };
+      for (const [n, [x, y]] of Object.entries(yon)) await s.screenshot({ path: `${G}/${ad}_${n}.png`, omitBackground: true, clip: { x: x * r, y: y * r, width: r, height: r } });
+      await s.close();
+    };
+    await dokuz('menu', 14, W[k][4], .86); await dokuz('sec', 8, W[k][2], 1);
+    await cek(120, 120, `<svg width="120" height="120" viewBox="14 40 272 272">${fs.readFileSync(A + '/pixmaps/fanus.svg', 'utf8').replace(/^[^]*?<svg[^>]*>|<\/svg>\s*$/g, '')}</svg>`, `${G}/fanus.png`);
+    fs.writeFileSync(`${G}/theme.txt`, `# Fanus OS GRUB teması (${W[k][0]}); araclar/gorseller.js üretir
+title-text: ""
+desktop-image: "arka.jpg"
+desktop-image-scale-method: "crop"
+desktop-color: "${W[k][4]}"
+terminal-font: "Fanus Kucuk Regular 20"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
++ image { left = 50%-60 top = 50%-250 width = 120 height = 120 file = "fanus.png" }
++ hbox { left = 50%-190 top = 50%+118 width = 380 height = 34
+    + label { id = "__timeout__" width = 380 align = "center" font = "Fanus Kucuk Regular 20" color = "${W[k][2]}" text = "@SURE@" }
+}
++ boot_menu {
+    left = 50%-290
+    top = 50%-105
+    width = 580
+    height = 262
+    item_font = "Fanus Buyuk Regular 30"
+    item_color = "#f3eee9"
+    selected_item_color = "${W[k][3]}"
+    item_height = 40
+    item_padding = 16
+    item_spacing = 24
+    item_icon_space = 0
+    icon_width = 0
+    icon_height = 0
+    menu_pixmap_style = "menu_*.png"
+    selected_item_pixmap_style = "sec_*.png"
+    scrollbar = false
+}
+`);
     // Plymouth: 13 su seviyesi x 4 dalga anı
     const [ , , p1, , s, w1, w2, oda] = W[k], T = `${A}/plymouth/themes/fanus-${k}`; fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(T, { recursive: true });
     const kareler = [];

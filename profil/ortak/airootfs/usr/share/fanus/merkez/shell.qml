@@ -115,7 +115,7 @@ ShellRoot {
                 Yazi { x: 180; width: parent.width - 190; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; wrapMode: Text.NoWrap; text: modelData.aciklama || kok.t("Dönüş noktası", "Restore point"); font.weight: 500 } }
             Yazi { anchors.centerIn: parent; visible: parent.count === 0 && !anlar.bakiyor; color: r.on_surface_variant; text: anlar.veri?.durum === "tamam" ? kok.t("Henüz kayıtlı bir nokta yok.", "Nothing saved yet.") : kok.t("Dönüş noktalarına bakılamadı.", "Could not read the restore points.") } }
         RowLayout { spacing: 12; Layout.topMargin: 14
-            Dugme { ana: true; acik: parent.parent.a.length > 0; yazi: kok.t("Bir noktaya dön", "Go back to a point"); onBasildi: kok.terminalde("Fanus: " + yazi, "sudo limine-snapper-restore") }
+            Dugme { ana: true; acik: parent.parent.a.length > 0; yazi: kok.t("Bir noktaya dön", "Go back to a point"); onBasildi: kok.terminalde("Fanus: " + yazi, "if command -v limine-snapper-restore >/dev/null; then sudo limine-snapper-restore; else sudo /usr/lib/fanus/geri-don; fi") }
             Dugme { yazi: kok.t("Şimdi kaydet", "Save now"); onBasildi: { kaydet.running = true; } }
             Process { id: kaydet; command: ["snapper", "-c", "root", "create", "-d", kok.t("Elle kaydedildi", "Saved by hand")]; onExited: anlar.running = true } } } }
 

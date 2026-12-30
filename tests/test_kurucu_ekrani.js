@@ -17,8 +17,11 @@ const DISKLER = [{ yol: '/dev/sda', ad: 'KINGSTON <b>SA400', boyut: 240057409536
   await p.click('#go'); await p.waitForSelector('[name=disk]', { state: 'attached' });
   ok('iki disk varken hiçbiri kendiliğinden seçilmez', await p.locator('[name=disk]:checked').count() === 0 && await kapali(p));
   ok('disk adı HTML olarak yorumlanmaz', (await metin(p)).includes('KINGSTON <b>SA400'));
-  ok('taslağa özel seçenekler yok', !/yanına kur|systemd-boot/.test(await metin(p)));
+  ok('taslağa özel seçenekler yok', !/yanına kur/.test(await metin(p)));
   await p.check('[value="/dev/sda"]', { force: true }); ok('disk seçince ilerlenir', !(await kapali(p)));
+  await p.click('#adv summary'); ok('açılış yöneticileri', await p.locator('[name=bl]').count() === 3); await p.check('[value=sd]', { force: true });
+  await p.evaluate(() => FANUS_OLAY({ uefi: false })); await p.evaluate(d => FANUS_OLAY({ diskler: d }), DISKLER); ok('BIOS bilgisayarda systemd-boot sunulmaz', await p.locator('[name=bl]').count() === 2 && await p.locator('[value=limine]:checked').count() === 1);
+  await p.check('[value=grub]', { force: true }); await cek(p, 'g2b');
   await p.check('#sif'); ok('şifreleme parola ister', await kapali(p)); await p.fill('#d1', 'uzunparola'); await p.fill('#d2', 'uzunparolb'); ok('farklı disk parolası kabul edilmez', await kapali(p)); await p.fill('#d2', 'uzunparola'); ok('aynı disk parolası kabul edilir', !(await kapali(p)));
   await cek(p, 'g2'); await p.click('#go');
   await p.fill('#ad', 'Çağrı Işık'); ok('kullanıcı adı addan türer', await p.inputValue('#kul') === 'cagri');
@@ -33,7 +36,7 @@ const DISKLER = [{ yol: '/dev/sda', ad: 'KINGSTON <b>SA400', boyut: 240057409536
   await p.check('#onay'); await cek(p, 'g5'); await p.click('#back'); await p.click('#go'); ok('geri dönünce onay sıfırlanır', await kapali(p));
   await p.check('#onay'); await p.click('#go');
   const k = await p.evaluate(() => gelen.filter(m => m.is === 'kur'));
-  ok('istek bir kez ve eksiksiz gider', k.length === 1 && JSON.stringify(k[0].deger) === JSON.stringify({ dil: 'tr', klavye: 'trf', disk: '/dev/sda', kimlik: 'K1', sifre: 'uzunparola', ad: 'Çağrı Işık', kullanici: 'cagri', parola: 'gizli1', bilgisayar: 'fanus', masaustu: 'xfce', duvar: 'gece' }));
+  ok('istek bir kez ve eksiksiz gider', k.length === 1 && JSON.stringify(k[0].deger) === JSON.stringify({ dil: 'tr', klavye: 'trf', disk: '/dev/sda', kimlik: 'K1', sifre: 'uzunparola', ad: 'Çağrı Işık', kullanici: 'cagri', parola: 'gizli1', bilgisayar: 'fanus', masaustu: 'xfce', duvar: 'gece', acilis: 'grub' }));
   await p.evaluate(() => FANUS_OLAY({ yuzde: 42, asama: 'kopya' })); await p.waitForTimeout(300); ok('ilerleme görünür', /%42/.test(await metin(p)) && /kopyalanıyor/.test(await metin(p)));
   ok('kurulum sürerken düğme yok', await p.locator('#n button').count() === 0); await cek(p, 'g6');
   await p.evaluate(() => FANUS_OLAY({ hata: { tr: 'Diskte yer <i>kalmadı.', en: 'x' } })); ok('hata düz yazıyla görünür', (await metin(p)).includes('Diskte yer <i>kalmadı.')); await cek(p, 'g7');

@@ -15,6 +15,8 @@ GUNLUK = "/var/log/fanus-kur.log"
 # X11 düzeni, X11 çeşidi, konsol düzeni
 KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
 DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
+# Açılış yöneticileri. Dönüş noktasından açılabilen menü yalnızca Limine'dedir; systemd-boot yalnızca UEFI'de çalışır.
+ACILIS = ("limine", "grub", "systemd")
 DUVAR = ("fener", "mercan", "derin", "gece", "buzul", "pencere")
 # Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
 MASAUSTU = ("hypr", "gnome", "kde", "cosmic", "budgie", "xfce", "mate", "lxqt", "lxde", "niri", "sway", "wayfire", "i3", "qtile")
@@ -75,9 +77,9 @@ def denetle(i, ham):
         raise Hata("Bu bilgisayar adı olmaz.", "That computer name cannot be used.")
     if len(al("parola")) < 4 or re.search(r"[\x00-\x1f\x7f]", al("parola")): raise Hata("Parola en az 4 karakter olmalı.", "The password needs at least 4 characters.")
     if al("sifre") and (len(al("sifre")) < 8 or re.search(r"[\x00-\x1f\x7f]", al("sifre"))): raise Hata("Disk parolası en az 8 karakter olmalı.", "The disk password needs at least 8 characters.")
-    for alan, gecerli in (("dil", DIL), ("klavye", KLAVYE), ("duvar", DUVAR), ("masaustu", MASAUSTU)):
+    for alan, gecerli in (("dil", DIL), ("klavye", KLAVYE), ("duvar", DUVAR), ("masaustu", MASAUSTU), ("acilis", ACILIS)):
         if al(alan) not in gecerli: raise Hata(f"Geçersiz seçim: {alan}", f"Invalid choice: {alan}")
-    return {**{k: al(k) for k in ("disk", "kullanici", "bilgisayar", "parola", "sifre", "dil", "klavye", "duvar", "masaustu")}, "ad": re.sub(r"[:,=\\\x00-\x1f\x7f]", "", al("ad"))[:80].strip()}
+    return {**{k: al(k) for k in ("disk", "kullanici", "bilgisayar", "parola", "sifre", "dil", "klavye", "duvar", "masaustu", "acilis")}, "ad": re.sub(r"[:,=\\\x00-\x1f\x7f]", "", al("ad"))[:80].strip()}
 
 # --------------------------------------------------------------------- üretilen dosyalar
 def bolum(d, n): return f"{d}{'p' if d[-1].isdigit() else ''}{n}"
@@ -142,7 +144,7 @@ def kopyala(son_yuzde=76):
 
 def ayarla(i, kok, boot):
     yaz(KOK + "/etc/fstab", fstab(kok, boot))
-    icinde("/usr/lib/fanus/kurulum-basi", "/")
+    icinde("env", f"FANUS_ACILIS={i['acilis']}", "/usr/lib/fanus/kurulum-basi", "/")
     yaz(KOK + "/etc/machine-id", ""); icinde("systemd-machine-id-setup")
     yaz(KOK + "/etc/locale.conf", f"LANG={DIL[i['dil']]}\n"); yaz(KOK + "/etc/vconsole.conf", f"KEYMAP={KLAVYE[i['klavye']][2]}\n")
     yaz(KOK + "/etc/X11/xorg.conf.d/00-keyboard.conf", xkb(i["klavye"]))
@@ -160,6 +162,7 @@ def acilis(i, kok, luks, uefi):
     if os.path.exists(KOK + "/usr/lib/initcpio/install/sd-btrfs-overlayfs"): kancalar.append("sd-btrfs-overlayfs")
     if not os.path.exists(KOK + "/usr/lib/initcpio/install/plymouth"): kancalar.remove("plymouth")
     yaz(KOK + "/etc/mkinitcpio.conf.d/fanus.conf", f"HOOKS=({' '.join(kancalar)})\n")
+    if i["acilis"] != "limine": return acilis_diger(i, kok, luks, uefi)
     yaz(KOK + "/etc/default/limine", f'ESP_PATH="/boot"\nTARGET_OS_NAME="Fanus OS"\nKERNEL_CMDLINE[default]+="{satir(kok, luks)}"\nBOOT_ORDER="*, *lts, *fallback, Snapshots"\n' + ("ENABLE_LIMINE_FALLBACK=yes\n" if uefi else ""))
     shutil.copyfile(KOK + "/usr/share/fanus/limine.conf", KOK + "/boot/limine.conf")
     shutil.copyfile(f"{KOK}/usr/share/fanus/limine/{i['duvar']}.jpg", KOK + "/boot/fanus.jpg")
@@ -171,6 +174,28 @@ def acilis(i, kok, luks, uefi):
     else:
         shutil.copyfile(KOK + "/usr/share/limine/limine-bios.sys", KOK + "/boot/limine-bios.sys")
         icinde("limine", "bios-install", i["disk"])
+
+def acilis_diger(i, kok, luks, uefi):
+    """GRUB ya da systemd-boot. Çekirdeği ve menüyü en sonda /usr/lib/fanus/acilis yazar."""
+    s = satir(kok, luks); yaz(KOK + "/etc/fanus/acilis", i["acilis"] + "\n"); yaz(KOK + "/etc/kernel/cmdline", s + "\n")
+    h = KOK + "/etc/pacman.d/hooks"; os.makedirs(h, exist_ok=True)
+    # mkinitcpio'nun kendi kancaları aynı işi ikinci kez yapmasın.
+    for k in ("60-mkinitcpio-remove", "90-mkinitcpio-install"):
+        if not os.path.lexists(f"{h}/{k}.hook"): os.symlink("/dev/null", f"{h}/{k}.hook")
+    shutil.copyfile(KOK + "/usr/share/fanus/acilis/95-fanus-acilis.hook", h + "/95-fanus-acilis.hook")
+    if i["acilis"] == "systemd":
+        # Kendi kaydını yazamayan anakartlar var; yedek yol (EFI/BOOT/BOOTX64.EFI) her durumda yazılır.
+        calistir("bootctl", "install", "--esp-path=" + KOK + "/boot", "--no-variables")
+        if not DENEME: calistir("bootctl", "install", "--esp-path=" + KOK + "/boot", bos=True)
+        icinde("systemctl", "enable", "systemd-boot-update.service")
+        return
+    # Elle grub-mkconfig çalıştıran biri de açılan bir menü alsın.
+    yaz(KOK + "/etc/default/grub", f'GRUB_DEFAULT=0\nGRUB_TIMEOUT=5\nGRUB_DISTRIBUTOR="Fanus OS"\nGRUB_CMDLINE_LINUX_DEFAULT=""\nGRUB_CMDLINE_LINUX="{s}"\nGRUB_GFXMODE=auto\nGRUB_GFXPAYLOAD_LINUX=keep\nGRUB_THEME="/boot/grub/themes/fanus/theme.txt"\n')
+    if uefi:
+        e = ("--target=x86_64-efi", "--efi-directory=/boot", "--boot-directory=/boot")
+        icinde("grub-install", *e, "--removable")
+        if not DENEME: icinde("grub-install", *e, "--bootloader-id=Fanus", bos=True)
+    else: icinde("grub-install", "--target=i386-pc", "--boot-directory=/boot", i["disk"])
 
 def masaustu(i):
     """Seçilen masaüstünü indirip kurar. Olmazsa sistem yine açılır: Hyprland zaten kurulu."""
@@ -194,6 +219,7 @@ def kur(i):
     uefi = os.path.isdir("/sys/firmware/efi") if not DENEME else os.environ.get("FANUS_UEFI", "1") == "1"
     yaz(GUNLUK, time.strftime("%F %T\n"), 0o600)
     try:
+        if i["acilis"] == "systemd" and not uefi: raise Hata("systemd-boot yalnızca UEFI ile açılan bilgisayarlarda çalışır.", "systemd-boot only works on computers that start with UEFI.")
         temizle()
         olay(yuzde=1, asama="disk"); kok, boot, luks = diski_hazirla(i, uefi)
         # İnternetten masaüstü inecekse çubukta ona yer bırakılır.

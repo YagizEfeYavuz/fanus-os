@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# GRUB ve systemd-boot kurulumlarında sistemi bir dönüş noktasına döndürür (Limine'de limine-snapper-restore kullanılır).
+#   geri-don [numara]      Ev klasörüne ve günlüklere dokunmaz. Bugünkü hal "@_onceki" olarak saklanır.
+set -euo pipefail
+[[ $EUID == 0 ]] || { echo "sudo ile çalıştır" >&2; exit 1; }
+tr=; grep -q '^LANG=tr' /etc/locale.conf 2>/dev/null && tr=1
+m() { if [[ $tr ]]; then echo "$1"; else echo "$2"; fi; }
+no="${1:-}"
+if [[ -z $no ]]; then
+    snapper -c root list --columns number,date,description
+    read -rp "$(m 'Hangi numaraya dönülsün? (vazgeçmek için boş bırak) ' 'Which number? (leave empty to cancel) ')" no
+fi
+[[ $no =~ ^[1-9][0-9]*$ ]] || { m "Vazgeçildi." "Cancelled."; exit 0; }
+[[ $(findmnt -no FSROOT /) == /@ ]] || { m "Sistem beklenen yerden açılmamış, dokunulmadı." "The system did not start from the expected place; nothing was changed." >&2; exit 1; }
+aygit="$(findmnt -no SOURCE /)"; aygit="${aygit%%[*}" bolum="$(findmnt -no SOURCE /boot)"
+C="$(mktemp -d /run/fanus-geri.XXXXXX)" bitti=
+mkdir "$C/ust" "$C/yeni" "$C/yedek"
+temiz() {
+    s=$?; set +e
+    umount -R "$C/yeni" 2>/dev/null
+    if [[ -z $bitti ]]; then
+        # Yarıda kaldı: açılış dosyaları eski haline, yarım kopya çöpe.
+        [[ ! -e $C/tamam ]] || { cp -r "$C/yedek/." /boot/; sync; }
+        [[ ! -d $C/ust/@_yeni ]] || btrfs subvolume delete "$C/ust/@_yeni" >/dev/null
+        m "Geri dönülemedi, sistem olduğu gibi duruyor." "Could not go back; the system is unchanged." >&2
+    fi
+    umount "$C/ust" 2>/dev/null; exit "$s"   # $C /run içindedir, yeniden başlatınca kendiliğinden gider
+}
+trap temiz EXIT
+mount -o subvolid=5 "$aygit" "$C/ust"
+nokta="$C/ust/@/.snapshots/$no/snapshot"; [[ -d $nokta/usr/lib/modules ]] || { m "Böyle bir dönüş noktası yok: $no" "No such restore point: $no" >&2; exit 1; }
+[[ -x $nokta/usr/lib/fanus/acilis ]] || { m "Bu nokta için gereken araç o günkü sistemde yok." "That restore point lacks the needed tool." >&2; exit 1; }
+cp /boot/vmlinuz-* /boot/initramfs-*.img "$C/yedek/"
+for f in grub/grub.cfg loader/loader.conf loader/entries; do [[ ! -e /boot/$f ]] || { mkdir -p "$C/yedek/$(dirname "$f")"; cp -r "/boot/$f" "$C/yedek/$(dirname "$f")/"; }; done
+touch "$C/tamam"
+[[ ! -d $C/ust/@_yeni ]] || btrfs subvolume delete "$C/ust/@_yeni" >/dev/null
+btrfs subvolume snapshot "$nokta" "$C/ust/@_yeni" >/dev/null
+# O günkü çekirdeğin açılış dosyaları, o günkü sistemin içinden üretilir.
+mount -o "subvol=/@_yeni" "$aygit" "$C/yeni"; mount "$bolum" "$C/yeni/boot"
+for d in dev proc sys run; do mount --rbind "/$d" "$C/yeni/$d"; mount --make-rslave "$C/yeni/$d"; done; mount -t tmpfs tmpfs "$C/yeni/tmp"
+chroot "$C/yeni" /usr/lib/fanus/acilis
+umount -R "$C/yeni"
+# Yer değiştirme: hepsi aynı dosya sisteminde ad değişikliği. Dönüş noktaları yeni sisteme taşınır.
+[[ ! -e $C/ust/@_yeni/.snapshots ]] || mv "$C/ust/@_yeni/.snapshots" "$C/ust/@_yeni/.snapshots-bos"
+mv "$C/ust/@/.snapshots" "$C/ust/@_yeni/.snapshots"
+[[ ! -d $C/ust/@_onceki ]] || btrfs subvolume delete "$C/ust/@_onceki" >/dev/null || mv "$C/ust/@_onceki" "$C/ust/@_onceki_$(date +%s)"
+mv "$C/ust/@" "$C/ust/@_onceki"; mv "$C/ust/@_yeni" "$C/ust/@"; bitti=1; sync
+m "Tamam. $no numaralı noktaya dönüldü; yeniden başlatınca geçerli olur." "Done. Restart to use restore point $no."
+read -rp "$(m 'Şimdi yeniden başlatılsın mı? [E/h] ' 'Restart now? [Y/n] ')" c || c=h
+[[ $c =~ ^[HhNn] ]] || systemctl reboot

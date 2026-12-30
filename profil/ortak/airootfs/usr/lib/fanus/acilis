@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# GRUB ve systemd-boot kurulumlarında açılış dosyalarını ve menüyü yazar. Limine'nin kendi kancaları olduğu için onda bir şey yapmaz.
+#   acilis          çekirdek + initramfs + menü (çekirdek güncellenince pacman kancası çağırır)
+#   acilis menu     yalnızca menü
+# Tür /etc/fanus/acilis içinde (grub | systemd), çekirdek satırı /etc/kernel/cmdline içindedir.
+set -euo pipefail
+export LC_ALL=C
+K="${FANUS_KOK:-}" is="${1:-hepsi}"
+tur="$(cat "$K/etc/fanus/acilis" 2>/dev/null || echo limine)"
+[[ $tur == grub || $tur == systemd ]] || exit 0
+B="$K/boot" satir="$(<"$K/etc/kernel/cmdline")"
+[[ -n $satir ]] || { echo "çekirdek satırı boş: /etc/kernel/cmdline" >&2; exit 1; }
+[[ -n $K ]] || mountpoint -q /boot || { echo "/boot bağlı değil, menü yazılmadı" >&2; exit 1; }
+
+adlar=() basliklar=()
+for p in "$K"/usr/lib/modules/*/pkgbase; do
+    d="${p%/pkgbase}"; [[ -s $d/vmlinuz ]] || continue
+    ad="$(<"$p")" surum="${d##*/}"; [[ $ad =~ ^[A-Za-z0-9@._+-]+$ ]] || continue
+    if [[ $is != menu ]]; then
+        # Yeni dosyalar bitmeden eskilere dokunulmaz: yarıda kalırsa sistem eskisiyle açılır.
+        ${FANUS_MKINITCPIO:-mkinitcpio} -k "$surum" -g "$B/.yeni-img"
+        [[ -s $B/.yeni-img ]] || { echo "initramfs üretilemedi: $surum" >&2; exit 1; }
+        cp "$d/vmlinuz" "$B/.yeni-vmlinuz"; sync
+        mv -f "$B/.yeni-vmlinuz" "$B/vmlinuz-$ad"; mv -f "$B/.yeni-img" "$B/initramfs-$ad.img"
+    fi
+    ek="${ad#linux}"; ek="${ek#-cachyos}"; ek="${ek#-}"
+    b="Fanus OS ${surum%%-*}${ek:+ $ek}"
+    if [[ $ad == linux-cachyos ]]; then adlar=("$ad" "${adlar[@]}"); basliklar=("$b" "${basliklar[@]}"); else adlar+=("$ad"); basliklar+=("$b"); fi
+done
+((${#adlar[@]})) || { echo "kurulu çekirdek bulunamadı, menüye dokunulmadı" >&2; exit 1; }
+for a in "${adlar[@]}"; do [[ -s $B/vmlinuz-$a && -s $B/initramfs-$a.img ]] || { echo "eksik açılış dosyası: $a" >&2; exit 1; }; done
+# Kaldırılan çekirdeklerin kalıntıları
+for f in "$B"/vmlinuz-*; do
+    a="${f##*/vmlinuz-}"; [[ " ${adlar[*]} " == *" $a "* ]] && continue
+    rm -f -- "${B:?}/vmlinuz-${a:?}" "${B:?}/initramfs-${a:?}.img" "${B:?}/loader/entries/fanus-${a:?}.conf"
+done
+
+if [[ $tur == systemd ]]; then
+    mkdir -p "$B/loader/entries"
+    for i in "${!adlar[@]}"; do
+        printf 'title   %s\nsort-key %02d\nlinux   /vmlinuz-%s\ninitrd  /initramfs-%s.img\noptions %s\n' "${basliklar[i]}" "$i" "${adlar[i]}" "${adlar[i]}" "$satir" >"$B/loader/entries/fanus-${adlar[i]}.conf"
+    done
+    printf 'default fanus-%s.conf\ntimeout 4\nconsole-mode auto\n' "${adlar[0]}" >"$B/loader/loader.conf"
+else
+    uuid="${FANUS_BOOT_UUID:-$(findmnt -no UUID "$B")}"; [[ -n $uuid ]] || { echo "/boot bölümünün kimliği okunamadı" >&2; exit 1; }
+    mkdir -p "$B/grub"; {
+        cat <<BAS
+# Bu dosyayı /usr/lib/fanus/acilis yazar; çekirdek güncellenince yenilenir. Kendi satırların için: /boot/grub/ozel.cfg
+insmod part_gpt
+insmod part_msdos
+insmod fat
+insmod search_fs_uuid
+search --no-floppy --fs-uuid --set=root $uuid
+set default=0
+set timeout=5
+insmod all_video
+insmod gfxterm
+insmod gfxmenu
+insmod png
+insmod jpeg
+set gfxmode=auto
+set gfxpayload=keep
+if [ -f /grub/themes/fanus/theme.txt ]; then
+    loadfont /grub/themes/fanus/buyuk.pf2
+    loadfont /grub/themes/fanus/kucuk.pf2
+    terminal_output gfxterm
+    set theme=/grub/themes/fanus/theme.txt
+    export theme
+fi
+BAS
+        for i in "${!adlar[@]}"; do
+            printf "menuentry '%s' --class fanus {\n    search --no-floppy --fs-uuid --set=root %s\n    linux /vmlinuz-%s %s\n    initrd /initramfs-%s.img\n}\n" "${basliklar[i]}" "$uuid" "${adlar[i]}" "$satir" "${adlar[i]}"
+        done
+        ayar="UEFI settings"; ! grep -q '^LANG=tr' "$K/etc/locale.conf" 2>/dev/null || ayar="UEFI ayarları"
+        printf 'if [ "$grub_platform" = "efi" ]; then\n    menuentry "%s" { fwsetup }\nfi\nif [ -f /grub/ozel.cfg ]; then source /grub/ozel.cfg; fi\n' "$ayar"
+    } >"$B/grub/.yeni.cfg"
+    ! command -v grub-script-check >/dev/null || grub-script-check "$B/grub/.yeni.cfg"
+    mv -f "$B/grub/.yeni.cfg" "$B/grub/grub.cfg"
+fi
+sync

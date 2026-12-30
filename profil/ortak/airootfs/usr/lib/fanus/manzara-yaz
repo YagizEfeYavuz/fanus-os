@@ -9,6 +9,11 @@ if [[ -f $kok/usr/share/fanus/giris/$ad.conf ]]; then
     cp "$kok/usr/share/backgrounds/fanus/$ad.jpg" "$tema/background.jpg"
     sed -i "s/^lang=.*/lang=$dil/" "$tema/theme.conf.user"
 fi
+g="$kok/usr/share/fanus/grub"
+if [[ -d $g/$ad && $(cat "$kok/etc/fanus/acilis" 2>/dev/null) == grub ]]; then
+    h="$kok/boot/grub/themes/fanus"; mkdir -p "$h"; cp "$g/$ad"/* "$g"/*.pf2 "$h/"; cp "$kok/usr/share/fanus/limine/$ad.jpg" "$h/arka.jpg"
+    if [[ $dil == tr ]]; then s="%d saniye içinde açılır"; else s="Starting in %d seconds"; fi; sed -i "s/@SURE@/$s/" "$h/theme.txt"
+fi
 t="$kok/usr/share/plymouth/themes/fanus-$ad"
 if [[ -d $t ]]; then
     mkdir -p "$kok/etc/plymouth"

@@ -39,4 +39,19 @@ D="$kok/profil/ortak/airootfs/usr/lib/fanus/depo"; d() { printf "GET %s HTTP/1.1
 ok "depo listesi yönlenir" grep -q "Location: https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db.sig" <(d /fanus.db.sig); ok "paket yönlenir" grep -q "cachyos/linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst" <(d /linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst)
 ok "Türkçe dilde x harfli paket" bash -c 'locale -a | grep -qi "^tr_TR.utf-\?8$" || { echo "tr_TR yok"; exit 1; }; export LC_ALL=tr_TR.UTF-8 LANG=tr_TR.UTF-8; printf "GET /linux-qwx.pkg.tar.zst HTTP/1.1\r\n\r\n" | "$1" | grep -q "cachyos/linux-qwx.pkg"' _ "$D"
 yok "depo başka adrese yönlenmez" grep -E '^Location: ' <(for y in "/a%0d%0aLocation: http" //kotu.example/x "/../../x" "http://kotu.example/y" '/a"b' /; do d "$y"; done | grep -v "^Location: https://mirror.cachyos.org/repo/x86_64/cachyos/[^/]*$(printf '\r')$")
+# GRUB ve systemd-boot: dosyaları ve menüyü yazan betik (sahte kök, sahte mkinitcpio)
+acilis_dene() { # acilis_dene <tür> -> $tmp/a-<tür>
+    K="$tmp/a-$1"; mkdir -p "$K"/{etc/fanus,etc/kernel,boot,usr/lib/modules/7.3.9-1-cachyos,usr/lib/modules/6.18.3-2-cachyos-lts}; echo "$1" >"$K/etc/fanus/acilis"; echo "root=UUID=k rootflags=subvol=/@ rw quiet splash" >"$K/etc/kernel/cmdline"
+    echo linux-cachyos >"$K/usr/lib/modules/7.3.9-1-cachyos/pkgbase"; echo linux-cachyos-lts >"$K/usr/lib/modules/6.18.3-2-cachyos-lts/pkgbase"; for v in "$K"/usr/lib/modules/*; do echo yeni >"$v/vmlinuz"; done
+    calistir_acilis "$K"; }
+printf '#!/bin/sh\n[ -z "$BOZUK" ] || exit 1\necho "$2" >"$4"\n' >"$tmp/mk"; chmod +x "$tmp/mk"
+calistir_acilis() { FANUS_KOK="$1" FANUS_MKINITCPIO="$tmp/mk" FANUS_BOOT_UUID=AB-12 bash "$kok/profil/ortak/airootfs/usr/lib/fanus/acilis" "${@:2}"; }
+acilis_dene grub; G="$tmp/a-grub"; acilis_dene systemd; S="$tmp/a-systemd"
+ok "GRUB menüsü: ilk satır ana çekirdek" bash -c 'grep "^menuentry" "$1" | head -1 | grep -q "Fanus OS 7.3.9.\? "' _ "$G/boot/grub/grub.cfg"
+ok "GRUB: çekirdek satırı ve bölüm" grep -q "linux /vmlinuz-linux-cachyos root=UUID=k rootflags=subvol=/@ rw quiet splash" "$G/boot/grub/grub.cfg"
+ok "systemd-boot girişleri" grep -qx "title   Fanus OS 6.18.3 lts" "$S/boot/loader/entries/fanus-linux-cachyos-lts.conf"; ok "systemd-boot varsayılanı ana çekirdek" grep -qx "default fanus-linux-cachyos.conf" "$S/boot/loader/loader.conf"
+yok "menülerde CachyOS adı yazmaz" grep -rhE "^menuentry.*cachyos|^title.*cachyos" "$G/boot" "$S/boot"
+mv "$G/usr/lib/modules/6.18.3-2-cachyos-lts" "$tmp/lts"; calistir_acilis "$G"; yok "kaldırılan çekirdek menüden ve diskten gider" bash -c 'grep -q lts "$1/grub/grub.cfg" || ls "$1" | grep lts' _ "$G/boot"
+cp -r "$G/boot" "$tmp/once"; echo daha-yeni >"$G/usr/lib/modules/7.3.9-1-cachyos/vmlinuz"; yok "initramfs üretilemezse hata verir" env BOZUK=1 FANUS_KOK="$G" FANUS_MKINITCPIO="$tmp/mk" FANUS_BOOT_UUID=AB-12 bash "$kok/profil/ortak/airootfs/usr/lib/fanus/acilis"; ok "ve eski açılış dosyaları olduğu gibi kalır" cmp "$tmp/once/vmlinuz-linux-cachyos" "$G/boot/vmlinuz-linux-cachyos"
+mkdir "$tmp/bos-l"; ok "Limine kurulumunda hiçbir şey yapmaz" env FANUS_KOK="$tmp/bos-l" bash "$kok/profil/ortak/airootfs/usr/lib/fanus/acilis"
 exit $hata

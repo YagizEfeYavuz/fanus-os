@@ -6,4 +6,4 @@ ad="$1"; [[ $EUID == 0 ]] || { echo "sudo ile çalıştır" >&2; exit 1; }
 dil=en; grep -q '^LANG=tr' /etc/locale.conf 2>/dev/null && dil=tr
 /usr/lib/fanus/manzara-yaz / "$ad" "$dil"
 [[ ! -f /boot/fanus.jpg ]] || cp "/usr/share/fanus/limine/$ad.jpg" /boot/fanus.jpg
-limine-mkinitcpio  # açılış animasyonu başlangıç dosyasının içindedir
+if [[ -e /etc/fanus/acilis ]]; then /usr/lib/fanus/acilis; else limine-mkinitcpio; fi  # açılış animasyonu başlangıç dosyasının içindedir

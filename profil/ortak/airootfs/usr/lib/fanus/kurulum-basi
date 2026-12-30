@@ -21,7 +21,14 @@ if [[ -z $kok ]]; then
     for k in 60-limine-mkinitcpio-remove-pre 60-mkinitcpio-remove 80-limine-efi-deploy 90-limine-mkinitcpio-remove-post 90-mkinitcpio-install 05-snap-pac-pre zz-snap-pac-post 10-limine-snapper-lock; do
         ln -s /dev/null "$kanca/$k.hook"
     done
-    pacman -U --hookdir "$kanca" --noconfirm --needed /usr/share/fanus/paketler/*.pkg.tar.zst
+    # Yalnızca seçilen açılış yöneticisinin paketleri kurulur.
+    yonetici="${FANUS_ACILIS:-limine}" kurulacak=()
+    for f in /usr/share/fanus/paketler/*.pkg.tar.zst; do
+        case "${f##*/}" in grub-*) [[ $yonetici == grub ]] || continue ;; limine-*) [[ $yonetici == limine ]] || continue ;; esac
+        kurulacak+=("$f")
+    done
+    pacman -U --hookdir "$kanca" --noconfirm --needed "${kurulacak[@]}"
+    [[ $yonetici == limine ]] || pacman -Rns --hookdir "$kanca" --noconfirm limine || true
     rm -rf /usr/share/fanus/paketler
     # Yalnızca canlı ortamda ve kurulumda gerekenler. Başka bir paket istiyorsa kalır.
     pacman -Rnsu --hookdir "$kanca" --noconfirm webkitgtk-6.0 $([[ -d /usr/lib/music-gui ]] || echo python-gobject) arch-install-scripts mkinitcpio-archiso syslinux squashfs-tools || true

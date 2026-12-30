@@ -7,7 +7,7 @@ y = importlib.machinery.SourceFileLoader("kur", yol); kur = importlib.util.modul
 GB = 10**9
 def disk(ad="sda", boyut=256*GB, **k): return {"name": ad, "path": f"/dev/{ad}", "size": boyut, "type": "disk", "ro": False, "rm": False, "model": "SSD", "serial": "S1", "tran": "sata", "ptuuid": "p1", "mountpoints": [None], "fstype": None, "parttypename": None, "children": [], **k}
 def bolum(ad, fs=None, mp=None, tur=None, **k): return {"name": ad, "path": f"/dev/{ad}", "size": 10*GB, "type": "part", "fstype": fs, "mountpoints": [mp], "parttypename": tur, "children": [], **k}
-IYI = {"dil": "tr", "klavye": "trq", "disk": "/dev/sda", "kimlik": "/dev/sda|256000000000|S1|p1", "sifre": "", "ad": "Deniz Ak", "kullanici": "deniz", "parola": "a:b c'\"$", "bilgisayar": "fanus", "masaustu": "hypr", "duvar": "fener"}
+IYI = {"dil": "tr", "klavye": "trq", "disk": "/dev/sda", "kimlik": "/dev/sda|256000000000|S1|p1", "sifre": "", "ad": "Deniz Ak", "kullanici": "deniz", "parola": "a:b c'\"$", "bilgisayar": "fanus", "masaustu": "hypr", "duvar": "fener", "acilis": "limine"}
 
 class Diskler(unittest.TestCase):
     def secilen(self, *d): return [x["yol"] for x in kur.uygun_diskler(list(d))]
@@ -44,6 +44,21 @@ class Istek(unittest.TestCase):
     def test_bilinmeyen_secenek(self):
         for k in ({"dil": "xx"}, {"klavye": "xx"}, {"duvar": "../x"}, {"masaustu": "olmayan"}): self.assertRaises(kur.Hata, self.dene, **k)
     def test_eksik_alan(self): self.assertRaises(kur.Hata, kur.denetle, {}, [disk()])
+
+class Acilis(unittest.TestCase):
+    def test_secenekler(self):
+        for a in ("limine", "grub", "systemd"): self.assertEqual(kur.denetle({**IYI, "acilis": a}, [disk()])["acilis"], a)
+        for a in ("", "lilo", None): self.assertRaises(kur.Hata, kur.denetle, {**IYI, "acilis": a}, [disk()])
+    def test_systemd_boot_bios_ta_diske_dokunmadan_durur(self):
+        cagrilar = []; eski = kur.calistir, kur.diski_hazirla, kur.temizle, kur.yaz, os.environ.get("FANUS_UEFI"), kur.DENEME
+        try:
+            kur.calistir = lambda *k, **a: cagrilar.append(k); kur.diski_hazirla = lambda *a: cagrilar.append("disk"); kur.temizle = lambda: None; kur.yaz = lambda *a, **k: None
+            kur.DENEME = True; os.environ["FANUS_UEFI"] = "0"
+            self.assertRaises(kur.Hata, kur.kur, kur.denetle({**IYI, "acilis": "systemd"}, [disk()])); self.assertEqual(cagrilar, [])
+        finally:
+            kur.calistir, kur.diski_hazirla, kur.temizle, kur.yaz, e, kur.DENEME = eski
+            os.environ.pop("FANUS_UEFI", None)
+            if e is not None: os.environ["FANUS_UEFI"] = e
 
 class Masaustleri(unittest.TestCase):
     def test_listede_tanimli(self):

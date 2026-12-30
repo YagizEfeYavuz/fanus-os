@@ -1,0 +1,32 @@
+# Fanus OS GRUB teması (Mercan); araclar/gorseller.js üretir
+title-text: ""
+desktop-image: "arka.jpg"
+desktop-image-scale-method: "crop"
+desktop-color: "#271d1c"
+terminal-font: "Fanus Kucuk Regular 20"
+terminal-left: "10%"
+terminal-top: "10%"
+terminal-width: "80%"
+terminal-height: "80%"
++ image { left = 50%-60 top = 50%-250 width = 120 height = 120 file = "fanus.png" }
++ hbox { left = 50%-190 top = 50%+118 width = 380 height = 34
+    + label { id = "__timeout__" width = 380 align = "center" font = "Fanus Kucuk Regular 20" color = "#ffb4aa" text = "@SURE@" }
+}
++ boot_menu {
+    left = 50%-290
+    top = 50%-105
+    width = 580
+    height = 262
+    item_font = "Fanus Buyuk Regular 30"
+    item_color = "#f3eee9"
+    selected_item_color = "#561e18"
+    item_height = 40
+    item_padding = 16
+    item_spacing = 24
+    item_icon_space = 0
+    icon_width = 0
+    icon_height = 0
+    menu_pixmap_style = "menu_*.png"
+    selected_item_pixmap_style = "sec_*.png"
+    scrollbar = false
+}
