@@ -1,7 +1,7 @@
 function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilgisi'
     command -q fastfetch; or return
     # Dar pencerede resim satırları böler.
-    test "$COLUMNS" -ge 84; or return
+    test "$COLUMNS" -ge 76; or return
     set -l kaynak $HOME/.config/fastfetch/fanus.txt
     set -l ayar $HOME/.config/fastfetch/fanus-$__fanus_dil.jsonc
     set -l hazirayar $HOME/.cache/fanus/fanus-$__fanus_dil-$__fanus_p[1]-$__fanus_p[4].jsonc

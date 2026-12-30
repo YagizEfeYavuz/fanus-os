@@ -23,6 +23,7 @@ file_permissions=(
   ["/usr/lib/fanus/depo"]="0:0:755"
   ["/usr/lib/fanus/acilis"]="0:0:755"
   ["/usr/lib/fanus/geri-don"]="0:0:755"
+  ["/usr/lib/fanus/giris-klavye"]="0:0:755"
   ["/usr/lib/fanus/anahtar-onar"]="0:0:755"
   ["/usr/lib/fanus/kitty-renk.py"]="0:0:755"
   ["/usr/lib/fanus/gecmis-ac"]="0:0:755"

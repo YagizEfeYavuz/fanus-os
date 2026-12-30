@@ -1,0 +1,8 @@
+#!/bin/sh
+# SDDM giriş ekranından önce çalışır. X, klavyeleri biraz geç tanıdığı için etiket "US" kalabiliyordu; seçili düzen önden verilir.
+[ ! -x /usr/share/sddm/scripts/Xsetup ] || /usr/share/sddm/scripts/Xsetup
+f=/etc/X11/xorg.conf.d/00-keyboard.conf
+oku() { sed -nE 's/^[[:space:]]*Option[[:space:]]+"'"$1"'"[[:space:]]+"([^"]*)".*/\1/p' "$f" 2>/dev/null | head -n1; }
+d="$(oku XkbLayout)"; [ -n "$d" ] && command -v setxkbmap >/dev/null || exit 0
+s="$(oku XkbOptions)"
+setxkbmap -layout "$d" -variant "$(oku XkbVariant)" ${s:+-option "$s"} || true
