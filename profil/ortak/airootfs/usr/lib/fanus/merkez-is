@@ -22,6 +22,8 @@ def guncelleme():
     return {"durum": "var" if p else "guncel", "paketler": p}
 
 def anlar():
+    n = re.search(r"\bfanus\.gecmis=(\d+)", open("/proc/cmdline").read())
+    if n: return {"durum": "gecmis", "no": int(n[1]), "anlar": []}
     s = c("snapper", "--jsonout", "-c", "root", "list")
     if not ok(s): return {"durum": "bakilamadi", "anlar": []}
     try: l = json.loads(s.stdout).get("root", [])

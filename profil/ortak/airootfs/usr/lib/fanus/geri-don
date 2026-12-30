@@ -5,20 +5,17 @@ set -euo pipefail
 [[ $EUID == 0 ]] || { echo "sudo ile çalıştır" >&2; exit 1; }
 tr=; grep -q '^LANG=tr' /etc/locale.conf 2>/dev/null && tr=1
 m() { if [[ $tr ]]; then echo "$1"; else echo "$2"; fi; }
-no="${1:-}"
-if [[ -z $no ]]; then
-    snapper -c root list --columns number,date,description
-    read -rp "$(m 'Hangi numaraya dönülsün? (vazgeçmek için boş bırak) ' 'Which number? (leave empty to cancel) ')" no
-fi
-[[ $no =~ ^[1-9][0-9]*$ ]] || { m "Vazgeçildi." "Cancelled."; exit 0; }
-[[ $(findmnt -no FSROOT /) == /@ ]] || { m "Sistem beklenen yerden açılmamış, dokunulmadı." "The system did not start from the expected place; nothing was changed." >&2; exit 1; }
-aygit="$(findmnt -no SOURCE /)"; aygit="${aygit%%[*}" bolum="$(findmnt -no SOURCE /boot)"
-C="$(mktemp -d /run/fanus-geri.XXXXXX)" bitti=
+# Menüden eski bir gün seçilerek açıldıysa kök bir katmandır; disk ev klasöründen bulunur ve önerilen numara o gündür.
+no="${1:-}"; read -r satir </proc/cmdline; simdi=; [[ $satir =~ fanus\.gecmis=([0-9]+) ]] && simdi="${BASH_REMATCH[1]}"
+[[ $simdi || $(findmnt -no FSROOT /) == /@ ]] || { m "Sistem beklenen yerden açılmamış, dokunulmadı." "The system did not start from the expected place; nothing was changed." >&2; exit 1; }
+aygit="$(findmnt -no SOURCE /home)"; aygit="${aygit%%[*}" bolum="$(findmnt -no SOURCE /boot)"
+[[ $(findmnt -no FSROOT /home) == /@home && -b $aygit && -b $bolum ]] || { m "Disk düzeni beklenen gibi değil, dokunulmadı." "The disk layout is not as expected; nothing was changed." >&2; exit 1; }
+C="$(mktemp -d /run/fanus-geri.XXXXXX)" bitti= vazgec=
 mkdir "$C/ust" "$C/yeni" "$C/yedek"
 temiz() {
     s=$?; set +e
     umount -R "$C/yeni" 2>/dev/null
-    if [[ -z $bitti ]]; then
+    if [[ -z $bitti && -z $vazgec ]]; then
         # Yarıda kaldı: açılış dosyaları eski haline, yarım kopya çöpe.
         [[ ! -e $C/tamam ]] || { cp -r "$C/yedek/." /boot/; sync; }
         [[ ! -d $C/ust/@_yeni ]] || btrfs subvolume delete "$C/ust/@_yeni" >/dev/null
@@ -28,16 +25,27 @@ temiz() {
 }
 trap temiz EXIT
 mount -o subvolid=5 "$aygit" "$C/ust"
+if [[ -z $no ]]; then
+    m "Dönüş noktaları:" "Restore points:"
+    for d in $(ls "$C/ust/@/.snapshots" | grep -xE '[0-9]+' | sort -rn | head -20); do
+        x="$C/ust/@/.snapshots/$d/info.xml"; z="$(sed -nE 's#.*<date>([0-9: -]+)</date>.*#\1#p' "$x" | head -1)"
+        printf '  %4s  %s  %s\n' "$d" "$(date -d "$z UTC" '+%d.%m.%Y %H:%M' 2>/dev/null)" "$(sed -nE 's#.*<description>([^<]*)</description>.*#\1#p' "$x" | head -1 | cut -c1-60)"
+    done
+    if [[ $simdi ]]; then read -rp "$(m "Hangi numaraya dönülsün? (Enter: şu an açık olan $simdi, vazgeçmek için h) " "Which number? (Enter: $simdi, the one you are using; n to cancel) ")" no; no="${no:-$simdi}"
+    else read -rp "$(m 'Hangi numaraya dönülsün? (vazgeçmek için boş bırak) ' 'Which number? (leave empty to cancel) ')" no; fi
+fi
+[[ $no =~ ^[1-9][0-9]*$ ]] || { vazgec=1; m "Vazgeçildi." "Cancelled."; exit 0; }
 nokta="$C/ust/@/.snapshots/$no/snapshot"; [[ -d $nokta/usr/lib/modules ]] || { m "Böyle bir dönüş noktası yok: $no" "No such restore point: $no" >&2; exit 1; }
 [[ -x $nokta/usr/lib/fanus/acilis ]] || { m "Bu nokta için gereken araç o günkü sistemde yok." "That restore point lacks the needed tool." >&2; exit 1; }
 cp /boot/vmlinuz-* /boot/initramfs-*.img "$C/yedek/"
-for f in grub/grub.cfg loader/loader.conf loader/entries; do [[ ! -e /boot/$f ]] || { mkdir -p "$C/yedek/$(dirname "$f")"; cp -r "/boot/$f" "$C/yedek/$(dirname "$f")/"; }; done
+for f in grub/grub.cfg loader/loader.conf loader/entries eski surum-linux-cachyos; do [[ ! -e /boot/$f ]] || { mkdir -p "$C/yedek/$(dirname "$f")"; cp -r "/boot/$f" "$C/yedek/$(dirname "$f")/"; }; done
 touch "$C/tamam"
 [[ ! -d $C/ust/@_yeni ]] || btrfs subvolume delete "$C/ust/@_yeni" >/dev/null
 btrfs subvolume snapshot "$nokta" "$C/ust/@_yeni" >/dev/null
 # O günkü çekirdeğin açılış dosyaları, o günkü sistemin içinden üretilir.
 mount -o "subvol=/@_yeni" "$aygit" "$C/yeni"; mount "$bolum" "$C/yeni/boot"
 for d in dev proc sys run; do mount --rbind "/$d" "$C/yeni/$d"; mount --make-rslave "$C/yeni/$d"; done; mount -t tmpfs tmpfs "$C/yeni/tmp"
+mkdir -p "$C/yeni/.snapshots"; mount --bind "$C/ust/@/.snapshots" "$C/yeni/.snapshots"  # menü öteki dönüş noktalarını da göstersin
 chroot "$C/yeni" /usr/lib/fanus/acilis
 umount -R "$C/yeni"
 # Yer değiştirme: hepsi aynı dosya sisteminde ad değişikliği. Dönüş noktaları yeni sisteme taşınır.

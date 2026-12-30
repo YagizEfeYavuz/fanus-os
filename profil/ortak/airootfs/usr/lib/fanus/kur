@@ -15,7 +15,7 @@ GUNLUK = "/var/log/fanus-kur.log"
 # X11 düzeni, X11 çeşidi, konsol düzeni
 KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
 DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
-# Açılış yöneticileri. Dönüş noktasından açılabilen menü yalnızca Limine'dedir; systemd-boot yalnızca UEFI'de çalışır.
+# Açılış yöneticileri; üçünün menüsünden de dönüş noktası açılır. systemd-boot yalnızca UEFI'de çalışır.
 ACILIS = ("limine", "grub", "systemd")
 DUVAR = ("fener", "mercan", "derin", "gece", "buzul", "pencere")
 # Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
@@ -159,7 +159,8 @@ def acilis(i, kok, luks, uefi):
     kancalar = ["base", "systemd", "autodetect", "microcode", "modconf", "kms", "keyboard", "sd-vconsole", "plymouth", "block", *(["sd-encrypt"] if luks else []), "filesystems"]
     if DENEME: kancalar.remove("autodetect")
     # Açılış menüsünden salt okunur bir dönüş noktası seçilince üstüne geçici yazma katmanı koyar.
-    if os.path.exists(KOK + "/usr/lib/initcpio/install/sd-btrfs-overlayfs"): kancalar.append("sd-btrfs-overlayfs")
+    if i["acilis"] != "limine": kancalar.append("fanus-gecmis")
+    elif os.path.exists(KOK + "/usr/lib/initcpio/install/sd-btrfs-overlayfs"): kancalar.append("sd-btrfs-overlayfs")
     if not os.path.exists(KOK + "/usr/lib/initcpio/install/plymouth"): kancalar.remove("plymouth")
     yaz(KOK + "/etc/mkinitcpio.conf.d/fanus.conf", f"HOOKS=({' '.join(kancalar)})\n")
     if i["acilis"] != "limine": return acilis_diger(i, kok, luks, uefi)
@@ -183,6 +184,7 @@ def acilis_diger(i, kok, luks, uefi):
     for k in ("60-mkinitcpio-remove", "90-mkinitcpio-install"):
         if not os.path.lexists(f"{h}/{k}.hook"): os.symlink("/dev/null", f"{h}/{k}.hook")
     shutil.copyfile(KOK + "/usr/share/fanus/acilis/95-fanus-acilis.hook", h + "/95-fanus-acilis.hook")
+    icinde("systemctl", "enable", "fanus-acilis-menu.path")
     if i["acilis"] == "systemd":
         # Kendi kaydını yazamayan anakartlar var; yedek yol (EFI/BOOT/BOOTX64.EFI) her durumda yazılır.
         calistir("bootctl", "install", "--esp-path=" + KOK + "/boot", "--no-variables")

@@ -1,0 +1,10 @@
+[Unit]
+Description=Açılış menüsündeki dönüş noktalarını yenile
+ConditionPathExists=/etc/fanus/acilis
+ConditionKernelCommandLine=!fanus.gecmis
+RequiresMountsFor=/boot
+[Service]
+Type=oneshot
+# snapper aynı anda birkaç dosya yazar; bitmesini bekle.
+ExecStartPre=/usr/bin/sleep 3
+ExecStart=/usr/lib/fanus/acilis menu

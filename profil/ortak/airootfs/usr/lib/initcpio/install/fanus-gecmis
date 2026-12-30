@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+build() {
+    add_module btrfs
+    add_module overlay
+    map add_binary bash mount mkdir
+    add_file /usr/lib/fanus/gecmis-ac /usr/lib/fanus/gecmis-ac 755
+    add_file /usr/lib/systemd/system/fanus-gecmis.service
+    add_symlink /usr/lib/systemd/system/initrd.target.wants/fanus-gecmis.service ../fanus-gecmis.service
+}
+help() { echo "Açılış menüsünden seçilen salt okunur dönüş noktasını geçici yazma katmanıyla açar (yalnızca systemd kancasıyla)."; }

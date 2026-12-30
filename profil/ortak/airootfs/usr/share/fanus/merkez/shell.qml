@@ -108,15 +108,16 @@ ShellRoot {
 
     Component { id: geri; ColumnLayout { spacing: 0
         readonly property var a: anlar.veri?.anlar ?? []
-        Baslik { ust: kok.t("Bir şey bozulduysa geri dön", "Go back if something broke"); alt: kok.t("Sistem her güncellemeden önce kendini kaydeder. Dosyaların (ev klasörün) bundan etkilenmez.", "The system saves itself before every update. Your own files (home folder) are not affected.") }
+        readonly property bool gecmis: anlar.veri?.durum === "gecmis"
+        Baslik { ust: parent.gecmis ? kok.t("Eski bir güne bakıyorsun", "You are looking at an earlier day") : kok.t("Bir şey bozulduysa geri dön", "Go back if something broke"); alt: parent.gecmis ? kok.t("Bu gün geçici olarak açık: sistemde yaptığın değişiklikler kapanınca gider, ev klasörün gerçek. Burası sağlamsa aşağıdan bu güne kalıcı olarak dön.", "This day is open temporarily: changes to the system are lost when you shut down; your home folder is real. If all is well here, go back to it for good below.") : kok.t("Sistem her güncellemeden önce kendini kaydeder. Dosyaların (ev klasörün) bundan etkilenmez.", "The system saves itself before every update. Your own files (home folder) are not affected.") }
         Cizgi {}
         Liste { model: parent.a; delegate: Item { required property var modelData; width: ListView.view.width; height: 44
                 Yazi { width: 170; anchors.verticalCenter: parent.verticalCenter; text: modelData.tarih; color: r.on_surface_variant; font.pixelSize: 14 }
                 Yazi { x: 180; width: parent.width - 190; anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight; wrapMode: Text.NoWrap; text: modelData.aciklama || kok.t("Dönüş noktası", "Restore point"); font.weight: 500 } }
-            Yazi { anchors.centerIn: parent; visible: parent.count === 0 && !anlar.bakiyor; color: r.on_surface_variant; text: anlar.veri?.durum === "tamam" ? kok.t("Henüz kayıtlı bir nokta yok.", "Nothing saved yet.") : kok.t("Dönüş noktalarına bakılamadı.", "Could not read the restore points.") } }
+            Yazi { anchors.centerIn: parent; visible: parent.count === 0 && !anlar.bakiyor && anlar.veri?.durum !== "gecmis"; color: r.on_surface_variant; text: anlar.veri?.durum === "tamam" ? kok.t("Henüz kayıtlı bir nokta yok.", "Nothing saved yet.") : kok.t("Dönüş noktalarına bakılamadı.", "Could not read the restore points.") } }
         RowLayout { spacing: 12; Layout.topMargin: 14
-            Dugme { ana: true; acik: parent.parent.a.length > 0; yazi: kok.t("Bir noktaya dön", "Go back to a point"); onBasildi: kok.terminalde("Fanus: " + yazi, "if command -v limine-snapper-restore >/dev/null; then sudo limine-snapper-restore; else sudo /usr/lib/fanus/geri-don; fi") }
-            Dugme { yazi: kok.t("Şimdi kaydet", "Save now"); onBasildi: { kaydet.running = true; } }
+            Dugme { ana: true; acik: parent.parent.a.length > 0 || parent.parent.gecmis; yazi: parent.parent.gecmis ? kok.t("Bu güne kalıcı dön", "Go back to this day for good") : kok.t("Bir noktaya dön", "Go back to a point"); onBasildi: kok.terminalde("Fanus: " + yazi, "if command -v limine-snapper-restore >/dev/null; then sudo limine-snapper-restore; else sudo /usr/lib/fanus/geri-don; fi") }
+            Dugme { visible: !parent.parent.gecmis; yazi: kok.t("Şimdi kaydet", "Save now"); onBasildi: { kaydet.running = true; } }
             Process { id: kaydet; command: ["snapper", "-c", "root", "create", "-d", kok.t("Elle kaydedildi", "Saved by hand")]; onExited: anlar.running = true } } } }
 
     Component { id: masaustu; ColumnLayout { spacing: 0

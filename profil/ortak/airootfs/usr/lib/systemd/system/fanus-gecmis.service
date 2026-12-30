@@ -1,0 +1,10 @@
+[Unit]
+Description=Dönüş noktası için geçici yazma katmanı
+DefaultDependencies=no
+ConditionKernelCommandLine=fanus.gecmis
+After=initrd-root-fs.target
+Before=initrd-parse-etc.service initrd-fs.target initrd.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/fanus/gecmis-ac

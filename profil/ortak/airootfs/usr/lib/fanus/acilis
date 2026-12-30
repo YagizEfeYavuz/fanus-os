@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
 # GRUB ve systemd-boot kurulumlarında açılış dosyalarını ve menüyü yazar. Limine'nin kendi kancaları olduğu için onda bir şey yapmaz.
 #   acilis          çekirdek + initramfs + menü (çekirdek güncellenince pacman kancası çağırır)
-#   acilis menu     yalnızca menü
+#   acilis menu     yalnızca menü (dönüş noktası eklenince ya da silinince fanus-acilis-menu.path çağırır)
+# Dönüş noktaları da menüdedir. Çekirdek güncellenince eskisi, onu isteyen bir nokta durdukça /boot/eski/<sürüm> içinde saklanır.
 # Tür /etc/fanus/acilis içinde (grub | systemd), çekirdek satırı /etc/kernel/cmdline içindedir.
 set -euo pipefail
 export LC_ALL=C
+mkdir -p "${FANUS_KOK:-}/run"; exec 9>"${FANUS_KOK:-}/run/fanus-acilis.kilit"; flock 9  # kanca ile izleyici aynı anda yazmasın
 K="${FANUS_KOK:-}" is="${1:-hepsi}"
 tur="$(cat "$K/etc/fanus/acilis" 2>/dev/null || echo limine)"
 [[ $tur == grub || $tur == systemd ]] || exit 0
 B="$K/boot" satir="$(<"$K/etc/kernel/cmdline")"
 [[ -n $satir ]] || { echo "çekirdek satırı boş: /etc/kernel/cmdline" >&2; exit 1; }
 [[ -n $K ]] || mountpoint -q /boot || { echo "/boot bağlı değil, menü yazılmadı" >&2; exit 1; }
+
+SNAP="${FANUS_KOK:-}/.snapshots"
+# Dönüş noktasındaki sistemin ana çekirdek sürümü
+nokta_surumu() { local x; for x in "$SNAP/$1"/snapshot/usr/lib/modules/*/pkgbase; do [[ -f $x && $(<"$x") == linux-cachyos ]] && { x="${x%/pkgbase}"; echo "${x##*/}"; return; }; done; return 0; }
+noktalar=() nsurum=()
+for d in $(ls "$SNAP" 2>/dev/null | grep -xE '[0-9]+' | sort -rn); do
+    s="$(nokta_surumu "$d")"; [[ -n $s ]] || continue
+    noktalar+=("$d"); nsurum+=("$s"); ((${#noktalar[@]} < 10)) || break
+done
+gerekli() { local x; for x in ${nsurum[@]+"${nsurum[@]}"}; do [[ $x == "$1" ]] && return 0; done; return 1; }
 
 adlar=() basliklar=()
 for p in "$K"/usr/lib/modules/*/pkgbase; do
@@ -21,7 +33,11 @@ for p in "$K"/usr/lib/modules/*/pkgbase; do
         ${FANUS_MKINITCPIO:-mkinitcpio} -k "$surum" -g "$B/.yeni-img"
         [[ -s $B/.yeni-img ]] || { echo "initramfs üretilemedi: $surum" >&2; exit 1; }
         cp "$d/vmlinuz" "$B/.yeni-vmlinuz"; sync
-        mv -f "$B/.yeni-vmlinuz" "$B/vmlinuz-$ad"; mv -f "$B/.yeni-img" "$B/initramfs-$ad.img"
+        onceki="$(cat "$B/surum-$ad" 2>/dev/null || true)"
+        if [[ $onceki =~ ^[A-Za-z0-9._+-]+$ && $onceki != "$surum" && ! -d $B/eski/$onceki ]] && gerekli "$onceki"; then
+            mkdir -p "$B/eski/.yeni"; cp "$B/vmlinuz-$ad" "$B/eski/.yeni/vmlinuz"; cp "$B/initramfs-$ad.img" "$B/eski/.yeni/initramfs.img"; sync; mv "$B/eski/.yeni" "$B/eski/$onceki"
+        fi
+        mv -f "$B/.yeni-vmlinuz" "$B/vmlinuz-$ad"; mv -f "$B/.yeni-img" "$B/initramfs-$ad.img"; echo "$surum" >"$B/surum-$ad"
     fi
     ek="${ad#linux}"; ek="${ek#-cachyos}"; ek="${ek#-}"
     b="Fanus OS ${surum%%-*}${ek:+ $ek}"
@@ -32,13 +48,33 @@ for a in "${adlar[@]}"; do [[ -s $B/vmlinuz-$a && -s $B/initramfs-$a.img ]] || {
 # Kaldırılan çekirdeklerin kalıntıları
 for f in "$B"/vmlinuz-*; do
     a="${f##*/vmlinuz-}"; [[ " ${adlar[*]} " == *" $a "* ]] && continue
-    rm -f -- "${B:?}/vmlinuz-${a:?}" "${B:?}/initramfs-${a:?}.img" "${B:?}/loader/entries/fanus-${a:?}.conf"
+    rm -f -- "${B:?}/vmlinuz-${a:?}" "${B:?}/initramfs-${a:?}.img" "${B:?}/surum-${a:?}" "${B:?}/loader/entries/fanus-${a:?}.conf"
 done
 
+for d in "$B"/eski/*/; do v="${d%/}"; v="${v##*/}"; [[ -d $d ]] || continue; gerekli "$v" || rm -rf -- "${B:?}/eski/${v:?}"; done
+# Menüde gösterilecek dönüş noktaları: çekirdeği hâlâ duranlar
+simdiki="$(cat "$B/surum-linux-cachyos" 2>/dev/null || true)" gno=() gcek=() gad=()
+for i in ${noktalar[@]+"${!noktalar[@]}"}; do
+    if [[ ${nsurum[i]} == "$simdiki" ]]; then c="/vmlinuz-linux-cachyos /initramfs-linux-cachyos.img"
+    elif [[ -s $B/eski/${nsurum[i]}/vmlinuz && -s $B/eski/${nsurum[i]}/initramfs.img ]]; then c="/eski/${nsurum[i]}/vmlinuz /eski/${nsurum[i]}/initramfs.img"
+    else continue; fi
+    bilgi="$SNAP/${noktalar[i]}/info.xml"
+    t="$(sed -nE 's#.*<date>([0-9: -]+)</date>.*#\1#p' "$bilgi" 2>/dev/null | head -1)"; t="$(date -d "$t UTC" '+%d.%m.%Y %H:%M' 2>/dev/null || echo "${noktalar[i]}")"
+    n="$(sed -nE 's#.*<description>([^<]*)</description>.*#\1#p' "$bilgi" 2>/dev/null | head -1 | tr -cd 'A-Za-z0-9 ._/+-')"
+    gno+=("${noktalar[i]}"); gcek+=("$c"); gad+=("$t  ${n:0:34}")
+done
+gsatir() { printf '%s fanus.gecmis=%s' "${satir/subvol=\/@/subvol=/@/.snapshots/$1/snapshot}" "$1"; }
+eskibas="Go back in time"; ! grep -q '^LANG=tr' "$K/etc/locale.conf" 2>/dev/null || eskibas="Eski bir güne dön"
+
 if [[ $tur == systemd ]]; then
+    rm -f -- "${B:?}"/loader/entries/fanus-gecmis-*.conf
     mkdir -p "$B/loader/entries"
     for i in "${!adlar[@]}"; do
         printf 'title   %s\nsort-key %02d\nlinux   /vmlinuz-%s\ninitrd  /initramfs-%s.img\noptions %s\n' "${basliklar[i]}" "$i" "${adlar[i]}" "${adlar[i]}" "$satir" >"$B/loader/entries/fanus-${adlar[i]}.conf"
+    done
+    for i in ${gno[@]+"${!gno[@]}"}; do
+        ((i < 5)) || break; read -r cv ci <<<"${gcek[i]}"
+        printf 'title   %s\nsort-key zz%02d\nlinux   %s\ninitrd  %s\noptions %s\n' "${gad[i]}" "$i" "$cv" "$ci" "$(gsatir "${gno[i]}")" >"$B/loader/entries/fanus-gecmis-$(printf %02d "$i").conf"
     done
     printf 'default fanus-%s.conf\ntimeout 4\nconsole-mode auto\n' "${adlar[0]}" >"$B/loader/loader.conf"
 else
@@ -71,6 +107,14 @@ BAS
         for i in "${!adlar[@]}"; do
             printf "menuentry '%s' --class fanus {\n    search --no-floppy --fs-uuid --set=root %s\n    linux /vmlinuz-%s %s\n    initrd /initramfs-%s.img\n}\n" "${basliklar[i]}" "$uuid" "${adlar[i]}" "$satir" "${adlar[i]}"
         done
+        if ((${#gno[@]})); then
+            printf "submenu '%s' --class fanus {\n" "$eskibas"
+            for i in "${!gno[@]}"; do
+                read -r cv ci <<<"${gcek[i]}"
+                printf "    menuentry '%s' {\n        search --no-floppy --fs-uuid --set=root %s\n        linux %s %s\n        initrd %s\n    }\n" "${gad[i]}" "$uuid" "$cv" "$(gsatir "${gno[i]}")" "$ci"
+            done
+            echo "}"
+        fi
         ayar="UEFI settings"; ! grep -q '^LANG=tr' "$K/etc/locale.conf" 2>/dev/null || ayar="UEFI ayarları"
         printf 'if [ "$grub_platform" = "efi" ]; then\n    menuentry "%s" { fwsetup }\nfi\nif [ -f /grub/ozel.cfg ]; then source /grub/ozel.cfg; fi\n' "$ayar"
     } >"$B/grub/.yeni.cfg"

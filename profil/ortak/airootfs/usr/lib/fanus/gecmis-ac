@@ -1,0 +1,8 @@
+#!/bin/bash
+# initramfs içinde çalışır: menüden bir dönüş noktası seçildiyse üstüne bellekte duran bir yazma katmanı koyar.
+# Dönüş noktasının kendisi değişmez; bu oturumda sisteme yazılanlar kapanınca gider (ev klasörü gerçek ev klasörüdür).
+read -r satir </proc/cmdline
+[[ " $satir " == *" fanus.gecmis="* ]] || exit 0
+k=/run/fanus-gecmis
+mkdir -p "$k" && mount -t tmpfs -o size=50%,mode=0755 fanus-gecmis "$k" && mkdir "$k/ust" "$k/is" &&
+    mount -t overlay -o "lowerdir=/sysroot,upperdir=$k/ust,workdir=$k/is" fanus-gecmis /sysroot

@@ -2,6 +2,8 @@
 # Fanus Merkez'i açar.  merkez [basla|guncelle|geri|masaustu|hakkinda]   merkez --ilk: yalnızca ilk oturumda
 if [ "$1" = --ilk ]; then
     [ -e /run/archiso ] && exit 0
+    # Menüden eski bir gün açıldıysa kullanıcı bunu hemen bilsin.
+    if grep -qw "fanus.gecmis=[0-9]*" /proc/cmdline; then sleep 4; exec "$0" geri; fi
     iz="$HOME/.config/fanus/karsilandi"; [ -e "$iz" ] && exit 0
     mkdir -p "$HOME/.config/fanus" && : >"$iz"; sleep 4; set --
 fi

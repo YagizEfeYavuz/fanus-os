@@ -1,0 +1,8 @@
+[Unit]
+Description=Yeni ya da silinen dönüş noktalarını izle
+ConditionPathExists=/etc/fanus/acilis
+ConditionKernelCommandLine=!fanus.gecmis
+[Path]
+PathChanged=/.snapshots
+[Install]
+WantedBy=multi-user.target
