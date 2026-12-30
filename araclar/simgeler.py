@@ -49,7 +49,25 @@ def dumen():
     return birlestir([halka(12, 12, 7.4, 2), C(12, 12, 2.9), *ks]).difference(C(12, 12, 1.2))
 def inci(): return C(12, 12, 6.2).difference(yay(12, 12, 3.8, 105, 165, 1.4))
 
-SIMGE = [fanus, istiridye, fener, sandik, baloncuk, capa, kumsaati, dalgalar, balik, mercan, yelkenli, simsek, dumen, inci]
+kutu = lambda x1, y1, x2, y2, r=1.6: box(x1 + r, y1 + r, x2 - r, y2 - r).buffer(r, 12)
+cerceve = lambda x1, y1, x2, y2, r=2.2, k=1.9: kutu(x1, y1, x2, y2, r).difference(kutu(x1 + k, y1 + k, x2 - k, y2 - k, max(r - k, .4)))
+def penguen():
+    govde = birlestir([affinity.scale(C(12, 11.2, 7.4), 1, 1.18), C(12, 17.2, 5.1), P([(5.4, 14), (1.8, 7.4), (3.4, 6.4), (7, 10)]), P([(18.6, 14), (22.2, 7.4), (20.6, 6.4), (17, 10)])])
+    karin = birlestir([affinity.scale(C(12, 9.4, 4.7), 1, 1.18), C(9.9, 15.6, 2.5), C(14.1, 15.6, 2.5)])
+    return birlestir([govde.difference(karin), C(10.1, 16, 1), C(13.9, 16, 1), P([(10.2, 13.9), (13.8, 13.9), (12, 11.6)]), affinity.scale(C(8.2, 2.7, 2.9), 1, .5), affinity.scale(C(15.8, 2.7, 2.9), 1, .5)])
+def dizustu(): return birlestir([cerceve(3.6, 7.4, 20.4, 20.6), P([(1, 5.8), (23, 5.8), (21.2, 3), (2.8, 3)]).buffer(.3), L([(8.4, 13.2), (10.4, 12.2), (12, 13.6), (13.6, 14.8), (15.6, 13.8)], 1.6)])
+def cip():
+    ayak = [box(x - .85, y1, x + .85, y2) for x in (8, 12, 16) for y1, y2 in ((1.6, 5), (19, 22.4))] + [box(x1, y - .85, x2, y + .85) for y in (8, 12, 16) for x1, x2 in ((1.6, 5), (19, 22.4))]
+    return birlestir([cerceve(4.4, 4.4, 19.6, 19.6, 2), kutu(8.8, 8.8, 15.2, 15.2, 1), *ayak])
+def ekran(): return birlestir([cerceve(1.8, 7, 22.2, 21.4), box(10.8, 4, 13.2, 7.4), L([(7, 3.4), (17, 3.4)], 2), P([(5, 10.2), (9.6, 16.4), (12.4, 12.8), (14.4, 15), (19, 10.2)]), C(17.2, 17.2, 1.3)])
+def pencere(): return birlestir([cerceve(1.8, 3.4, 22.2, 20.6), box(3, 15.2, 21, 17), box(11.1, 4, 12.9, 16), box(12, 9.4, 21, 11.2)])
+def ram():
+    g = kutu(1.6, 7, 22.4, 17.6, 1.2).difference(birlestir([kutu(4.4, 10, 8.2, 15, .5), kutu(10.1, 10, 13.9, 15, .5), kutu(15.8, 10, 19.6, 15, .5)]))
+    return birlestir([g, *[box(x - .8, 4.2, x + .8, 7.4) for x in (4.4, 7.4, 10.4, 13.6, 16.6, 19.6)]])
+def disk(): return birlestir([cerceve(3.4, 1.8, 20.6, 22.2), halka(12, 13.6, 5.2, 1.7), C(12, 13.6, 1.5), L([(12.6, 6.2), (16.4, 9.4)], 1.7), C(7, 5.4, 1)])
+def pil(): return birlestir([cerceve(1.4, 5.8, 20.4, 18.2, 2.6), kutu(20.8, 9.4, 23, 14.6, .8), kutu(4.5, 8.8, 8.3, 15.2, .6), kutu(9.4, 8.8, 13.2, 15.2, .6)])
+
+SIMGE = [fanus, istiridye, fener, sandik, baloncuk, capa, kumsaati, dalgalar, balik, mercan, yelkenli, simsek, dumen, inci, penguen, dizustu, cip, ekran, pencere, ram, disk, pil]
 ILK = 0xF4F00  # Özel kullanım alanı; Nerd Fonts'un kullandığı aralığın dışında
 
 def main(cikti):

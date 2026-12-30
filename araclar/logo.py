@@ -3,29 +3,36 @@
    logo.py > profil/ortak/skel/.config/fastfetch/fanus.txt
    Renkler @SU@ gibi adlarla yazılır; fish bunları duvar kâğıdının renkleriyle doldurur."""
 RESIM = """
-.....CCCCCCCCCCCC.....
-.....C..........C.....
-......CC......CC......
-....CC..........CC....
-...C..............C...
-..C.G..............C..
-.C.GG...............C.
-.C.G...........b....C.
-CwWWwwwWWWwwwWWWwwwWwC
-CwwwwwwwwwwwwwwwbwwwwC
-CwwwwwwwwwwwwwwwwwwwwC
-CwwwBBBBwwwBwwwwwwwwwC
-CwwBBkBBBwBBwwbwwwwywC
-CwwBBBBBBBBBwwwwwwywwC
-CwwwBPPPBwBBwwwwwwyywC
-.CwwwBBBwwwBwwwywwywC.
-.CwwwwwwwwwwwwwyywywC.
-..CKKwwwKKKwwwKyKKyC..
-...CKKKKKKKKKKKKKKC...
-....CCCCCCCCCCCCCC....
+......CCCCCCCCCCCCCC......
+......C............C......
+.......CC........CC.......
+.....CC............CC.....
+....C................C....
+...C.G................C...
+..C.GG.................C..
+..C.G..............b...C..
+.C.G....................C.
+.C................b.....C.
+CwWWWwwwWWWwwwWWWwwwWWWwwC
+CwwwwwwwwwwwwwwwwwwwwbwwwC
+CwwwwwwwwwwwwwwwwwwwwwwwwC
+CwwwwBBTBBwwwBwwwwwwwwwwwC
+CwwBBBBTBBBwBBwwwwSwSSwwwC
+CwwBkBBTBBBBBBwwwwwSSSkSwC
+CwwBBBBTBBBBBBwwwwSwSSwwwC
+CwwBPPPPPBBwBBwwwwwwwwwwwC
+CdwwwPPPPwwwwBwwwwwwwwywdC
+.CdddwwwwwddddwwyddddyydC.
+.CddyddddddddddddyyddyddC.
+..CdyyddddddddMddyddyydC..
+..CKKyKKddKKMMMMMyKKyKKC..
+...CKKKKKKKKKMMMKKKKKKC...
+....CCKKKKKKKMKMKKKKCC....
+......CCCCCCCCCCCCCC......
 """.strip("\n").split("\n")
-AD = {"C": "CAM", "G": "ISIK", "w": "SU", "W": "KOPUK", "b": "KOPUK", "B": "BALIK", "P": "KARIN", "k": "GOZ", "K": "KUM", "y": "YOSUN"}
-assert all(len(s) == 22 for s in RESIM), [len(s) for s in RESIM]
+AD = {"C": "CAM", "G": "ISIK", "w": "SU", "W": "KOPUK", "b": "KOPUK", "B": "BALIK", "P": "KARIN", "k": "GOZ", "K": "KUM", "y": "YOSUN",
+      "d": "DERIN", "T": "SERIT", "S": "SARI", "M": "YILDIZ"}
+assert all(len(s) == 26 for s in RESIM), [len(s) for s in RESIM]
 for ust, alt in zip(RESIM[::2], RESIM[1::2]):
     satir = ""
     for u, a in zip(ust, alt):

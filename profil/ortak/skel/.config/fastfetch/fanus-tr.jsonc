@@ -2,78 +2,117 @@
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
     "padding": {
-      "top": 1,
+      "top": 2,
       "left": 2,
       "right": 3
     }
   },
   "display": {
-    "separator": "  "
+    "separator": "  ",
+    "bar": {
+      "width": 10,
+      "char": {
+        "elapsed": "━",
+        "total": "─"
+      },
+      "border": {
+        "left": "",
+        "right": ""
+      },
+      "color": {
+        "elapsed": "auto",
+        "total": "@soluk@"
+      }
+    },
+    "percent": {
+      "type": ["num", "bar"]
+    }
   },
   "modules": [
     "break",
     {
       "type": "title",
-      "format": "{user-name}@{host-name}"
+      "format": "{#1;@sistem@}{user-name}{#0;@soluk@}@{#1;@acik@}{host-name}"
+    },
+    {
+      "type": "custom",
+      "format": "{#@soluk@}────────────────────────────────────────────"
     },
     {
       "type": "os",
       "key": "󴼀  Sistem     ",
+      "keyColor": "1;@sistem@",
       "format": "{name}"
     },
     {
       "type": "command",
-      "key": "󴼁  Çekirdek   ",
+      "key": "󴼎  Çekirdek   ",
+      "keyColor": "1;@cekirdek@",
       "text": "uname -r | sed s/-cachyos/-fanus/"
     },
     {
       "type": "host",
-      "key": "󴼊  Bilgisayar ",
+      "key": "󴼏  Bilgisayar ",
+      "keyColor": "1;@bilgisayar@",
       "format": "{name}"
     },
     {
       "type": "cpu",
-      "key": "󴼇  İşlemci    ",
+      "key": "󴼐  İşlemci    ",
+      "keyColor": "1;@islemci@",
       "format": "{name} ({cores-logical})"
     },
     {
       "type": "gpu",
-      "key": "󴼉  Ekran kartı",
+      "key": "󴼑  Ekran kartı",
+      "keyColor": "1;@grafik@",
       "format": "{name}"
     },
     {
       "type": "wm",
-      "key": "󴼂  Masaüstü   "
+      "key": "󴼒  Masaüstü   ",
+      "keyColor": "1;@masaustu@"
     },
     {
       "type": "shell",
-      "key": "󴼈  Kabuk      "
+      "key": "󴼁  Kabuk      ",
+      "keyColor": "1;@kabuk@"
     },
     {
       "type": "packages",
       "key": "󴼃  Paket      ",
+      "keyColor": "1;@paket@",
       "format": "{all}"
     },
     {
       "type": "memory",
-      "key": "󴼄  Bellek     ",
-      "format": "{used} / {total}"
+      "key": "󴼓  Bellek     ",
+      "keyColor": "1;@bellek@",
+      "format": "{percentage-bar}  {used} / {total}"
     },
     {
       "type": "disk",
-      "key": "󴼅  Disk       ",
+      "key": "󴼔  Disk       ",
+      "keyColor": "1;@disk@",
       "folders": "/",
-      "format": "{size-used} / {size-total}"
+      "format": "{size-percentage-bar}  {size-used} / {size-total}"
     },
     {
       "type": "uptime",
       "key": "󴼆  Açık       ",
+      "keyColor": "1;@acik@",
       "format": "{days} gün {hours} saat {minutes} dk"
     },
     {
       "type": "battery",
-      "key": "󴼋  Pil        ",
-      "format": "{capacity}"
+      "key": "󴼕  Pil        ",
+      "keyColor": "1;@pil@",
+      "format": "{capacity-bar}  {capacity}"
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "{#@sistem@}󴼈  {#@cekirdek@}󴼈  {#@bilgisayar@}󴼈  {#@islemci@}󴼈  {#@grafik@}󴼈  {#@masaustu@}󴼈  {#@kabuk@}󴼈  {#@paket@}󴼈  {#@bellek@}󴼈  {#@disk@}󴼈  {#@acik@}󴼈  {#@pil@}󴼈  "
     }
   ]
 }

@@ -45,9 +45,9 @@ terminal-height: "80%"
     + label { id = "__timeout__" width = 380 align = "center" font = "Fanus Kucuk Regular 20" color = "${W[k][2]}" text = "@SURE@" }
 }
 + boot_menu {
-    left = 50%-290
+    left = 50%-380
     top = 50%-105
-    width = 580
+    width = 760
     height = 262
     item_font = "Fanus Buyuk Regular 30"
     item_color = "#f3eee9"
