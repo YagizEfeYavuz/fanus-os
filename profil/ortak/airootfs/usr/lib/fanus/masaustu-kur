@@ -18,6 +18,7 @@ else
         [[ $f != "$ev"/* ]] || { d="$f"; while [[ $d != "$ev" ]]; do chown -h "$kisi:" "$d"; d="$(dirname "$d")"; done; }
     done
     command -v dconf >/dev/null && dconf update
+    [[ ! -e /usr/share/glib-2.0/schemas/90_fanus.gschema.override ]] || glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
     # Giriş ekranı Fanus'unkidir; yalnızca GNOME kendininkini ister, yoksa ekranını kilitleyemez.
     systemctl disable sddm gdm lightdm cosmic-greeter plasmalogin >/dev/null 2>&1 || true
     if [[ $ad == gnome ]]; then

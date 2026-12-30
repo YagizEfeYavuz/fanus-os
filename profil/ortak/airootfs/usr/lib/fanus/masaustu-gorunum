@@ -26,8 +26,8 @@ def ortak():
     gtk = open(RENK + "/gtk.css").read()
     for s in ("3.0", "4.0"):
         yaz(f".config/gtk-{s}/gtk.css", gtk)
-        yaz(f".config/gtk-{s}/settings.ini", "[Settings]\ngtk-theme-name=adw-gtk3-dark\ngtk-icon-theme-name=Papirus-Dark\ngtk-font-name=Rubik 11\ngtk-cursor-theme-name=Adwaita\ngtk-cursor-theme-size=24\ngtk-application-prefer-dark-theme=1\n")
-    yaz(".gtkrc-2.0", 'gtk-theme-name="Adwaita-dark"\ngtk-icon-theme-name="Papirus-Dark"\ngtk-font-name="Rubik 11"\n')
+        yaz(f".config/gtk-{s}/settings.ini", "[Settings]\ngtk-theme-name=adw-gtk3-dark\ngtk-icon-theme-name=Fanus\ngtk-font-name=Rubik 11\ngtk-cursor-theme-name=Adwaita\ngtk-cursor-theme-size=24\ngtk-application-prefer-dark-theme=1\n")
+    yaz(".gtkrc-2.0", 'gtk-theme-name="Adwaita-dark"\ngtk-icon-theme-name="Fanus"\ngtk-font-name="Rubik 11"\n')
     kopya(RENK + "/kitty.conf", ".config/kitty/fanus.conf")
     kopya(RENK + "/colors.json", ".local/state/fanusshell/colors.json")  # fish teması ve Fanus Merkez buradan okur
     yaz(".config/kitty/kitty.conf", "include fanus.conf\nfont_size 11.5\nwindow_padding_width 10\nconfirm_os_window_close 0\nenable_audio_bell no\n")
@@ -38,7 +38,7 @@ def ortak():
 color-scheme='prefer-dark'
 accent-color='{vurgu}'
 gtk-theme='adw-gtk3-dark'
-icon-theme='Papirus-Dark'
+icon-theme='Fanus'
 font-name='Rubik 11'
 document-font-name='Rubik 11'
 [org/gnome/desktop/wm/preferences]
@@ -72,7 +72,7 @@ transparency-mode='FIXED'
 background-opacity=0.9
 [org/cinnamon/desktop/interface]
 gtk-theme='adw-gtk3-dark'
-icon-theme='Papirus-Dark'
+icon-theme='Fanus'
 font-name='Rubik 11'
 [org/cinnamon/desktop/background]
 picture-uri='file://{RESIM}'
@@ -84,7 +84,7 @@ titlebar-font='Rubik Medium 11'
 name='Fanus'
 [org/mate/desktop/interface]
 gtk-theme='adw-gtk3-dark'
-icon-theme='Papirus-Dark'
+icon-theme='Fanus'
 font-name='Rubik 11'
 [org/mate/desktop/background]
 picture-filename='{RESIM}'
@@ -98,24 +98,56 @@ dark-theme=true
 
 # ------------------------------------------------------------ GNOME ve Cinnamon kabuk temaları
 def gnome():
+    kopya("/usr/share/pixmaps/fanus.svg" if os.path.exists("/usr/share/pixmaps/fanus.svg") else kok + "/usr/share/pixmaps/fanus.svg", "/usr/share/themes/Fanus/gnome-shell/fanus.svg", sistem=True)
+    rgb = lambda h, a: f"rgba({int(h[:2], 16)},{int(h[2:4], 16)},{int(h[4:], 16)},{a})"
     yaz("/usr/share/themes/Fanus/gnome-shell/gnome-shell.css", f"""
 @import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");
+/* Fanus: üst çubuk ayrı hapçıklardan oluşur, solda fanus durur; renkler seçilen manzaradan gelir. */
 stage {{ font-family: Rubik, sans-serif; }}
+#panel {{ background-color: transparent; height: 40px; font-weight: 500; }}
+#panel .panel-button {{ background-color: {rgb(Z, .92)}; color: #{Y}; border: 0; border-radius: 99px; margin: 5px 3px; transition-duration: 150ms; }}
+#panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:focus {{ background-color: #{K}; color: #{Y}; box-shadow: none; }}
+#panel .panel-button:checked {{ background-color: #{A}; color: #{AY}; box-shadow: none; }}
+#panel .panel-button.clock-display, #panel .panel-button.clock-display:hover, #panel .panel-button.clock-display:active, #panel .panel-button.clock-display:focus, #panel .panel-button.clock-display:checked {{ background-color: transparent; }}
+#panel .panel-button.clock-display .clock {{ background-color: {rgb(Z, .92)}; color: #{Y}; border: 0; border-radius: 99px; padding: 0 16px; box-shadow: none; }}
+#panel .panel-button.clock-display:hover .clock {{ background-color: #{K}; }}
+#panel .panel-button.clock-display:active .clock, #panel .panel-button.clock-display:checked .clock {{ background-color: #{A}; color: #{AY}; }}
+#panel #panelActivities {{ background-color: {rgb(Z, .92)}; background-image: url("fanus.svg"); background-size: 22px 22px; background-position: 10px 4px; background-repeat: no-repeat; margin-left: 8px; }}
+#panel #panelActivities:checked {{ background-color: #{KA}; background-image: url("fanus.svg"); }}
+#panel #panelActivities StBoxLayout {{ padding-left: 28px; }}
+#panel #panelActivities .workspace-dot {{ background-color: #{Y}; }}
 #overviewGroup {{ background-color: #{Z}; }}
-#panel {{ background-color: #{Z}; color: #{Y}; font-weight: 500; }}
-#panel .panel-button {{ color: #{Y}; border-radius: 6px; }}
-#panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked {{ background-color: #{K}; }}
-#dash .dash-background, #dashtodockContainer #dash .dash-background {{ background-color: #{Z}; border-radius: 12px; border: 2px solid #{K}; }}
-.app-well-app-running-dot {{ background-color: #{A}; }}
-.quick-toggle:checked, .quick-toggle-menu-button:checked {{ background-color: #{A}; color: #{AY}; }}
-.quick-settings, .popup-menu-content, .candidate-popup-content {{ background-color: #{Z}; color: #{Y}; border-radius: 12px; }}
-.search-entry:focus {{ border-color: #{A}; }}
-.message, .notification-banner {{ background-color: #{Z}; color: #{Y}; border-radius: 12px; border: 1px solid #{K}; }}
-.message:hover, .notification-banner:hover {{ background-color: #{K}; }}
-.workspace-thumbnail-indicator, .workspace-indicator {{ border-color: #{A}; }}
+.search-entry {{ background-color: #{K}; color: #{Y}; border-radius: 14px; border: 2px solid transparent; }}
+.search-entry:hover, .search-entry:focus {{ background-color: #{K}; border-color: #{A}; box-shadow: none; }}
+.search-section-content {{ background-color: #{K}; border-radius: 18px; }}
+.app-folder, .overview-tile:hover, .overview-tile:focus, .overview-tile:selected {{ background-color: {rgb(A, .16)}; border-radius: 18px; }}
+.app-folder-dialog {{ background-color: #{K}; border-radius: 28px; }}
+#dash .dash-background, #dashtodockContainer #dash .dash-background {{ background-color: {rgb(Z, .92)}; border-radius: 22px; border: 0; }}
+.app-grid-running-dot, .app-well-app-running-dot {{ background-color: #{A}; width: 14px; height: 4px; border-radius: 2px; }}
+.quick-settings, .popup-menu-content, .candidate-popup-content, .datemenu-popover {{ background-color: #{Z}; color: #{Y}; border-radius: 22px; border: 1px solid #{K}; }}
+.popup-menu-item {{ border-radius: 12px; }}
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected, .popup-menu-item:active {{ background-color: {rgb(A, .18)}; color: #{Y}; }}
+.quick-toggle, .quick-toggle-menu-button {{ background-color: #{K}; color: #{Y}; }}
+.quick-toggle:checked, .quick-toggle-menu-button:checked, .quick-toggle-has-menu .quick-toggle-menu-button:checked {{ background-color: #{A}; color: #{AY}; }}
+.quick-toggle:checked:hover, .quick-toggle-menu-button:checked:hover {{ background-color: #{V}; color: #{AY}; }}
+.quick-toggle-menu {{ background-color: #{K}; border-radius: 20px; }}
+.slider {{ -barlevel-background-color: #{K}; -barlevel-active-background-color: #{A}; -slider-handle-radius: 9px; color: #{A}; }}
+.message, .notification-banner {{ background-color: #{K}; color: #{Y}; border-radius: 18px; border: 0; }}
+.message:hover, .notification-banner:hover {{ background-color: {rgb(A, .18)}; }}
+.calendar, .world-clocks-button, .weather-button, .events-button {{ background-color: #{K}; border-radius: 18px; }}
+.calendar .calendar-today, .calendar-today {{ background-color: #{A}; color: #{AY}; font-weight: 700; }}
+.osd-window {{ background-color: {rgb(Z, .94)}; color: #{Y}; border-radius: 99px; }}
+.osd-window .level {{ -barlevel-active-background-color: #{A}; }}
+.modal-dialog {{ background-color: #{Z}; color: #{Y}; border-radius: 26px; }}
+.modal-dialog-linked-button:default, .modal-dialog-button:default {{ background-color: #{A}; color: #{AY}; }}
+.switcher-list {{ background-color: {rgb(Z, .95)}; border-radius: 24px; }}
+.switcher-list .item-box:selected {{ background-color: {rgb(A, .24)}; }}
+.workspace-thumbnail-indicator, .workspace-indicator {{ border: 3px solid #{A}; border-radius: 10px; }}
 """, sistem=True)
 
 def budgie():
+    # Menü düğmesindeki logo; masaustu-kur şemaları yeniden derler.
+    yaz("/usr/share/glib-2.0/schemas/90_fanus.gschema.override", "[com.solus-project.budgie-menu]\nuse-default-menu-icon=false\nmenu-icon='fanus'\n", sistem=True)
     # Budgie'nin kendi ürettiği ayarda labwc'nin artık tanımadığı satırlar var; her açılışta kırmızı hata çubuğu
     # çıkmasın diye hatalar yalnızca günlüğe yazılır. Budgie dosyayı güncellerken bu bölüme dokunmaz.
     sablon = "/usr/share/budgie-desktop/labwc/rc.xml"
@@ -150,12 +182,12 @@ stage {{ font-family: Rubik; }}
 def kde():
     renk = open(RENK + "/Fanus.colors").read(); yaz("/usr/share/color-schemes/Fanus.colors", renk, sistem=True)
     yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n", 1)
-        + "[Icons]\nTheme=Papirus-Dark\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
+        + "[Icons]\nTheme=Fanus\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
     yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n" + (f"ResetOldOptions=true\nOptions={GECIS}\n" if GECIS else ""), sistem=True)
     yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=none\nTheme=None\n", sistem=True)
     L = "/usr/share/plasma/look-and-feel/org.fanus.desktop"
     yaz(L + "/metadata.json", '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"org.fanus.desktop","Name":"Fanus","License":"MIT","Category":""},"X-Plasma-APIVersion":"2"}\n', sistem=True)
-    yaz(L + "/contents/defaults", "[kdeglobals][General]\nColorScheme=Fanus\n[kdeglobals][Icons]\nTheme=Papirus-Dark\n[kdeglobals][KDE]\nwidgetStyle=Breeze\n[plasmarc][Theme]\nname=default\n[Wallpaper]\nImage=" + RESIM + "\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.breeze\n", sistem=True)
+    yaz(L + "/contents/defaults", "[kdeglobals][General]\nColorScheme=Fanus\n[kdeglobals][Icons]\nTheme=Fanus\n[kdeglobals][KDE]\nwidgetStyle=Breeze\n[plasmarc][Theme]\nname=default\n[Wallpaper]\nImage=" + RESIM + "\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.breeze\n", sistem=True)
     yaz(L + "/contents/layouts/org.kde.plasma.desktop-layout.js", f"""
 var d = desktops();
 for (var i = 0; i < d.length; i++) {{
@@ -177,7 +209,7 @@ p.addWidget("org.kde.plasma.systemtray"); p.addWidget("org.kde.plasma.digitalclo
 def xfce():
     X = "/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/"
     ozellik = lambda ad, tur, d: f'<property name="{ad}" type="{tur}" value="{d}"/>'
-    yaz(X + "xsettings.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xsettings" version="1.0"><property name="Net" type="empty">{ozellik("ThemeName", "string", "adw-gtk3-dark")}{ozellik("IconThemeName", "string", "Papirus-Dark")}</property><property name="Gtk" type="empty">{ozellik("FontName", "string", "Rubik 11")}</property></channel>\n', sistem=True)
+    yaz(X + "xsettings.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xsettings" version="1.0"><property name="Net" type="empty">{ozellik("ThemeName", "string", "adw-gtk3-dark")}{ozellik("IconThemeName", "string", "Fanus")}</property><property name="Gtk" type="empty">{ozellik("FontName", "string", "Rubik 11")}</property></channel>\n', sistem=True)
     yaz(X + "xfwm4.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<channel name="xfwm4" version="1.0"><property name="general" type="empty">{ozellik("theme", "string", "Default")}{ozellik("title_font", "string", "Rubik Medium 11")}</property></channel>\n', sistem=True)
     # Ekran adları bilgisayara göre değişir; ilk açılışta bağlı ekranlara yazılır.
     yaz("/usr/lib/fanus/xfce-duvar", f"""#!/bin/sh
@@ -249,17 +281,23 @@ osd.label.text.color: #{Y}
 
 def lxqt():
     openbox(".config/openbox/rc.xml", "/etc/xdg/openbox/rc.xml")
-    yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Papirus-Dark\n[Qt]\nfont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
+    p = "/etc/xdg/lxqt/panel.conf"
+    if os.path.exists(p):
+        s = re.sub(r"(?m)^(?:ownIcon|icon)=.*\n", "", open(p).read())
+        yaz(".config/lxqt/panel.conf", re.sub(r"(?m)^(type=(?:fancymenu|mainmenu))$", r"\1\nicon=/usr/share/pixmaps/fanus.svg\nownIcon=true", s))
+    yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Fanus\n[Qt]\nfont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
     yaz("/etc/xdg/pcmanfm-qt/lxqt/settings.conf", f"[Desktop]\nWallpaper={RESIM}\nWallpaperMode=zoom\nBgColor=#{Z}\nFgColor=#ffffff\nFont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\n[System]\nFallbackIconThemeName=Papirus-Dark\nTerminal=kitty\n", sistem=True)
     yaz("/etc/xdg/lxqt/session.conf", "[General]\nwindow_manager=openbox\n[Environment]\nGTK_THEME=adw-gtk3-dark\n", sistem=True)
 
 def lxde():
     openbox(".config/openbox/lxde-rc.xml", "/etc/xdg/openbox/LXDE/rc.xml")
+    p = "/etc/xdg/lxpanel/LXDE/panels/panel"
+    if os.path.exists(p): yaz(".config/lxpanel/LXDE/panels/panel", open(p).read().replace("/usr/share/lxde/images/lxde-icon.png", "/usr/share/pixmaps/fanus.svg"))
     yaz("/etc/xdg/pcmanfm/LXDE/pcmanfm.conf", "[config]\nbm_open_method=0\n[ui]\nview_mode=icon\n", sistem=True)
     for profil in ("LXDE", "default"):
         yaz(f".config/pcmanfm/{profil}/desktop-items-0.conf", f"[*]\nwallpaper_mode=crop\nwallpaper_common=1\nwallpaper={RESIM}\ndesktop_bg=#{Z}\ndesktop_fg=#ffffff\ndesktop_shadow=#000000\ndesktop_font=Rubik 11\nshow_wm_menu=0\nshow_trash=1\n")
     # Panel ve masaüstünü LXDE'nin kendi autostart dosyası açar; burada yinelenirse pcmanfm bazen duvar kâğıtsız profille açılır.
-    yaz(".config/lxsession/LXDE/desktop.conf", "[Session]\nwindow_manager=openbox-lxde\npolkit/command=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1\n[GTK]\nsNet/ThemeName=Adwaita-dark\nsNet/IconThemeName=Papirus-Dark\nsGtk/FontName=Rubik 11\n")
+    yaz(".config/lxsession/LXDE/desktop.conf", "[Session]\nwindow_manager=openbox-lxde\npolkit/command=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1\n[GTK]\nsNet/ThemeName=Adwaita-dark\nsNet/IconThemeName=Fanus\nsGtk/FontName=Rubik 11\n")
 
 def cosmic():
     C = ".config/cosmic/"
@@ -267,7 +305,7 @@ def cosmic():
     yaz(C + "com.system76.CosmicBackground/v1/all", f'(\n    output: "all",\n    source: Path("{RESIM}"),\n    filter_by_theme: false,\n    rotation_frequency: 300,\n    filter_method: Lanczos,\n    scaling_mode: Zoom,\n    sampling_method: Alphanumeric,\n)\n')
     yaz(C + "com.system76.CosmicBackground/v1/same-on-all", "true\n")
     B = C + "com.system76.CosmicTheme.Dark.Builder/v2/"; yazi = lambda a: f'(\n    family: "{a}",\n    weight: Normal,\n    stretch: Normal,\n    style: Normal,\n)\n'
-    yaz(B + "accent", f'Some("#{A.upper()}FF")\n'); yaz(B + "font", yazi("Rubik")); yaz(B + "icon_theme", '"Papirus-Dark"\n')
+    yaz(B + "accent", f'Some("#{A.upper()}FF")\n'); yaz(B + "font", yazi("Rubik")); yaz(B + "icon_theme", '"Fanus"\n')
     # Düğme, seçim ve çerçeve renklerini COSMIC bu üç ayardan kendisi hesaplar; ekran gerekmez.
     komut = shutil.which("cosmic-settings")
     if komut:
@@ -314,7 +352,7 @@ button.urgent {{ color: #{H}; }}
 """)
 
 def ortak_wl():
-    yaz(".config/fuzzel/fuzzel.ini", f"[main]\nfont=Rubik:size=12\nicon-theme=Papirus-Dark\nterminal=kitty\nwidth=42\nlines=10\nhorizontal-pad=20\nvertical-pad=16\ninner-pad=8\nprompt=\"\"\n[colors]\nbackground={Z}ff\ntext={Y}ff\nmatch={A}ff\nselection={KA}ff\nselection-text={Y}ff\nselection-match={A}ff\nborder={A}ff\ninput={Y}ff\n[border]\nwidth=2\nradius=8\n")
+    yaz(".config/fuzzel/fuzzel.ini", f"[main]\nfont=Rubik:size=12\nicon-theme=Fanus\nterminal=kitty\nwidth=42\nlines=10\nhorizontal-pad=20\nvertical-pad=16\ninner-pad=8\nprompt=\"\"\n[colors]\nbackground={Z}ff\ntext={Y}ff\nmatch={A}ff\nselection={KA}ff\nselection-text={Y}ff\nselection-match={A}ff\nborder={A}ff\ninput={Y}ff\n[border]\nwidth=2\nradius=8\n")
     yaz(".config/mako/config", f"font=Rubik 11\nbackground-color=#{Z}\ntext-color=#{Y}\nborder-color=#{A}\nborder-size=2\nborder-radius=8\npadding=12\ndefault-timeout=6000\n[urgency=critical]\nborder-color=#{H}\ndefault-timeout=0\n")
     yaz(".config/swaylock/config", f"image={RESIM}\nscaling=fill\nfont=Rubik\nindicator-radius=90\nring-color={K}\nkey-hl-color={A}\ninside-color={Z}cc\ntext-color={Y}\nline-color=00000000\nseparator-color=00000000\nring-ver-color={A}\ninside-ver-color={Z}cc\ntext-ver-color={Y}\nring-wrong-color={H}\ninside-wrong-color={Z}cc\ntext-wrong-color={H}\n")
     yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
@@ -569,7 +607,7 @@ def ortak_x11():
 configuration {{
     modes: "drun";
     show-icons: true;
-    icon-theme: "Papirus-Dark";
+    icon-theme: "Fanus";
     font: "Rubik 12";
     drun-display-format: "{{name}}";
 }}
@@ -584,7 +622,7 @@ element-text, element-icon {{ background-color: transparent; text-color: inherit
 element-icon {{ size: 26px; margin: 0 10px 0 0; }}
 element-text {{ vertical-align: 0.5; }}
 """)
-    yaz(".config/dunst/dunstrc", f'[global]\nfont = Rubik 11\nframe_width = 2\nframe_color = "#{A}"\ncorner_radius = 8\npadding = 12\nhorizontal_padding = 14\noffset = (12, 48)\nicon_theme = Papirus-Dark\n[urgency_low]\nbackground = "#{Z}"\nforeground = "#{S}"\n[urgency_normal]\nbackground = "#{Z}"\nforeground = "#{Y}"\n[urgency_critical]\nbackground = "#{Z}"\nforeground = "#{Y}"\nframe_color = "#{H}"\n')
+    yaz(".config/dunst/dunstrc", f'[global]\nfont = Rubik 11\nframe_width = 2\nframe_color = "#{A}"\ncorner_radius = 8\npadding = 12\nhorizontal_padding = 14\noffset = (12, 48)\nicon_theme = Fanus\n[urgency_low]\nbackground = "#{Z}"\nforeground = "#{S}"\n[urgency_normal]\nbackground = "#{Z}"\nforeground = "#{Y}"\n[urgency_critical]\nbackground = "#{Z}"\nforeground = "#{Y}"\nframe_color = "#{H}"\n')
     yaz(".config/picom.conf", 'backend = "xrender";\nvsync = true;\nshadow = false;\nfading = true;\nfade-delta = 5;\ncorner-radius = 0;\n')
     yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
 setxkbmap -layout '{duzen}' -variant '{cesit}'{f' -option {GECIS}' if GECIS else ''}
