@@ -58,7 +58,7 @@ Liste, CachyOS kurucusunun (`cachyos-calamares-next` 3.4.2-16) 17 masaüstüyle 
 
 **Önizlemeler:** Sabit görüntü değil, kısa hareketli önizleme (kullanıcının kararı): 4-5 saniye, 30 FPS, sessiz, döngülü. Kendi temamızla açtığımız masaüstlerinin gerçek kayıtları (`kurucu/onizleme`) kullanılır; kaydı olmayanlar çizimle gösterilir. Yalnızca görünür olanlar oynar; "hareketi azalt" açıksa ilk kare durur.
 
-**Yayın kuralı:** Bir masaüstü, sanal makinede kurulup açıldığı ve oturum açtığı doğrulanmadan kurucuda görünmez. 17'si aynı anda değil, hazır oldukça eklenir.
+**Yayın kuralı:** Bir masaüstü, kendi temamızla açıldığı görülmeden kurucuda görünmez; ilk herkese açık sürümden önce hepsi sanal makinede ayrıca kurulup denenir. 30 Aralık itibarıyla: Hyprland, GNOME ve KDE kurulu sistemde denendi; COSMIC, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Sway, Wayfire, i3 ve Qtile ekransız ortamda açılıp kaydedildi; Cinnamon, MangoWM ve Umbriel denenmedi ve listede yok. 17'si aynı anda değil, hazır oldukça eklenir.
 
 **ISO boyutu:** Paket listelerinden hesaplanan indirme boyutu Hyprland ile yaklaşık 1,7 GiB, üçü birlikte 2,1 GiB. GitHub Releases'ta dosya başına sınır 2 GiB. Bu yüzden Hyprland internetsiz kurulur, diğer masaüstleri kurulum sırasında indirilir. Son boyut ilk derlemede ölçülür.
 
