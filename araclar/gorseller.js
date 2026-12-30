@@ -2,6 +2,7 @@
 //   node araclar/gorseller.js      (playwright + ffmpeg gerekir; çıktılar depoda durur)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
+const RUBIK = process.env.RUBIK || '/usr/share/fonts/fanus/Rubik.ttf'; // https://fonts.google.com/specimen/Rubik
 const kok = path.resolve(__dirname, '..'), A = kok + '/profil/ortak/airootfs/usr/share';
 const maskot = JSON.parse(fs.readFileSync(kok + '/kurucu/maskot.json')).maskot;
 (async () => {
@@ -27,9 +28,17 @@ const maskot = JSON.parse(fs.readFileSync(kok + '/kurucu/maskot.json')).maskot;
     const s2 = await b.newPage({ viewport: { width: 300, height: 302 } });
     for (const [n, g] of kareler) { await s2.setContent(`<style>*{margin:0;animation:none!important}</style>${g}`); if (!n) await s2.waitForTimeout(150); await s2.screenshot({ path: `${T}/kare-${n}.png`, omitBackground: true }) }
     await s2.setContent(`<style>*{margin:0}</style><svg width="340" height="50"><rect x="2" y="2" width="336" height="46" rx="6" fill="${s}" stroke="#1f1b24" stroke-width="4"/></svg>`); await s2.setViewportSize({ width: 340, height: 50 }); await s2.screenshot({ path: `${T}/kutu.png`, omitBackground: true });
-    await s2.setContent(`<style>*{margin:0}</style><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${p1}"/></svg>`); await s2.setViewportSize({ width: 14, height: 14 }); await s2.screenshot({ path: `${T}/nokta.png`, omitBackground: true }); await s2.close();
+    await s2.setContent(`<style>*{margin:0}</style><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="${p1}"/></svg>`); await s2.setViewportSize({ width: 14, height: 14 }); await s2.screenshot({ path: `${T}/nokta.png`, omitBackground: true }); 
     const c = oda.match(/\w\w/g).map(x => (parseInt(x, 16) / 255).toFixed(3));
     fs.writeFileSync(`${T}/fanus-${k}.plymouth`, `[Plymouth Theme]\nName=Fanus ${W[k][0]}\nDescription=Sistem açıldıkça dolan fanus\nModuleName=script\nFont=Rubik 13\n\n[script]\nImageDir=/usr/share/plymouth/themes/fanus-${k}\nScriptFile=/usr/share/plymouth/themes/fanus-${k}/fanus.script\n`);
+    const koyu = c[0] * .3 + c[1] * .59 + c[2] * .11 > .45 ? '#1f1b24' : '#f5f0e8', rb = fs.readFileSync(RUBIK).toString('base64');
+    for (const [d, y] of [['tr', 'Disk parolası'], ['en', 'Disk password']]) {
+      await s2.setViewportSize({ width: 340, height: 34 });
+      await s2.setContent(`<style>@font-face{font-family:R;src:url(data:font/ttf;base64,${rb})}*{margin:0}body{background:transparent;font:500 19px/34px R;text-align:center;color:${koyu}}</style>${y}`);
+      await s2.evaluate(() => document.fonts.ready); await s2.screenshot({ path: `${T}/baslik-${d}.png`, omitBackground: true });
+    }
+    fs.copyFileSync(`${T}/baslik-en.png`, `${T}/baslik.png`);
+    await s2.close();
     fs.writeFileSync(`${T}/fanus.script`, fs.readFileSync(kok + '/araclar/plymouth.script', 'utf8').replaceAll('@ZEMIN@', c.join(', ')).replaceAll('@YAZI@', c[0] * .3 + c[1] * .59 + c[2] * .11 > .45 ? '0.12, 0.11, 0.14' : '0.96, 0.94, 0.91'));
   }
   await b.close(); fs.rmSync(gecici, { recursive: true });

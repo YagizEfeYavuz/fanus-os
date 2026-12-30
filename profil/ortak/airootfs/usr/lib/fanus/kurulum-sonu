@@ -35,7 +35,7 @@ if [[ $duvar =~ ^(fener|mercan|derin|gece)$ ]]; then
     if [[ -d $kok/usr/share/plymouth/themes/fanus-$duvar ]]; then
         mkdir -p "$kok/etc/plymouth"
         printf '[Daemon]\nTheme=fanus-%s\nShowDelay=0\n' "$duvar" >"$kok/etc/plymouth/plymouthd.conf"
-        [[ $dil != tr ]] || sed -i 's/^baslik = "[^"]*"/baslik = "Disk parolası"/' "$kok/usr/share/plymouth/themes/fanus-$duvar/fanus.script" 2>/dev/null || true
+        t="$kok/usr/share/plymouth/themes/fanus-$duvar"; [[ ! -f $t/baslik-$dil.png ]] || cp "$t/baslik-$dil.png" "$t/baslik.png"
     fi
 fi
 [[ ! -f $tema ]] || sed -i "s/^lang=.*/lang=$dil/" "$tema"
