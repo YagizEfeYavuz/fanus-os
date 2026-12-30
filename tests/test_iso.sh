@@ -18,7 +18,7 @@ ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı de�
 ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
 yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"
 for f in Fanusshell/scripts/fanusshell Fanusshell/scripts/wallpaper.sh; do ok "çalıştırılabilir: $f" test -x "$R/etc/skel/$f" -a -x "$R/home/fanus/$f"; done
-for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-gorunum merkez merkez-is; do ok "çalıştırılabilir: $f" test -x "$R/usr/lib/fanus/$f"; done
+for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-gorunum merkez merkez-is manzara manzara-yaz manzara-sistem; do ok "çalıştırılabilir: $f" test -x "$R/usr/lib/fanus/$f"; done
 for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum paketi $x" compgen -G "$R/usr/share/fanus/paketler/$x-*.zst"; done
 ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"

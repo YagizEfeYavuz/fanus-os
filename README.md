@@ -23,7 +23,8 @@ The installer is our own: language, keyboard, disk, account, desktop, view, summ
 ## What is inside
 
 - The **Fanusshell** desktop in the colours of the view you pick; the boot menu (Limine), boot animation and login screen use the same view.
-- **Fanus Center:** updates, restore points, more desktops.
+- **Six original views:** Lighthouse, Coral, Deep sea, Harbour at night, Iceberg, Windowsill. A small orange fish hides in each.
+- **Fanus Center:** updates, restore points, more desktops, changing the view.
 - The **fish** shell with colours from the wallpaper and icons drawn for this project. Type `fanus` for help.
 - Btrfs and Snapper: a restore point before every update. If the system will not start, choose an earlier one under Snapshots in the boot menu.
 

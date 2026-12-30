@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fanus Merkez'in bilgi kaynağı. Yetki istemez, JSON yazar: merkez-is genel | guncelleme | anlar | masaustleri"""
+"""Fanus Merkez'in bilgi kaynağı. Yetki istemez, JSON yazar: merkez-is genel | guncelleme | anlar | masaustleri | gorunum"""
 import json, os, re, subprocess, sys
 
 def c(*k, sure=60):
@@ -29,6 +29,16 @@ def anlar():
     a = [{"no": x["number"], "tarih": x.get("date") or "", "aciklama": x.get("description") or "", "tur": x.get("type") or ""} for x in l if x.get("number")]
     return {"durum": "tamam", "anlar": sorted(a, key=lambda x: -x["no"])[:40]}
 
+def gorunum():
+    try: m = os.path.splitext(os.path.basename(os.readlink(os.path.expanduser("~/.local/state/fanusshell/current-wallpaper"))))[0]
+    except OSError: m = ""
+    s = ""
+    try: s = re.search(r"fanus-(\w+)", open("/etc/plymouth/plymouthd.conf").read())[1]
+    except (OSError, TypeError): pass
+    AD = {"fener": ["Fener", "Lighthouse"], "mercan": ["Mercan", "Coral"], "derin": ["Derin deniz", "Deep sea"], "gece": ["Gece limanı", "Harbour at night"], "buzul": ["Buzul", "Iceberg"], "pencere": ["Pencere", "Windowsill"]}
+    k = "/usr/share/backgrounds/fanus"; var = {f[:-4] for f in os.listdir(k) if f.endswith(".jpg")} if os.path.isdir(k) else set()
+    return {"masaustu": m or s, "sistem": s, "manzaralar": [{"id": a, "ad": AD[a]} for a in AD if a in var]}
+
 def masaustleri():
     t = open("/usr/share/fanus/masaustu/liste.sh").read(); oturum = dict(re.findall(r"OTURUM\[(\w+)\]=(\S+)", t))
     hazir = re.search(r"^MASAUSTU = \((.*?)\)", open("/usr/share/fanus/masaustu/hazir").read(), re.M)
@@ -39,4 +49,4 @@ def masaustleri():
     except (OSError, TypeError): pass
     return {"manzara": m, "masaustleri": [{"id": k, "ad": ad.get(k, k), "kurulu": var(k)} for k in re.findall(r'"(\w+)"', hazir[1])]}
 
-print(json.dumps({"genel": genel, "guncelleme": guncelleme, "anlar": anlar, "masaustleri": masaustleri}[sys.argv[1]](), ensure_ascii=False))
+print(json.dumps({"genel": genel, "guncelleme": guncelleme, "anlar": anlar, "masaustleri": masaustleri, "gorunum": gorunum}[sys.argv[1]](), ensure_ascii=False))

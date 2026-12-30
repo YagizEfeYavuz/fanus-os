@@ -25,7 +25,8 @@ Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, öz
 ## İçinde ne var
 
 - **Fanusshell** masaüstü, seçtiğin manzaranın renkleriyle; açılış menüsü (Limine), açılış animasyonu ve giriş ekranı aynı manzarayı kullanır.
-- **Fanus Merkez:** güncelleme, eski ana dönüş, başka masaüstü ekleme.
+- **Altı özgün manzara:** Fener, Mercan, Derin deniz, Gece limanı, Buzul, Pencere. Her birinde küçük turuncu bir balık saklı.
+- **Fanus Merkez:** güncelleme, eski ana dönüş, başka masaüstü ekleme, manzara değiştirme.
 - **fish** kabuğu: duvar kâğıdından gelen renkler, kendi çizdiğimiz simgeler. `yardim` yazınca kısaltmaları gösterir.
 - Btrfs ve Snapper: her güncellemeden önce dönüş noktası. Sistem açılmazsa açılış menüsündeki Snapshots satırından eskisini seç.
 

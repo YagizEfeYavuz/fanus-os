@@ -28,6 +28,7 @@ ShellRoot {
     Sor { id: gunc; ne: "guncelleme"; running: true }
     Sor { id: anlar; ne: "anlar"; running: true }
     Sor { id: masa; ne: "masaustleri"; running: true }
+    Sor { id: gor; ne: "gorunum"; running: true }
 
     // Yetki isteyen işler görünür bir terminalde yapılır: ne çalıştığını görürsün, parolayı sudo sorar.
     function terminalde(baslik, komut) {
@@ -64,7 +65,7 @@ ShellRoot {
                 Image { source: "/usr/share/pixmaps/fanus.svg"; sourceSize: Qt.size(184, 184); width: 92; height: 92; x: 26; y: 24 }
                 Yazi { x: 28; y: 122; text: "Fanus Merkez"; font.pixelSize: 20; font.weight: 600; color: r.on_primary_container }
                 Rectangle { x: 14; width: 204; height: 44; radius: 6; color: r.primary; y: 170 + 48 * Math.max(0, ray.sayfalar.findIndex(s => s[0] === kok.sayfa)); Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutBack; easing.overshoot: 1.1 } } }
-                readonly property var sayfalar: [["basla", 0xF4F00, kok.t("Başlangıç", "Start")], ["guncelle", 0xF4F03, kok.t("Güncelle", "Update")], ["geri", 0xF4F06, kok.t("Geri dön", "Go back")], ["masaustu", 0xF4F02, kok.t("Masaüstü", "Desktop")], ["hakkinda", 0xF4F08, kok.t("Hakkında", "About")]]
+                readonly property var sayfalar: [["basla", 0xF4F00, kok.t("Başlangıç", "Start")], ["guncelle", 0xF4F03, kok.t("Güncelle", "Update")], ["geri", 0xF4F06, kok.t("Geri dön", "Go back")], ["masaustu", 0xF4F02, kok.t("Masaüstü", "Desktop")], ["gorunum", 0xF4F09, kok.t("Görünüm", "Look")], ["hakkinda", 0xF4F08, kok.t("Hakkında", "About")]]
                 Repeater { model: ray.sayfalar
                     Item { id: s; required property var modelData; required property int index; x: 14; y: 170 + index * 48; width: 204; height: 44; activeFocusOnTab: true
                         readonly property bool secili: kok.sayfa === modelData[0]; readonly property color renk: secili ? r.on_primary : r.on_primary_container
@@ -76,7 +77,7 @@ ShellRoot {
                         Keys.onReturnPressed: kok.sayfa = modelData[0]; Keys.onSpacePressed: kok.sayfa = modelData[0] } } }
 
             Loader { id: ic; anchors { left: ray.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 34; leftMargin: 40 }
-                sourceComponent: ({ basla: basla, guncelle: guncelle, geri: geri, masaustu: masaustu, hakkinda: hakkinda })[kok.sayfa] ?? basla
+                sourceComponent: ({ basla: basla, guncelle: guncelle, geri: geri, masaustu: masaustu, gorunum: gorunum, hakkinda: hakkinda })[kok.sayfa] ?? basla
                 onLoaded: gelis.restart()
                 ParallelAnimation { id: gelis
                     NumberAnimation { target: ic.item; property: "opacity"; from: 0; to: 1; duration: 200 }
@@ -125,6 +126,24 @@ ShellRoot {
                 Yazi { visible: modelData.kurulu; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: kok.t("Kurulu", "Installed"); color: r.primary }
                 Dugme { visible: !modelData.kurulu; implicitHeight: 34; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; yazi: kok.t("Kur", "Install")
                     onBasildi: kok.terminalde("Fanus: " + modelData.ad, "sudo /usr/lib/fanus/masaustu-kur " + modelData.id + " " + (masa.veri?.manzara ?? "derin") + " " + Quickshell.env("USER")) } } } } }
+
+    Component { id: gorunum; ColumnLayout { id: gs; spacing: 0
+        property string secili: gor.veri?.masaustu ?? ""
+        Process { id: uygula; onExited: gor.running = true }
+        Baslik { ust: kok.t("Bir manzara seç", "Pick a view"); alt: kok.t("Tıkladığın manzara masaüstüne hemen uygulanır. Açılış ve giriş ekranı için aşağıdaki düğmeye bas.", "The view you click is applied to the desktop right away. Use the button below for the boot and login screens.") }
+        GridLayout { columns: 3; columnSpacing: 14; rowSpacing: 12; Layout.fillWidth: true
+            Repeater { model: gor.veri?.manzaralar ?? []
+                ColumnLayout { id: mk; required property var modelData; readonly property bool sec: gs.secili === modelData.id; spacing: 6; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true
+                    function al() { gs.secili = modelData.id; uygula.command = ["/usr/lib/fanus/manzara", modelData.id]; uygula.running = true; }
+                    Item { Layout.fillWidth: true; implicitHeight: width * 9 / 16; scale: mf.pressed ? 0.97 : 1; Behavior on scale { NumberAnimation { duration: 110 } }
+                        Rectangle { anchors.fill: parent; anchors.margins: -5; radius: 8; color: "transparent"; border.width: mk.sec || mk.activeFocus ? 3 : 0; border.color: r.primary }
+                        Image { anchors.fill: parent; source: "file:///usr/share/backgrounds/fanus/" + mk.modelData.id + ".jpg"; sourceSize: Qt.size(400, 225); asynchronous: true; fillMode: Image.PreserveAspectCrop }
+                        MouseArea { id: mf; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: mk.al() } }
+                    Yazi { text: kok.t(mk.modelData.ad[0], mk.modelData.ad[1]); font.weight: 500; color: mk.sec ? r.primary : r.on_surface }
+                    Keys.onReturnPressed: al(); Keys.onSpacePressed: al() } } }
+        Item { Layout.fillHeight: true }
+        Dugme { ana: true; acik: gs.secili !== "" && gs.secili !== (gor.veri?.sistem ?? ""); yazi: kok.t("Açılışa ve giriş ekranına da uygula", "Apply to boot and login too")
+            onBasildi: kok.terminalde("Fanus: " + yazi, "sudo /usr/lib/fanus/manzara-sistem " + gs.secili) } } }
 
     Component { id: hakkinda; ColumnLayout { spacing: 0
         Baslik { ust: "Fanus OS"; alt: kok.t("Arch Linux tabanlı. Çekirdeği ve bazı araçları CachyOS deposundan gelir.", "Based on Arch Linux. The kernel and some tools come from the CachyOS repository.") }

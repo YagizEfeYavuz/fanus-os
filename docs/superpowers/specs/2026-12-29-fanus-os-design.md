@@ -87,7 +87,7 @@ Fanus Merkez bütün masaüstlerinde çalışır, Türkçe ve İngilizcedir.
 
 ## Duvar kâğıtları
 
-Fener (Fanusshell'in mevcut resmi), Mercan, Derin deniz, Gece limanı. Hepsi kodla üretilen özgün çizimler, en az 2560x1440.
+Fener, Mercan, Derin deniz, Gece limanı, Buzul, Pencere. Hepsi `araclar/manzara.py` ile üretilen özgün çizimler, 2560x1440. Her birinin rengi ayrı, her birinde küçük turuncu bir balık saklı. Kurulumdan sonra Fanus Merkez'in "Görünüm" sayfasından değişir.
 
 ## İki sürüm
 

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Bu oturumun duvar kâğıdını bir Fanus manzarası yapar: manzara <manzara>
+r="/usr/share/backgrounds/fanus/$1.jpg"; [ -f "$r" ] || { echo "bilinmeyen manzara: $1" >&2; exit 2; }
+case "$XDG_CURRENT_DESKTOP" in
+    *Hyprland*) k="$HOME/.local/share/fanusshell/wallpapers/$1.jpg"; [ -f "$k" ] || cp "$r" "$k"; exec "$HOME/.local/bin/fanusshell" wallpaper "$k" ;;  # renkler de değişir
+    *KDE*) exec plasma-apply-wallpaperimage "$r" ;;
+    *GNOME*|*Budgie*) gsettings set org.gnome.desktop.background picture-uri "file://$r"; exec gsettings set org.gnome.desktop.background picture-uri-dark "file://$r" ;;
+    *Cinnamon*) exec gsettings set org.cinnamon.desktop.background picture-uri "file://$r" ;;
+    *MATE*) exec gsettings set org.mate.background picture-filename "$r" ;;
+    *XFCE*) for p in $(xfconf-query -c xfce4-desktop -l | grep last-image); do xfconf-query -c xfce4-desktop -p "$p" -s "$r"; done ;;
+    *) exit 3 ;;  # bu masaüstünün duvar kâğıdı kendi ayar dosyasındadır
+esac

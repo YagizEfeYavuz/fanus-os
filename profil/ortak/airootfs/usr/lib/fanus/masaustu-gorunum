@@ -254,8 +254,10 @@ def lxqt():
 def lxde():
     openbox(".config/openbox/lxde-rc.xml", "/etc/xdg/openbox/LXDE/rc.xml")
     yaz("/etc/xdg/pcmanfm/LXDE/pcmanfm.conf", "[config]\nbm_open_method=0\n[ui]\nview_mode=icon\n", sistem=True)
-    yaz(".config/pcmanfm/LXDE/desktop-items-0.conf", f"[*]\nwallpaper_mode=crop\nwallpaper_common=1\nwallpaper={RESIM}\ndesktop_bg=#{Z}\ndesktop_fg=#ffffff\ndesktop_shadow=#000000\ndesktop_font=Rubik 11\nshow_wm_menu=0\nshow_trash=1\n")
-    yaz(".config/lxsession/LXDE/desktop.conf", "[Session]\nwindow_manager=openbox-lxde\npanel/command=lxpanel\npanel/session=LXDE\ndesktop_manager/command=pcmanfm\ndesktop_manager/session=LXDE\npolkit/command=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1\n[GTK]\nsNet/ThemeName=Adwaita-dark\nsNet/IconThemeName=Papirus-Dark\nsGtk/FontName=Rubik 11\n")
+    for profil in ("LXDE", "default"):
+        yaz(f".config/pcmanfm/{profil}/desktop-items-0.conf", f"[*]\nwallpaper_mode=crop\nwallpaper_common=1\nwallpaper={RESIM}\ndesktop_bg=#{Z}\ndesktop_fg=#ffffff\ndesktop_shadow=#000000\ndesktop_font=Rubik 11\nshow_wm_menu=0\nshow_trash=1\n")
+    # Panel ve masaüstünü LXDE'nin kendi autostart dosyası açar; burada yinelenirse pcmanfm bazen duvar kâğıtsız profille açılır.
+    yaz(".config/lxsession/LXDE/desktop.conf", "[Session]\nwindow_manager=openbox-lxde\npolkit/command=/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1\n[GTK]\nsNet/ThemeName=Adwaita-dark\nsNet/IconThemeName=Papirus-Dark\nsGtk/FontName=Rubik 11\n")
 
 def cosmic():
     C = ".config/cosmic/"

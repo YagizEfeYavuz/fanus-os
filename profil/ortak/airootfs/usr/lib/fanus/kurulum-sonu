@@ -28,15 +28,7 @@ if [[ $duvar =~ ^[a-z]+$ && -f $kok/usr/share/backgrounds/fanus/$duvar.jpg ]]; t
         # Renkler ilk açılışı beklemeden manzaraya uysun.
         if [[ -f $kok/usr/share/fanus/renk/$duvar/colors.json ]]; then cp "$kok/usr/share/fanus/renk/$duvar/colors.json" "$s/colors.json"; chown "$uid:$gid" "$s/colors.json"; fi
     done <"$kok/etc/passwd"
-    if [[ -f $kok/usr/share/fanus/giris/$duvar.conf ]]; then
-        cp "$kok/usr/share/fanus/giris/$duvar.conf" "$tema"
-        cp "$kok/usr/share/backgrounds/fanus/$duvar.jpg" "$(dirname "$tema")/background.jpg"
-    fi
-    if [[ -d $kok/usr/share/plymouth/themes/fanus-$duvar ]]; then
-        mkdir -p "$kok/etc/plymouth"
-        printf '[Daemon]\nTheme=fanus-%s\nShowDelay=0\n' "$duvar" >"$kok/etc/plymouth/plymouthd.conf"
-        t="$kok/usr/share/plymouth/themes/fanus-$duvar"; [[ ! -f $t/baslik-$dil.png ]] || cp "$t/baslik-$dil.png" "$t/baslik.png"
-    fi
+    "$(dirname -- "$(readlink -f -- "$0")")/manzara-yaz" "$kok/" "$duvar" "$dil"
 fi
 [[ ! -f $tema ]] || sed -i "s/^lang=.*/lang=$dil/" "$tema"
 [[ -n $kok ]] && exit 0

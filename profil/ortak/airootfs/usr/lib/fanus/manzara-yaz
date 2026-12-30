@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Bir manzarayı giriş ekranına ve açılış animasyonuna yazar: manzara-yaz <kök> <manzara> <tr|en>
+set -euo pipefail
+kok="${1%/}" ad="$2" dil="$3" tema="$kok/usr/share/sddm/themes/fanusshell"
+[[ $ad =~ ^[a-z]+$ && -f $kok/usr/share/backgrounds/fanus/$ad.jpg ]] || { echo "bilinmeyen manzara: $ad" >&2; exit 2; }
+if [[ -f $kok/usr/share/fanus/giris/$ad.conf ]]; then
+    cp "$kok/usr/share/fanus/giris/$ad.conf" "$tema/theme.conf.user"
+    cp "$kok/usr/share/backgrounds/fanus/$ad.jpg" "$tema/background.jpg"
+    sed -i "s/^lang=.*/lang=$dil/" "$tema/theme.conf.user"
+fi
+t="$kok/usr/share/plymouth/themes/fanus-$ad"
+if [[ -d $t ]]; then
+    mkdir -p "$kok/etc/plymouth"
+    printf '[Daemon]\nTheme=fanus-%s\nShowDelay=0\n' "$ad" >"$kok/etc/plymouth/plymouthd.conf"
+    [[ ! -f $t/baslik-$dil.png ]] || cp "$t/baslik-$dil.png" "$t/baslik.png"
+fi
