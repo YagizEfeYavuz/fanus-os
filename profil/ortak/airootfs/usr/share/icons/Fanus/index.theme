@@ -1,6 +1,7 @@
 [Icon Theme]
 Name=Fanus
 Comment=Fanus OS
+FollowsColorScheme=true
 Inherits=Papirus-Dark,breeze-dark,Adwaita,hicolor
 Directories=scalable/apps,scalable/places,symbolic/apps,symbolic/places
 

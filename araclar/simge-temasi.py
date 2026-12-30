@@ -22,5 +22,5 @@ for ad, ic, adlar in (("scalable", renkli, RENKLI), ("symbolic", sade, SADE)):
         ilk = f"{H}/{ad}/{d}/{adlar[0]}.svg"; open(ilk, "w").write(ic)
         for a in adlar[1:]: os.symlink(adlar[0] + ".svg", f"{H}/{ad}/{d}/{a}.svg")
 bolum = lambda d, b: f"\n[{d}]\nContext={'Applications' if d.endswith('apps') else 'Places'}\nSize={b}\nMinSize=8\nMaxSize=512\nType=Scalable\n"
-open(H + "/index.theme", "w").write("[Icon Theme]\nName=Fanus\nComment=Fanus OS\nInherits=Papirus-Dark,breeze-dark,Adwaita,hicolor\nDirectories=scalable/apps,scalable/places,symbolic/apps,symbolic/places\n"
+open(H + "/index.theme", "w").write("[Icon Theme]\nName=Fanus\nComment=Fanus OS\nFollowsColorScheme=true\nInherits=Papirus-Dark,breeze-dark,Adwaita,hicolor\nDirectories=scalable/apps,scalable/places,symbolic/apps,symbolic/places\n"
     + bolum("scalable/apps", 48) + bolum("scalable/places", 48) + bolum("symbolic/apps", 16) + bolum("symbolic/places", 16))
