@@ -37,5 +37,6 @@ ok "çekirdek yolu ve kimliği aynı" bash -c 'cmp <(grep -E "path:|kernel-id|Wi
 cp "$tmp/l.conf" "$tmp/l1"; FANUS_LIMINE="$tmp/l.conf" "$H"; ok "ikinci kez aynı" cmp "$tmp/l.conf" "$tmp/l1"
 D="$kok/profil/ortak/airootfs/usr/lib/fanus/depo"; d() { printf "GET %s HTTP/1.1\r\nHost: x\r\n\r\n" "$1" | "$D"; }
 ok "depo listesi yönlenir" grep -q "Location: https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db.sig" <(d /fanus.db.sig); ok "paket yönlenir" grep -q "cachyos/linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst" <(d /linux-cachyos-7.3.9-1-x86_64.pkg.tar.zst)
+ok "Türkçe dilde x harfli paket" bash -c 'locale -a | grep -qi "^tr_TR.utf-\?8$" || { echo "tr_TR yok"; exit 1; }; export LC_ALL=tr_TR.UTF-8 LANG=tr_TR.UTF-8; printf "GET /linux-qwx.pkg.tar.zst HTTP/1.1\r\n\r\n" | "$1" | grep -q "cachyos/linux-qwx.pkg"' _ "$D"
 yok "depo başka adrese yönlenmez" grep -E '^Location: ' <(for y in "/a%0d%0aLocation: http" //kotu.example/x "/../../x" "http://kotu.example/y" '/a"b' /; do d "$y"; done | grep -v "^Location: https://mirror.cachyos.org/repo/x86_64/cachyos/[^/]*$(printf '\r')$")
 exit $hata

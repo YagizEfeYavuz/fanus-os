@@ -1,6 +1,7 @@
 #!/bin/sh
 # Açılış menüsündeki çekirdek girişlerine "Fanus OS <sürüm>" adını verir. Her çekirdek güncellemesinden sonra çalışır.
 # limine-entry-tool girişleri "kernel-id" açıklamasından tanır; görünen adın değişmesi güncellemeyi bozmaz.
+export LC_ALL=C
 c="${FANUS_LIMINE:-/boot/limine.conf}"; [ -f "$c" ] || exit 0
 g="$(mktemp "$c.XXXXXX")" || exit 1
 awk '
