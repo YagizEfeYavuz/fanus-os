@@ -30,5 +30,12 @@ fi
 # Bağlantı sunucusu engellenmiş ama depo açık olabilir: karar depoya bırakılır.
 [[ $ag ]] || pacman -Sy >/dev/null 2>&1 || { echo ":: İnternet yok, anahtarlar güncellenmedi" >&2; exit 0; }
 # Eski ISO: paketler yeni bir anahtarla imzalanmış olabilir. Anahtar paketleri ötekilerden önce güncellenir.
-guncel() { pacman -Sy >/dev/null 2>&1 || return 1; local p; p="$(pacman -Quq archlinux-keyring cachyos-keyring 2>/dev/null)"; [[ -z $p ]] || pacman -S --noconfirm --needed $p; }
-guncel || { echo ":: Anahtarlar baştan kuruluyor"; yenile; guncel; } || { echo ":: Anahtarlar güncellenemedi" >&2; exit 1; }
+gunluk="$(mktemp)"; trap 'rm -f -- "$gunluk"' EXIT
+guncel() {
+    pacman -Sy >"$gunluk" 2>&1 || return 1
+    local p; p="$(pacman -Quq archlinux-keyring cachyos-keyring 2>/dev/null)"; [[ -z $p ]] || pacman -S --noconfirm --needed $p 2>&1 | tee "$gunluk"; return "${PIPESTATUS[0]}"
+}
+guncel && exit 0
+# Anahtarlık yalnızca hata imzayla ilgiliyse baştan kurulur; ağ ya da depo hatasında dokunulmaz.
+if grep -qiE 'signature|gpgme|keyring|key .*(unknown|could not|import)' "$gunluk"; then echo ":: Anahtarlar baştan kuruluyor"; yenile; guncel && exit 0; fi
+echo ":: Anahtarlar güncellenemedi" >&2; tail -n 3 "$gunluk" >&2; exit 1
