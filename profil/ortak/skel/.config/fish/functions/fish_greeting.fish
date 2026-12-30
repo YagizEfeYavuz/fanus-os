@@ -1,7 +1,7 @@
 function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilgisi'
     command -q fastfetch; or return
-    # Dar pencerede resim satırları böler.
-    test "$COLUMNS" -ge 76; or return
+    # Dar pencerede resim sığmaz: yalnızca bilgiler gösterilir, çok darsa hiçbiri.
+    test "$COLUMNS" -ge 48; or return
     set -l kaynak $HOME/.config/fastfetch/fanus.txt
     set -l ayar $HOME/.config/fastfetch/fanus-$__fanus_dil.jsonc
     set -l hazirayar $HOME/.cache/fanus/fanus-$__fanus_dil-$__fanus_p[1]-$__fanus_p[4].jsonc
@@ -45,10 +45,12 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
         mkdir -p (path dirname $hazirayar)
         printf '%s\n' $a >$hazirayar
     end
-    fastfetch -c $hazirayar --logo-type file-raw --logo $hazir 2>/dev/null
+    set -l resim --logo-type file-raw --logo $hazir
+    test "$COLUMNS" -ge 76; or set resim --logo none
+    fastfetch -c $hazirayar $resim 2>/dev/null
     set -l ipucu 'Kısayollar: Süper + F1    Yardım: yardim'
     test $__fanus_dil = en; and set ipucu 'Shortcuts: Super + F1    Help: fanus'
-    printf '\n  %s%s%s\n\n' (set_color $__fanus_p[4]) $ipucu (set_color normal)
+    printf '\n  %s%s%s\n' (set_color $__fanus_p[4]) $ipucu (set_color normal)
 end
 
 function __fanus_rgb --argument-names renk --description 'ff8f70 -> 38;2;255;143;112'
