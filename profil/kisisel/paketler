@@ -12,3 +12,12 @@ yt-dlp
 nodejs
 npm
 python-pip
+
+# Kullanıcının CachyOS'ta kullandığı terminal araçları
+eza
+bat
+fzf
+zoxide
+yazi
+thefuck
+ttf-cascadia-code-nerd

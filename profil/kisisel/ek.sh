@@ -13,3 +13,5 @@ cp "$g/m/data/local.kplay.Music.metainfo.xml" "$kok/usr/share/metainfo/"
 cp "$g/m/LICENSE" "$g/m/packaging/THIRD-PARTY-NOTICES.txt" "$kok/usr/share/licenses/music-gui/"
 mkdir -p "$kok/etc/skel/.config/fanusshell"
 printf '{\n    "pinned": ["firefox", "com.anthropic.Claude", "kitty", "org.gnome.Nautilus", "code-oss", "local.kplay.Music"]\n}\n' >"$kok/etc/skel/.config/fanusshell/dock.json"
+# fish ve kitty alışkanlıkları
+cp -rT "$(dirname -- "$(readlink -f -- "$0")")/skel" "$kok/etc/skel"
