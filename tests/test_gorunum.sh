@@ -5,6 +5,10 @@ P="$kok/profil/ortak/airootfs"; mkdir -p "$tmp/r/usr/share/fanus/renk"
 for d in fener gece; do bash "$kok/renk/uret.sh" "$P/usr/share/backgrounds/fanus/$d.jpg" "$tmp/r/usr/share/fanus/renk/$d" >/dev/null 2>&1; done
 g() { mkdir -p "$tmp/$1"; python3 "$P/usr/lib/fanus/masaustu-gorunum" "$1" "$2" "$tmp/$1" "$3" "$4" "$tmp/r" >"$tmp/$1.log" 2>&1 || { cat "$tmp/$1.log"; return 1; }; }
 for m in gnome kde cosmic cinnamon budgie xfce mate lxqt lxde niri umbriel mango sway wayfire i3 qtile; do ok "$m üretildi" g $m gece tr f; done
+renk="$(jq -r .primary "$tmp/r/usr/share/fanus/renk/gece/colors.json")"
+command -v cosmic-settings >/dev/null && ok "COSMIC bütün temayı manzaranın renginden hesapladı" grep -riq "base: \"$renk" "$tmp/cosmic/.config/cosmic"
+yok "COSMIC dosyalarının hepsi sahibine geçecek" bash -c 'comm -13 <(sort "$1.log") <(find "$1/.config/cosmic" -type f | sort) | grep .' _ "$tmp/cosmic"
+yok "Qt 6 yazı tipi satırları eski biçimde değil" grep -rE 'Rubik,[0-9]+,-1,5,[0-9]+,0,0,0,0,0("|$)' "$tmp" --include=kdeglobals --include='*.conf'
 chmod -R a+rX "$tmp"; chmod 755 "$tmp"; mkdir -m777 "$tmp/run"
 u() { setpriv --reuid=65534 --regid=65534 --clear-groups env HOME="$tmp/$1" XDG_RUNTIME_DIR="$tmp/run" "${@:2}" >"$tmp/cikti" 2>&1; local s=$?; ((s)) && head -12 "$tmp/cikti" | cut -c1-200 >&2; return $s; }
 chown -R 65534 "$tmp"/{sway,niri,i3,qtile,mango,umbriel}
