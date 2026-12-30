@@ -9,6 +9,8 @@ if tur == "gercek":  # Rubik sistemde kurulu; pencere ağa hiç çıkmaz
 # Hareketi azalt açıksa kayıtların ilk karesi gösterilir (onizleme/ad.jpg)
 o = k + "/onizleme"; var = sorted(f[:-5] for f in os.listdir(o) if f.endswith(".webp")) if os.path.isdir(o) else []
 h = h.replace("/*KAYITLAR*/[]", json.dumps(var))
+assert h.count('/*YER*/{"bolge":[],"klavye":[]}') == 1; yer = open(k + "/yer.json").read().strip(); h = h.replace('/*YER*/{"bolge":[],"klavye":[]}', yer.replace("</", "<\\/"))
+if tur == "gercek": shutil.copyfile(k + "/yer.json", os.path.join(os.path.dirname(os.path.abspath(cikti)), "yer.json"))
 open(cikti, "w").write(h)
 m = os.path.join(os.path.dirname(os.path.abspath(cikti)), "manzara"); shutil.copytree(k + "/manzara", m, dirs_exist_ok=True)
 if var:

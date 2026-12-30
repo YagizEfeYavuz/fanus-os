@@ -25,4 +25,7 @@ yok "None sızmamış" grep -rnE 'None[^,;)]|\{\{' "$tmp"/{niri,mango,wayfire,um
 kr() { XDG_STATE_HOME="$tmp/kr" python3 "$P/usr/lib/fanus/kitty-renk.py"; }; mkdir -p "$tmp/kr/fanusshell"; ok "kitty: palet yokken" bash -c "grep -qx 'background #19120e' <<<\"$(kr)\""
 echo '{"surface":"#fdf8ff","on_surface":"#1c1b20","primary":"#65558f","on_primary":"#ffffff"}' >"$tmp/kr/fanusshell/colors.json"; ok "kitty: açık renk paleti" bash -c "grep -qx 'background #fdf8ff' <<<\"$(kr)\" && grep -qx 'color1 #a8322b' <<<\"$(kr)\""
 echo '{"surface":"#fff\nshell sh","on_surface":3' >"$tmp/kr/fanusshell/colors.json"; ok "kitty: bozuk dosya" bash -c "grep -qx 'background #19120e' <<<\"$(kr)\""
+# İki düzenli klavye (Latin olmayan)
+for m in gnome kde cosmic sway niri wayfire i3 mango; do python3 "$P/usr/lib/fanus/masaustu-gorunum" $m gece "$tmp/iki-$m" us,ru ,phonetic "$tmp/iki-kok-$m" >/dev/null 2>&1 || python3 "$P/usr/lib/fanus/masaustu-gorunum" $m gece "$tmp/iki-$m" us,ru ,phonetic "$tmp/r" >/dev/null 2>&1; done; ok "iki klavye düzeni ve geçiş tuşu" bash -c "grep -rhq alt_shift_toggle '$tmp'/iki-sway && grep -rhq alt_shift_toggle '$tmp'/iki-niri && grep -rhq alt_shift_toggle '$tmp'/iki-i3 && grep -rhq alt_shift_toggle '$tmp'/iki-cosmic"
+ok "sway iki düzeni kabul eder" bash -c "sway -C -c '$tmp/iki-sway/.config/sway/config' 2>&1 | grep -viE 'error' >/dev/null; ! sway -C -c '$tmp/iki-sway/.config/sway/config' 2>&1 | grep -qi 'error on line'"
 exit $hata

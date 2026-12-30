@@ -49,7 +49,8 @@ mkdir -p "$C/yeni/.snapshots"; mount --bind "$C/ust/@/.snapshots" "$C/yeni/.snap
 chroot "$C/yeni" /usr/lib/fanus/acilis
 umount -R "$C/yeni"
 # Yer değiştirme: hepsi aynı dosya sisteminde ad değişikliği. Dönüş noktaları yeni sisteme taşınır.
-[[ ! -e $C/ust/@_yeni/.snapshots ]] || mv "$C/ust/@_yeni/.snapshots" "$C/ust/@_yeni/.snapshots-bos"
+# Kopyada .snapshots yalnızca boş bir yer tutucudur; Btrfs adını değiştirmez ama silinmesine izin verir (rmdir doluysa dokunmaz).
+[[ ! -e $C/ust/@_yeni/.snapshots ]] || rmdir -- "${C:?}/ust/@_yeni/.snapshots"
 mv "$C/ust/@/.snapshots" "$C/ust/@_yeni/.snapshots"
 [[ ! -d $C/ust/@_onceki ]] || btrfs subvolume delete "$C/ust/@_onceki" >/dev/null || mv "$C/ust/@_onceki" "$C/ust/@_onceki_$(date +%s)"
 mv "$C/ust/@" "$C/ust/@_onceki"; mv "$C/ust/@_yeni" "$C/ust/@"; bitti=1; sync

@@ -103,7 +103,7 @@ ShellRoot {
                 Yazi { anchors.verticalCenter: parent.verticalCenter; width: parent.width * .5; elide: Text.ElideRight; wrapMode: Text.NoWrap; text: modelData.ad; font.weight: 500 }
                 Yazi { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; text: modelData.yeni; color: r.on_surface_variant; font.pixelSize: 14 } } }
         RowLayout { spacing: 12; Layout.topMargin: 14
-            Dugme { ana: true; acik: parent.parent.p.length > 0; yazi: kok.t("Güncelle", "Update"); onBasildi: kok.terminalde("Fanus: " + yazi, "sudo pacman -Syu") }
+            Dugme { ana: true; acik: parent.parent.p.length > 0; yazi: kok.t("Güncelle", "Update"); onBasildi: kok.terminalde("Fanus: " + yazi, "sudo sh -c '/usr/lib/fanus/anahtar-onar; exec pacman -Syu'") }
             Dugme { acik: !gunc.bakiyor; yazi: kok.t("Yeniden bak", "Check again"); onBasildi: gunc.running = true } } } }
 
     Component { id: geri; ColumnLayout { spacing: 0

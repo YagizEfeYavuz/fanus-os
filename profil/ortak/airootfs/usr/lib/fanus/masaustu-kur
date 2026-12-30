@@ -8,6 +8,7 @@ ev="$(getent passwd "$kisi" | cut -d: -f6)"
 if [[ $ad == hypr ]]; then oturum=hyprland
 else
     [[ -n ${PAKET[$ad]:-} ]] || { echo "bilinmeyen masaüstü: $ad" >&2; exit 2; }
+    /usr/lib/fanus/anahtar-onar || true
     # shellcheck disable=SC2086
     pacman -Syu --noconfirm --needed ${PAKET[$ad]} adw-gtk-theme papirus-icon-theme
     oturum="${OTURUM[$ad]}"

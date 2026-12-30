@@ -31,4 +31,4 @@ fi
 kur="$kok/profil/ortak/airootfs/usr/lib/fanus/kur"
 kim="$("$kur" diskler | jq -r --arg d "$d" '.diskler[] | select(.yol == $d) | .kimlik')"
 [[ -n $kim ]] || { echo "deneme diski listede yok" >&2; "$kur" diskler >&2; exit 1; }
-jq -n --arg d "$d" --arg k "$kim" --arg s "$sifre" '{dil:"tr",klavye:"trq",disk:$d,kimlik:$k,sifre:$s,ad:"Deneme",kullanici:"deneme",parola:"fanus123",bilgisayar:"fanus",masaustu:"hypr",duvar:"mercan"}' | "$kur" basla
+jq -n --arg d "$d" --arg k "$kim" --arg s "$sifre" '{dil:"tr",klavye:"tr",saat:"Europe/Istanbul",disk:$d,kimlik:$k,sifre:$s,ad:"Deneme",kullanici:"deneme",parola:"fanus123",bilgisayar:"fanus",masaustu:"hypr",duvar:"mercan"}' | "$kur" basla

@@ -38,7 +38,9 @@ ExecStart=/usr/lib/fanus/ekran-ayari /home/fanus
 WantedBy=graphical.target
 UNIT
 printf 'Fanus OS (\\l)\n\n' >/etc/issue
-systemctl enable NetworkManager bluetooth sddm systemd-timesyncd fstrim.timer fanus-ekran fanus-depo.socket
+systemctl enable NetworkManager bluetooth sddm systemd-timesyncd fstrim.timer fanus-ekran fanus-anahtar fanus-depo.socket
+# Bilgisayarın pili bitmişse saat yıllar geride kalır; systemd bu dosyanın tarihinden geriye düşmez.
+touch -d "@$(date +%s)" /usr/lib/clock-epoch
 systemctl set-default graphical.target
 gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 # mkarchiso'nun sabitlediği tarih yüzünden önbellek eski klasör listesini geçerli sanıyor: zorla yenile ve denetle.

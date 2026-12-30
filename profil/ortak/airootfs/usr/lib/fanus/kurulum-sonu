@@ -5,12 +5,16 @@ set -euo pipefail
 kok="${1%/}"
 xkb() { sed -nE 's/^[[:space:]]*Option[[:space:]]+"'"$1"'"[[:space:]]+"([^"]*)".*/\1/p' "$kok/etc/X11/xorg.conf.d/00-keyboard.conf" 2>/dev/null | head -n1; }
 duzen="$(xkb XkbLayout)" cesit="$(xkb XkbVariant)"
-[[ $duzen =~ ^[a-z]+(,[a-z]+)*$ ]] || { duzen=tr; cesit=; }
-[[ $cesit =~ ^[a-z0-9_,-]*$ ]] || cesit=
+[[ $duzen =~ ^[a-z0-9_]+(,[a-z0-9_]+)*$ ]] || { duzen=tr; cesit=; }
+[[ $cesit =~ ^[A-Za-z0-9_,-]*$ ]] || cesit=
 while IFS=: read -r ad _ uid gid _ ev _; do
     ((uid >= 1000 && uid < 60000)) || continue
     d="$kok$ev/.config/hypr"; [[ -d $d ]] || continue
     printf -- '-- Klavye düzeni (hyprland kb_layout / kb_variant).\nreturn { layout = "%s", variant = "%s" }\n' "$duzen" "$cesit" >"$d/keyboard.lua"
+    # İki düzen varsa (Latin olmayan klavye) Alt + Shift ile geçilir.
+    if [[ $duzen == *,* && -f $d/user.lua ]] && ! grep -q grp:alt_shift_toggle "$d/user.lua"; then
+        printf '\n-- Klavye düzenleri arasında Alt + Shift ile geçilir.\nhl.config({ input = { kb_options = "grp:alt_shift_toggle" } })\n' >>"$d/user.lua"
+    fi
     chown "$uid:$gid" "$d/keyboard.lua"
     if [[ -n ${FANUS_LSPCI:-} ]]; then "$kok/usr/lib/fanus/ekran-ayari" "$kok$ev" "$FANUS_LSPCI"; else "$kok/usr/lib/fanus/ekran-ayari" "$kok$ev"; fi
 done <"$kok/etc/passwd"

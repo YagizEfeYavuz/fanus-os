@@ -12,8 +12,12 @@ const DISKLER = [{ yol: '/dev/sda', ad: 'KINGSTON <b>SA400', boyut: 240057409536
   const cek = async (p, n) => { if (g) { await p.waitForTimeout(950); await p.screenshot({ path: `${g}/${n}.png` }) } };
   const kapali = p => p.locator('#go').isDisabled(), metin = p => p.textContent('#v');
   let p = await ac(DISKLER);
-  await cek(p, 'g1'); await p.click('#go'); await p.check('[value=trf]', { force: true });
-  ok('klavye seçimi hemen iletilir', await p.evaluate(() => gelen.some(m => m.is === 'klavye' && m.deger === 'trf')));
+  ok('Türkçede Türkiye hazır gelir', !(await kapali(p)) && /Türkiye, İstanbul/.test(await p.textContent('#saatnot'))); await cek(p, 'g1');
+  await p.fill('#ara-saat', 'istanbul'); ok('şehir aranır', await p.locator('#lis-saat .opt:visible').count() === 1); await p.fill('#ara-saat', 'ALMANYA berlin'); await p.check('[value="Europe/Berlin"]', { force: true });
+  ok('seçilen yer iletilir', await p.evaluate(() => gelen.some(m => m.is === 'saat' && m.deger === 'Europe/Berlin'))); await p.fill('#ara-saat', 'qqqq'); ok('eşleşme yoksa söylenir', await p.locator('#lis-saat .yok').isVisible()); await cek(p, 'g1b');
+  await p.click('#go'); ok('bütün klavyeler listede', await p.locator('[name=kb]').count() > 500); await p.fill('#ara-kb', 'rusça'); await p.check('[value="ru"]', { force: true }); ok('Latin harfi olmayan klavye uyarısı', /Alt \+ Shift/.test(await p.textContent('#kbnot'))); await cek(p, 'g1c');
+  await p.fill('#ara-kb', 'turkish f'); await p.check('[value="tr:f"]', { force: true }); await p.fill('#ara-kb', ''); await cek(p, 'g1d');
+  ok('klavye seçimi hemen iletilir', await p.evaluate(() => gelen.some(m => m.is === 'klavye' && m.deger === 'tr:f')));
   await p.click('#go'); await p.waitForSelector('[name=disk]', { state: 'attached' });
   ok('iki disk varken hiçbiri kendiliğinden seçilmez', await p.locator('[name=disk]:checked').count() === 0 && await kapali(p));
   ok('disk adı HTML olarak yorumlanmaz', (await metin(p)).includes('KINGSTON <b>SA400'));
@@ -36,14 +40,14 @@ const DISKLER = [{ yol: '/dev/sda', ad: 'KINGSTON <b>SA400', boyut: 240057409536
   await p.check('#onay'); await cek(p, 'g5'); await p.click('#back'); await p.click('#go'); ok('geri dönünce onay sıfırlanır', await kapali(p));
   await p.check('#onay'); await p.click('#go');
   const k = await p.evaluate(() => gelen.filter(m => m.is === 'kur'));
-  ok('istek bir kez ve eksiksiz gider', k.length === 1 && JSON.stringify(k[0].deger) === JSON.stringify({ dil: 'tr', klavye: 'trf', disk: '/dev/sda', kimlik: 'K1', sifre: 'uzunparola', ad: 'Çağrı Işık', kullanici: 'cagri', parola: 'gizli1', bilgisayar: 'fanus', masaustu: 'xfce', duvar: 'gece', acilis: 'grub' }));
+  ok('istek bir kez ve eksiksiz gider', k.length === 1 && JSON.stringify(k[0].deger) === JSON.stringify({ dil: 'tr', klavye: 'tr:f', saat: 'Europe/Berlin', disk: '/dev/sda', kimlik: 'K1', sifre: 'uzunparola', ad: 'Çağrı Işık', kullanici: 'cagri', parola: 'gizli1', bilgisayar: 'fanus', masaustu: 'xfce', duvar: 'gece', acilis: 'grub' }));
   await p.evaluate(() => FANUS_OLAY({ yuzde: 42, asama: 'kopya' })); await p.waitForTimeout(300); ok('ilerleme görünür', /%42/.test(await metin(p)) && /kopyalanıyor/.test(await metin(p)));
   ok('kurulum sürerken düğme yok', await p.locator('#n button').count() === 0); await cek(p, 'g6');
   await p.evaluate(() => FANUS_OLAY({ hata: { tr: 'Diskte yer <i>kalmadı.', en: 'x' } })); ok('hata düz yazıyla görünür', (await metin(p)).includes('Diskte yer <i>kalmadı.')); await cek(p, 'g7');
   await p.click('#tekrar'); ok('hatadan sonra disk adımına dönülür', /Nereye/.test(await metin(p))); await p.waitForTimeout(100); ok('disk parolası da yeniden istenir', await kapali(p)); await p.uncheck('#sif'); await p.click('#go'); ok('parola yeniden istenir', await p.inputValue('#p1') === '' && await kapali(p));
   await p.evaluate(() => FANUS_OLAY({ bitti: true, uyari: { tr: 'Masaüstü <u>inmedi', en: 'x' } })); ok('bitiş ekranı ve uyarı', /hazır/.test(await metin(p)) && (await metin(p)).includes('Masaüstü <u>inmedi')); await cek(p, 'g8'); await p.click('#re'); ok('yeniden başlatma iletilir', await p.evaluate(() => gelen.at(-1).is === 'yeniden'));
   ok('sayfa hatası ve ağ isteği yok', !p.hatalar.length || console.log(p.hatalar));
-  p = await ac([DISKLER[0]]); await p.check('[value=en]', { force: true }); await cek(p, 'g9'); const tum = []; for (const a of ['', '#go', '#go', '#go'].slice(0, 3)) { if (a) await p.click(a); await p.waitForTimeout(100); tum.push(await p.textContent('main')) }
+  p = await ac([DISKLER[0]]); await p.check('[value=en]', { force: true }); ok('İngilizcede yer sorulur', await kapali(p)); await p.fill('#ara-saat', 'new york'); await p.check('[value="America/New_York"]', { force: true }); ok('yer seçilince ilerlenir', !(await kapali(p))); ok('İngilizcede klavye ABD olur', await p.evaluate(() => gelen.some(m => m.is === 'klavye' && m.deger === 'us'))); await cek(p, 'g9'); const tum = []; for (const a of ['', '#go', '#go', '#go'].slice(0, 3)) { if (a) await p.click(a); await p.waitForTimeout(100); tum.push(await p.textContent('main')) }
   ok('tek disk kendiliğinden seçilir', !(await kapali(p))); ok('İngilizcede Türkçe kalmaz', !/[ğşıİ]/.test(tum.join('').replace(/ğ ü ş ı ö ç|Türkçe/g, '')) || console.log(tum.join('').match(/.{20}[ğşıİ].{20}/g)));
   p = await ac([]); await p.click('#go'); await p.click('#go'); await p.waitForTimeout(100); ok('disk yoksa söyler ve ilerletmez', /bulunamadı/.test(await metin(p)) && await kapali(p));
   await b.close(); process.exit(hata);

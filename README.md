@@ -28,6 +28,8 @@ The installer is our own: language, keyboard, disk, account, desktop, view, summ
 - **Everyday programs:** images, PDF, video, text, archives, calculator, disks and system monitor.
 - **Names:** the kernel appears as `Fanus OS <version>` in the boot menu and the repository as `fanus` during updates. The kernel and the packages in it are CachyOS's; they come unmodified from its mirror and are checked with its key.
 - The **fish** shell with colours from the wallpaper and icons drawn for this project. The kitty terminal uses the same colours and is slightly transparent. Type `fanus` for help.
+- Country and time zone in the installer, and 600 keyboard layouts. Layouts without Latin letters get a US layout beside them (Alt + Shift).
+- The clock and the package keys are repaired when the USB starts, when a desktop is installed and when Fanus Center updates.
 - Btrfs and Snapper: a restore point before every update. If the system will not start, choose an earlier day in the boot menu (Snapshots in Limine, "Go back in time" in GRUB), then make it permanent from Fanus Center.
 - Boot manager: Limine (recommended), GRUB or systemd-boot, chosen under the disk step of the installer. systemd-boot has no themes and needs UEFI.
 

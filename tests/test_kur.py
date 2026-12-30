@@ -2,12 +2,13 @@
 """Kurucunun arka ucu: istek denetimi, disk seçimi ve üretilen dosyalar (diske yazmaz)."""
 import importlib.machinery, importlib.util, os, sys, unittest
 sys.dont_write_bytecode = True
+os.environ["FANUS_YER"] = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../kurucu/yer.json")
 yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../profil/ortak/airootfs/usr/lib/fanus/kur")
 y = importlib.machinery.SourceFileLoader("kur", yol); kur = importlib.util.module_from_spec(importlib.util.spec_from_loader("kur", y)); y.exec_module(kur)
 GB = 10**9
 def disk(ad="sda", boyut=256*GB, **k): return {"name": ad, "path": f"/dev/{ad}", "size": boyut, "type": "disk", "ro": False, "rm": False, "model": "SSD", "serial": "S1", "tran": "sata", "ptuuid": "p1", "mountpoints": [None], "fstype": None, "parttypename": None, "children": [], **k}
 def bolum(ad, fs=None, mp=None, tur=None, **k): return {"name": ad, "path": f"/dev/{ad}", "size": 10*GB, "type": "part", "fstype": fs, "mountpoints": [mp], "parttypename": tur, "children": [], **k}
-IYI = {"dil": "tr", "klavye": "trq", "disk": "/dev/sda", "kimlik": "/dev/sda|256000000000|S1|p1", "sifre": "", "ad": "Deniz Ak", "kullanici": "deniz", "parola": "a:b c'\"$", "bilgisayar": "fanus", "masaustu": "hypr", "duvar": "fener", "acilis": "limine"}
+IYI = {"dil": "tr", "klavye": "tr", "saat": "Europe/Istanbul", "disk": "/dev/sda", "kimlik": "/dev/sda|256000000000|S1|p1", "sifre": "", "ad": "Deniz Ak", "kullanici": "deniz", "parola": "a:b c'\"$", "bilgisayar": "fanus", "masaustu": "hypr", "duvar": "fener", "acilis": "limine"}
 
 class Diskler(unittest.TestCase):
     def secilen(self, *d): return [x["yol"] for x in kur.uygun_diskler(list(d))]
@@ -77,8 +78,18 @@ class Dosyalar(unittest.TestCase):
         self.assertEqual(kur.satir("KOK", None), "root=UUID=KOK rootflags=subvol=/@ rw quiet splash")
         self.assertEqual(kur.satir("KOK", "L"), "rd.luks.name=L=fanus root=/dev/mapper/fanus rootflags=subvol=/@ rw quiet splash")
     def test_klavye(self):
-        self.assertIn('"XkbVariant" "f"', kur.xkb("trf")); self.assertIn('"XkbLayout" "us"', kur.xkb("us"))
-        self.assertEqual({k: v[2] for k, v in kur.KLAVYE.items()}, {"trq": "trq", "trf": "trf", "us": "us"})
+        self.assertIn('"XkbVariant" "f"', kur.xkb("tr:f")); self.assertIn('"XkbLayout" "us"', kur.xkb("us")); self.assertNotIn("XkbOptions", kur.xkb("tr"))
+        self.assertEqual({k: kur.KLAVYE[k][2] for k in ("tr", "tr:f", "us", "de")}, {"tr": "trq", "tr:f": "trf", "us": "us", "de": "de"})
+        self.assertEqual(kur.vconsole("tr:f"), "KEYMAP=trf\nXKBLAYOUT=tr\nXKBVARIANT=f\n")
+    def test_latin_olmayan_klavye(self):
+        self.assertEqual(kur.KLAVYE["ru:phonetic"][:3], ("us,ru", ",phonetic", "us")); self.assertIn("grp:alt_shift_toggle", kur.xkb("gr"))
+        for k in ("tr", "tr:f", "fr", "de:neo", "cz", "jp", "pl", "vn"): self.assertNotIn(",", kur.KLAVYE[k][0], k)
+        for k in ("ru", "ua", "gr", "il", "ara", "ir", "ge", "in", "th"): self.assertTrue(kur.KLAVYE[k][0].startswith("us,"), k)
+        self.assertGreater(len(kur.KLAVYE), 500)
+    def test_saat(self):
+        self.assertEqual(kur.denetle({**IYI, "saat": "America/New_York"}, [disk()])["saat"], "America/New_York"); self.assertGreater(len(kur.SAAT), 400)
+        for z in ("", "../../etc/passwd", "Europe/Yok", None): self.assertRaises(kur.Hata, kur.denetle, {**IYI, "saat": z}, [disk()])
+        for z in kur.SAAT: self.assertRegex(z, r"^[A-Za-z0-9_+/-]+$")
     def test_acilis_menusu_kendiliginden_ilerler(self):
         t = open(os.path.join(os.path.dirname(yol), "../../share/fanus/limine.conf")).read().splitlines()
         self.assertIn("default_entry: 2", t); self.assertIn("timeout: 5", t)

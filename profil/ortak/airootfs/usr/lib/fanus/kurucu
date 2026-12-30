@@ -8,7 +8,8 @@ from gi.repository import Gdk, Gio, GLib, Gtk, WebKit
 EKRAN = os.environ.get("FANUS_EKRAN", "/usr/share/fanus/kurucu/index.html")
 ADRES = "file://" + EKRAN
 KUR = ["sudo", "-n", "/usr/lib/fanus/kur"]
-KLAVYE = {"trq": ("tr", ""), "trf": ("tr", "f"), "us": ("us", "")}
+with open(os.path.join(os.path.dirname(EKRAN), "yer.json"), encoding="utf-8") as _f: YER = json.load(_f)
+KLAVYE = {k["k"]: k.get("n", 0) for k in YER["klavye"]}; SAAT = {z for b in YER["bolge"] for z in b["z"]}
 
 class Kurucu(Gtk.Application):
     def __init__(self):
@@ -41,7 +42,8 @@ class Kurucu(Gtk.Application):
         m = json.loads(deger.to_string()); d = m.get("deger")
         if m["is"] in ("hazirim", "diskler") and not self.calisiyor: threading.Thread(target=self.sor, args=("diskler", {"diskler": []}), daemon=True).start()
         elif m["is"] == "internet" and not self.calisiyor: threading.Thread(target=self.sor, args=("internet", {"internet": False}), daemon=True).start()
-        elif m["is"] == "klavye" and d in KLAVYE: self.klavye(*KLAVYE[d])
+        elif m["is"] == "klavye" and d in KLAVYE: self.klavye(d, KLAVYE[d])
+        elif m["is"] == "saat" and d in SAAT: subprocess.Popen(["sudo", "-n", "timedatectl", "set-timezone", d], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         elif m["is"] == "kur" and not self.calisiyor: self.calisiyor = True; threading.Thread(target=self.kur, args=(d,), daemon=True).start()
         elif m["is"] == "yeniden": subprocess.Popen(["systemctl", "reboot"])
         elif m["is"] == "kapat" and not self.calisiyor: self.quit()
@@ -51,8 +53,11 @@ class Kurucu(Gtk.Application):
         try: self.olay(json.loads(s.stdout))
         except ValueError: self.olay(yoksa)
 
-    def klavye(self, duzen, cesit):
-        with open(os.path.expanduser("~/.config/hypr/keyboard.lua"), "w") as f: f.write(f'return {{ layout = "{duzen}", variant = "{cesit}" }}\n')
+    def klavye(self, ad, latinsiz):
+        duzen, _, cesit = ad.partition(":")
+        if latinsiz: duzen, cesit = "us," + duzen, "," + cesit if cesit else ""
+        gecis = ', options = "grp:alt_shift_toggle"' if latinsiz else ""
+        with open(os.path.expanduser("~/.config/hypr/keyboard.lua"), "w") as f: f.write(f'return {{ layout = "{duzen}", variant = "{cesit}"{gecis} }}\n')
         subprocess.Popen(["hyprctl", "reload"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def kur(self, istek):

@@ -8,6 +8,8 @@ Kısayollar bütün pencere yöneticilerinde aynıdır."""
 import os, re, shutil, sys
 
 m, manzara, ev, duzen, cesit = sys.argv[1:6]; kok = (sys.argv[6] if len(sys.argv) > 6 else "").rstrip("/")
+GECIS = "grp:alt_shift_toggle" if "," in duzen else ""  # iki düzen varsa Alt + Shift ile geçilir
+KAYNAKLAR = ", ".join(f"('xkb','{d}{'+' + c if c else ''}')" for d, c in zip(duzen.split(","), (cesit.split(",") + [""] * 9)))
 PAY = kok + "/usr/share/fanus"; RENK = f"{PAY}/renk/{manzara}"; RESIM = f"/usr/share/backgrounds/fanus/{manzara}.jpg"
 r = dict(s.split("=", 1) for s in open(RENK + "/kabuk.sh").read().split("\n") if "=" in s and not s.startswith("#"))
 A, AY, KA, Z, K, Y, S, V, H = (r[x] for x in ("ANA", "ANA_YAZI", "KOYU_ANA", "ZEMIN", "KART", "YAZI", "SONUK", "VURGU", "HATA"))
@@ -50,7 +52,7 @@ primary-color='#{Z}'
 [org/gnome/desktop/screensaver]
 picture-uri='file://{RESIM}'
 [org/gnome/desktop/input-sources]
-sources=[('xkb','{duzen}{'+' + cesit if cesit else ''}')]
+sources=[{KAYNAKLAR}]
 [org/gnome/desktop/peripherals/touchpad]
 tap-to-click=true
 [org/gnome/shell]
@@ -149,7 +151,7 @@ def kde():
     renk = open(RENK + "/Fanus.colors").read(); yaz("/usr/share/color-schemes/Fanus.colors", renk, sistem=True)
     yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n", 1)
         + "[Icons]\nTheme=Papirus-Dark\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
-    yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n", sistem=True)
+    yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n" + (f"ResetOldOptions=true\nOptions={GECIS}\n" if GECIS else ""), sistem=True)
     yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=none\nTheme=None\n", sistem=True)
     L = "/usr/share/plasma/look-and-feel/org.fanus.desktop"
     yaz(L + "/metadata.json", '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"org.fanus.desktop","Name":"Fanus","License":"MIT","Category":""},"X-Plasma-APIVersion":"2"}\n', sistem=True)
@@ -281,7 +283,7 @@ def cosmic():
                 open(g + "/t.ron", "w").write(r); cs("import")
             except (OSError, ValueError, subprocess.SubprocessError) as h: print(f"COSMIC renkleri hesaplanamadı: {h}", file=sys.stderr)
         yazilan.extend(y for y in (os.path.join(d, f) for d, _, fs in os.walk(os.path.join(ev, C)) for f in fs) if y not in yazilan)
-    yaz(C + "com.system76.CosmicComp/v1/xkb_config", f'(\n    rules: "",\n    model: "",\n    layout: "{duzen}",\n    variant: "{cesit}",\n    options: None,\n    repeat_delay: 400,\n    repeat_rate: 30,\n)\n')
+    yaz(C + "com.system76.CosmicComp/v1/xkb_config", f'(\n    rules: "",\n    model: "",\n    layout: "{duzen}",\n    variant: "{cesit}",\n    options: {f'Some("{GECIS}")' if GECIS else "None"},\n    repeat_delay: 400,\n    repeat_rate: 30,\n)\n')
 
 # ------------------------------------------------------------ pencere yöneticileri
 def cubuk(calisma):
@@ -341,6 +343,7 @@ def sway():
 input type:keyboard {{
     xkb_layout {duzen}
     {f'xkb_variant {cesit}' if cesit else ''}
+    {f'xkb_options {GECIS}' if GECIS else ''}
 }}
 input type:touchpad {{
     tap enabled
@@ -379,6 +382,7 @@ input {{
         xkb {{
             layout "{duzen}"
             variant "{cesit}"
+            options "{GECIS}"
         }}
     }}
     touchpad {{
@@ -439,6 +443,7 @@ def mango():
 # Fanus OS: MangoWM
 xkb_rules_layout={duzen}
 xkb_rules_variant={cesit}
+{f'xkb_rules_options={GECIS}' if GECIS else ''}
 repeat_rate=35
 repeat_delay=300
 tap_to_click=1
@@ -490,6 +495,7 @@ preferred_decoration_mode = server
 [input]
 xkb_layout = {duzen}
 xkb_variant = {cesit}
+{f'xkb_options = {GECIS}' if GECIS else ''}
 natural_scroll = true
 tap_to_click = true
 [decoration]
@@ -581,7 +587,7 @@ element-text {{ vertical-align: 0.5; }}
     yaz(".config/dunst/dunstrc", f'[global]\nfont = Rubik 11\nframe_width = 2\nframe_color = "#{A}"\ncorner_radius = 8\npadding = 12\nhorizontal_padding = 14\noffset = (12, 48)\nicon_theme = Papirus-Dark\n[urgency_low]\nbackground = "#{Z}"\nforeground = "#{S}"\n[urgency_normal]\nbackground = "#{Z}"\nforeground = "#{Y}"\n[urgency_critical]\nbackground = "#{Z}"\nforeground = "#{Y}"\nframe_color = "#{H}"\n')
     yaz(".config/picom.conf", 'backend = "xrender";\nvsync = true;\nshadow = false;\nfading = true;\nfade-delta = 5;\ncorner-radius = 0;\n')
     yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
-setxkbmap {duzen} {cesit}
+setxkbmap -layout '{duzen}' -variant '{cesit}'{f' -option {GECIS}' if GECIS else ''}
 picom -b
 feh --no-fehbg --bg-fill {RESIM}
 dunst &

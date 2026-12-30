@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Saati ve paket imza anahtarlarını düzeltir. İmza denetimini hiçbir zaman kapatmaz.
+#   anahtar-onar            güncelleme ve masaüstü kurulumundan önce çalışır
+#   anahtar-onar --canli    USB'den açılışta arkada çalışır, internet gelene kadar bekler
+set -uo pipefail
+export LC_ALL=C
+[[ $EUID == 0 ]] || { echo "sudo ile çalıştır" >&2; exit 1; }
+d=/etc/pacman.d/gnupg
+kur() { pacman-key --init && pacman-key --populate; }
+saglam() { [[ -s $d/pubring.gpg || -s $d/pubring.kbx ]] && pacman-key --list-keys cachyos >/dev/null 2>&1 && pacman-key --list-keys archlinux >/dev/null 2>&1; }
+yenile() { kill_ajan; [[ ! -d $d ]] || mv "$d" "$d.bozuk-$(date +%s)"; kur; }
+kill_ajan() { gpgconf --homedir "$d" --kill all >/dev/null 2>&1 || true; }
+saglam || { echo ":: Paket anahtarları kuruluyor"; if [[ -d $d ]]; then kur; else yenile; fi; saglam || yenile; }
+
+# Saat yanlışsa bütün imzalar geçersiz görünür. Önce NTP beklenir; ağ NTP'yi engelliyorsa Arch'ın bağlantı sunucusundaki saat okunur.
+bagli() { [[ $(curl -s -m 6 http://ping.archlinux.org/nm-check.txt) == *"NetworkManager is online"* ]]; }
+if [[ ${1:-} == --canli ]]; then for ((i = 0; i < 360; i++)); do bagli && break; sleep 10; done; fi
+ag=1; bagli || ag=
+if [[ $ag && -d /run/systemd/system ]] && ! systemd-detect-virt -q --chroot; then
+    [[ -e /run/systemd/timesync/synchronized ]] || systemctl restart systemd-timesyncd >/dev/null 2>&1
+    for ((i = 0; i < 20; i++)); do [[ -e /run/systemd/timesync/synchronized ]] && break; sleep 1; done
+    if [[ ! -e /run/systemd/timesync/synchronized ]]; then
+        s="$(curl -sI -m 8 http://ping.archlinux.org/ | sed -nE 's/^[Dd]ate: ([^\r]*).*/\1/p' | head -1)"; s="$(date -d "$s" +%s 2>/dev/null || echo 0)" n="$(date +%s)" f=0
+        ((s > 1700000000)) && f=$((s > n ? s - n : n - s))
+        ((f > 120)) && { echo ":: Saat düzeltiliyor"; date -s "@$s" >/dev/null; }
+    fi
+    hwclock --systohc --utc 2>/dev/null || true
+fi
+
+# Bağlantı sunucusu engellenmiş ama depo açık olabilir: karar depoya bırakılır.
+[[ $ag ]] || pacman -Sy >/dev/null 2>&1 || { echo ":: İnternet yok, anahtarlar güncellenmedi" >&2; exit 0; }
+# Eski ISO: paketler yeni bir anahtarla imzalanmış olabilir. Anahtar paketleri ötekilerden önce güncellenir.
+guncel() { pacman -Sy >/dev/null 2>&1 || return 1; local p; p="$(pacman -Quq archlinux-keyring cachyos-keyring 2>/dev/null)"; [[ -z $p ]] || pacman -S --noconfirm --needed $p; }
+guncel || { echo ":: Anahtarlar baştan kuruluyor"; yenile; guncel; } || { echo ":: Anahtarlar güncellenemedi" >&2; exit 1; }

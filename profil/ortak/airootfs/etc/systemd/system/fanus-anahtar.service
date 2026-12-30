@@ -1,0 +1,11 @@
+[Unit]
+Description=Canlı sistemde saat ve paket anahtarları
+ConditionPathExists=/run/archiso
+After=graphical.target NetworkManager.service
+[Service]
+Type=exec
+Nice=15
+IOSchedulingClass=idle
+ExecStart=/usr/lib/fanus/anahtar-onar --canli
+[Install]
+WantedBy=graphical.target

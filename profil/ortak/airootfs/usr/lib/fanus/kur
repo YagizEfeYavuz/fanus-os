@@ -13,7 +13,14 @@ DENEME = os.environ.get("FANUS_DENEME") == "1"  # loop disk üzerinde otomatik t
 EN_AZ = 20 * 10**9
 GUNLUK = "/var/log/fanus-kur.log"
 # X11 düzeni, X11 çeşidi, konsol düzeni
-KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
+# Ülke/saat dilimi ve klavye listeleri kurucunun ekranıyla aynı dosyadan gelir (araclar/yer.py üretir).
+with open(os.environ.get("FANUS_YER", "/usr/share/fanus/kurucu/yer.json"), encoding="utf-8") as _f: _yer = json.load(_f)
+SAAT = {z for b in _yer["bolge"] for z in b["z"]}
+def _klavye(k):
+    """(düzen, çeşit, konsol, seçenek). Latin harfi yazamayan klavyenin önüne ABD düzeni gelir: yoksa parola girilemez."""
+    d, _, c = k["k"].partition(":")
+    return ("us," + d, "," + c if c else "", k["c"], "grp:alt_shift_toggle") if k.get("n") else (d, c, k["c"], "")
+KLAVYE = {k["k"]: _klavye(k) for k in _yer["klavye"]}
 DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
 # Açılış yöneticileri; üçünün menüsünden de dönüş noktası açılır. systemd-boot yalnızca UEFI'de çalışır.
 ACILIS = ("limine", "grub", "systemd")
@@ -77,9 +84,9 @@ def denetle(i, ham):
         raise Hata("Bu bilgisayar adı olmaz.", "That computer name cannot be used.")
     if len(al("parola")) < 4 or re.search(r"[\x00-\x1f\x7f]", al("parola")): raise Hata("Parola en az 4 karakter olmalı.", "The password needs at least 4 characters.")
     if al("sifre") and (len(al("sifre")) < 8 or re.search(r"[\x00-\x1f\x7f]", al("sifre"))): raise Hata("Disk parolası en az 8 karakter olmalı.", "The disk password needs at least 8 characters.")
-    for alan, gecerli in (("dil", DIL), ("klavye", KLAVYE), ("duvar", DUVAR), ("masaustu", MASAUSTU), ("acilis", ACILIS)):
+    for alan, gecerli in (("dil", DIL), ("klavye", KLAVYE), ("saat", SAAT), ("duvar", DUVAR), ("masaustu", MASAUSTU), ("acilis", ACILIS)):
         if al(alan) not in gecerli: raise Hata(f"Geçersiz seçim: {alan}", f"Invalid choice: {alan}")
-    return {**{k: al(k) for k in ("disk", "kullanici", "bilgisayar", "parola", "sifre", "dil", "klavye", "duvar", "masaustu", "acilis")}, "ad": re.sub(r"[:,=\\\x00-\x1f\x7f]", "", al("ad"))[:80].strip()}
+    return {**{k: al(k) for k in ("disk", "kullanici", "bilgisayar", "parola", "sifre", "dil", "klavye", "saat", "duvar", "masaustu", "acilis")}, "ad": re.sub(r"[:,=\\\x00-\x1f\x7f]", "", al("ad"))[:80].strip()}
 
 # --------------------------------------------------------------------- üretilen dosyalar
 def bolum(d, n): return f"{d}{'p' if d[-1].isdigit() else ''}{n}"
@@ -87,7 +94,12 @@ def satir(kok, luks): return (f"rd.luks.name={luks}=fanus root=/dev/mapper/fanus
 def fstab(kok, boot):
     s = [f"UUID={kok} {yer} btrfs defaults,noatime,compress=zstd,subvol=/{ad} 0 0" for ad, yer in ALT]
     return "# Fanus OS\n" + "\n".join(s + [f"UUID={boot} /boot vfat defaults,umask=0077 0 2"]) + "\n"
-def xkb(k): return 'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "%s"\n    Option "XkbVariant" "%s"\nEndSection\n' % KLAVYE[k][:2]
+def xkb(k):
+    d, c, _, s = KLAVYE[k]
+    return f'Section "InputClass"\n    Identifier "system-keyboard"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "{d}"\n    Option "XkbVariant" "{c}"\n' + (f'    Option "XkbOptions" "{s}"\n' if s else "") + "EndSection\n"
+def vconsole(k):
+    """Konsol ve açılıştaki disk parolası ekranı (Plymouth XKB satırlarını okur)."""
+    d, c, h, s = KLAVYE[k]; return f"KEYMAP={h}\nXKBLAYOUT={d}\n" + (f"XKBVARIANT={c}\n" if c else "") + (f"XKBOPTIONS={s}\n" if s else "")
 def yuzde_oku(s):
     m = re.search(r"(?:^|\s)(\d{1,3})%?\s*$", s)
     return int(m[1]) if m and int(m[1]) <= 100 else None
@@ -146,7 +158,10 @@ def ayarla(i, kok, boot):
     yaz(KOK + "/etc/fstab", fstab(kok, boot))
     icinde("env", f"FANUS_ACILIS={i['acilis']}", "/usr/lib/fanus/kurulum-basi", "/")
     yaz(KOK + "/etc/machine-id", ""); icinde("systemd-machine-id-setup")
-    yaz(KOK + "/etc/locale.conf", f"LANG={DIL[i['dil']]}\n"); yaz(KOK + "/etc/vconsole.conf", f"KEYMAP={KLAVYE[i['klavye']][2]}\n")
+    yaz(KOK + "/etc/locale.conf", f"LANG={DIL[i['dil']]}\n"); yaz(KOK + "/etc/vconsole.conf", vconsole(i["klavye"]))
+    z = KOK + "/etc/localtime"
+    if os.path.lexists(z): os.remove(z)
+    os.symlink("/usr/share/zoneinfo/" + i["saat"], z)
     yaz(KOK + "/etc/X11/xorg.conf.d/00-keyboard.conf", xkb(i["klavye"]))
     yaz(KOK + "/etc/hostname", i["bilgisayar"] + "\n")
     yaz(KOK + "/etc/hosts", f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {i['bilgisayar']}\n")
