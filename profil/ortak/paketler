@@ -97,3 +97,15 @@ arch-install-scripts
 squashfs-tools
 gptfdisk
 parted
+# Günlük işler: resim, PDF, metin, video, arşiv, hesap makinesi, disk ve sistem izleme
+loupe
+papers
+gnome-text-editor
+celluloid
+file-roller
+unzip
+zip
+7zip
+gnome-calculator
+gnome-disk-utility
+btop

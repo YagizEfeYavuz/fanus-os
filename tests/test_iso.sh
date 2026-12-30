@@ -22,6 +22,8 @@ for f in kur kurucu kurulum-basi kurulum-sonu ekran-ayari masaustu-kur masaustu-
 for x in limine-mkinitcpio-hook limine-snapper-sync snap-pac; do ok "kurulum paketi $x" compgen -G "$R/usr/share/fanus/paketler/$x-*.zst"; done
 ok "parola penceresi öne gelir" grep -qF 'title = "^Fanus: .*$"' "$R/etc/skel/.config/hypr/user.lua"
 ok "Merkez iş sürerken uyutmaz" grep -q "what=idle:sleep:handle-lid-switch" "$R/usr/share/fanus/merkez/shell.qml"
+for d in $(sed -nE 's/^[^#]*=(.*\.desktop)$/\1/p' "$R/etc/xdg/sway-mimeapps.list" | sort -u); do ok "dosya türü programı: ${d%.desktop}" test -s "$R/usr/share/applications/$d"; done
+ok "Realtek Wi-Fi ayarı" grep -q '^options rtw88_pci disable_aspm=y' "$R/etc/modprobe.d/fanus-wifi.conf"
 ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"
 for m in $(sed -nE 's/^MASAUSTU = \((.*)\).*/\1/p' "$R/usr/lib/fanus/kur" | tr -d '",'); do
