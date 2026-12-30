@@ -31,8 +31,9 @@ ShellRoot {
     Sor { id: gor; ne: "gorunum"; running: true }
 
     // Yetki isteyen işler görünür bir terminalde yapılır: ne çalıştığını görürsün, parolayı sudo sorar.
+    // Pencere açıkken bilgisayar kendiliğinden uyumaz; yarım kalan güncelleme sistemi bozabilir.
     function terminalde(baslik, komut) {
-        Quickshell.execDetached(["kitty", "--title", baslik, "-o", "remember_window_size=no", "-o", "initial_window_width=860", "-o", "initial_window_height=460", "env", "SUDO_PROMPT=" + t("Parolanı yaz (yazarken görünmez), sonra Enter: ", "Type your password (it stays invisible), then Enter: "), "sh", "-c", komut + "; echo; printf '%s ' \"" + t("Kapatmak için Enter", "Press Enter to close") + "\"; read x"]);
+        Quickshell.execDetached(["systemd-inhibit", "--what=idle:sleep:handle-lid-switch", "--mode=block", "--who=Fanus Merkez", "--why=" + baslik, "kitty", "--title", baslik, "-o", "remember_window_size=no", "-o", "initial_window_width=860", "-o", "initial_window_height=460", "env", "SUDO_PROMPT=" + t("Parolanı yaz (yazarken görünmez), sonra Enter: ", "Type your password (it stays invisible), then Enter: "), "sh", "-c", komut + "; echo; printf '%s ' \"" + t("Kapatmak için Enter", "Press Enter to close") + "\"; read x"]);
     }
 
     component Yazi: Text { color: r.on_surface; font.family: "Rubik"; font.pixelSize: 15; wrapMode: Text.WordWrap }
