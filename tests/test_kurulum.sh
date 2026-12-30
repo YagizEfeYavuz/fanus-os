@@ -63,4 +63,13 @@ for r in "$G" "$S"; do mv "$r/usr/lib/modules/7.3.9-1-cachyos" "$r/usr/lib/modul
 sed -i 's|pacman -Syu.*</desc|G\&#xFC;ncellemeden \&#xF6;nce \&#x131;ş\&#x131;ğı aç\&#x27; }</desc|' "$G/.snapshots/2/info.xml"; calistir_acilis "$G" menu; ok "Türkçe açıklama bozulmaz" grep -q "Güncellemeden önce ışığı aç'" "$G/boot/grub/grub.cfg"
 ok "eski çekirdek saklandı" test -s "$G/boot/eski/7.3.9-1-cachyos/vmlinuz" -a -s "$G/boot/eski/7.3.9-1-cachyos/initramfs.img"; ok "nokta eski çekirdekle açılır" grep -q "linux /eski/7.3.9-1-cachyos/vmlinuz .*gecmis=2" "$G/boot/grub/grub.cfg"; ok "systemd-boot da" grep -q "/eski/7.3.9-1-cachyos/vmlinuz" "$S/boot/loader/entries/fanus-gecmis-00.conf"
 ok "ana giriş yeni çekirdek" grep -q "Fanus OS 7.4.0" "$G/boot/grub/grub.cfg"; mv "$G/.snapshots/1" "$G/.snapshots/2" "$tmp/"; calistir_acilis "$G" menu; yok "istenmeyen eski çekirdek silinir" test -d "$G/boot/eski/7.3.9-1-cachyos"; yok "nokta kalmayınca alt menü kalkar" grep -q submenu "$G/boot/grub/grub.cfg"
+# Türkçe dil: glibc [a-z] aralığı i, q, w ve x harflerini kapsamaz. Kurulum canlı oturumun Türkçe diliyle çalışır.
+if locale -a 2>/dev/null | grep -qi '^tr_TR'; then
+    export LC_ALL=tr_TR.UTF-8; kur it "" tr_TR.UTF-8; ok "Türkçe dilde İtalyanca klavye" grep -qx 'return { layout = "it", variant = "" }' "$tmp/k/home/deniz/.config/hypr/keyboard.lua"
+    for m in fener mercan derin gece buzul pencere; do
+        mkdir -p "$tmp/k/home/deniz/.local/state/fanusshell" "$tmp/k/usr/share/backgrounds/fanus" "$tmp/k/usr/share/plymouth/themes/fanus-$m"; echo resim >"$tmp/k/usr/share/backgrounds/fanus/$m.jpg"
+        FANUS_DUVAR=$m FANUS_LSPCI="x" bash "$L/kurulum-sonu" "$tmp/k"; ok "Türkçe dilde manzara: $m" grep -qx "Theme=fanus-$m" "$tmp/k/etc/plymouth/plymouthd.conf"
+    done; unset LC_ALL
+else echo "  HATA   tr_TR yerel ayarı kurulu değil, Türkçe dil testi yapılamadı"; hata=1; fi
+for f in "$L"/*; do head -n1 "$f" | grep -q bash || continue; ! grep -qE '\[\^?([0-9_]*)?(a-z|A-Z)' "$f" || ok "harf aralığı LC_ALL=C ile: ${f##*/}" grep -q 'LC_ALL=C' "$f"; done
 exit $hata

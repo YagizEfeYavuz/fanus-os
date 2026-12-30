@@ -180,6 +180,8 @@ stage {{ font-family: Rubik; }}
 
 # ------------------------------------------------------------ KDE Plasma
 def kde():
+    # Kilit ekranı da aynı manzarayı göstersin.
+    yaz("/etc/xdg/kscreenlockerrc", f"[Greeter]\nWallpaperPlugin=org.kde.image\n[Greeter][Wallpaper][org.kde.image][General]\nImage=file://{RESIM}\nPreviewImage=file://{RESIM}\n", sistem=True)
     renk = open(RENK + "/Fanus.colors").read(); yaz("/usr/share/color-schemes/Fanus.colors", renk, sistem=True)
     yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n", 1)
         + "[Icons]\nTheme=Fanus\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bir manzarayı giriş ekranına ve açılış animasyonuna yazar: manzara-yaz <kök> <manzara> <tr|en>
 set -euo pipefail
-export LC_ALL=C  # Türkçe dilde [a-z] q, w ve x'i kapsamaz
+export LC_ALL=C  # Türkçe dilde [a-z] i, q, w ve x'i kapsamaz
 kok="${1%/}" ad="$2" dil="$3" tema="$kok/usr/share/sddm/themes/fanusshell"
 [[ $ad =~ ^[a-z]+$ && -f $kok/usr/share/backgrounds/fanus/$ad.jpg ]] || { echo "bilinmeyen manzara: $ad" >&2; exit 2; }
 if [[ -f $kok/usr/share/fanus/giris/$ad.conf ]]; then
