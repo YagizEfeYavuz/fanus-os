@@ -1,0 +1,1397 @@
+{
+ "hypr": {
+  "ad": "Hyprland",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "A"
+    ],
+    "tr": "Wi-Fi, ses, parlaklık",
+    "en": "Wi-Fi, sound, brightness"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "I"
+    ],
+    "tr": "Ayarlar ve duvar kâğıdı",
+    "en": "Settings and wallpaper"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "qs",
+     "ipc",
+     "-c",
+     "fanusshell",
+     "call",
+     "keys",
+     "toggle"
+    ]
+   }
+  ]
+ },
+ "gnome": {
+  "ad": "GNOME",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ]
+    ],
+    "tr": "Pencereler ve arama",
+    "en": "Windows and search"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "A"
+    ],
+    "tr": "Bütün uygulamalar",
+    "en": "All apps"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "S"
+    ],
+    "tr": "Wi-Fi, ses, parlaklık",
+    "en": "Wi-Fi, sound, brightness"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "gnome-control-center"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "gnome-control-center",
+     "keyboard"
+    ]
+   }
+  ]
+ },
+ "kde": {
+  "ad": "KDE Plasma",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ]
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "W"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "I"
+    ],
+    "tr": "Ayarlar",
+    "en": "Settings"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "systemsettings"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "systemsettings",
+     "kcm_keys"
+    ]
+   }
+  ]
+ },
+ "cosmic": {
+  "ad": "COSMIC",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ]
+    ],
+    "tr": "Uygulama ara ve aç",
+    "en": "Search and open apps"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "A"
+    ],
+    "tr": "Bütün uygulamalar",
+    "en": "All apps"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "F"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "W"
+    ],
+    "tr": "Çalışma alanları",
+    "en": "Workspaces"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "cosmic-settings"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "cosmic-settings",
+     "keyboard"
+    ]
+   }
+  ]
+ },
+ "cinnamon": {
+  "ad": "Cinnamon",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ]
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "D"
+    ],
+    "tr": "Masaüstünü göster",
+    "en": "Show the desktop"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "L"
+    ],
+    "tr": "Ekranı kilitle",
+    "en": "Lock the screen"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "cinnamon-settings"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "cinnamon-settings",
+     "keyboard"
+    ]
+   }
+  ]
+ },
+ "budgie": {
+  "ad": "Budgie",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ]
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "L"
+    ],
+    "tr": "Ekranı kilitle",
+    "en": "Lock the screen"
+   },
+   {
+    "tus": [
+     "Alt",
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F2"
+    ],
+    "tr": "Komut çalıştır",
+    "en": "Run a command"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F4"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "budgie-control-center"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "budgie-control-center",
+     "keyboard"
+    ]
+   }
+  ]
+ },
+ "xfce": {
+  "ad": "Xfce",
+  "kisayol": [
+   {
+    "tus": [
+     "Alt",
+     "F1"
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "R"
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F4"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "xfce4-settings-manager"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "xfce4-keyboard-settings"
+    ]
+   }
+  ]
+ },
+ "mate": {
+  "ad": "MATE",
+  "kisayol": [
+   {
+    "tus": [
+     "Alt",
+     "F1"
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F2"
+    ],
+    "tr": "Komut çalıştır",
+    "en": "Run a command"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "L"
+    ],
+    "tr": "Ekranı kilitle",
+    "en": "Lock the screen"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F4"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "mate-control-center"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "mate-keybinding-properties"
+    ]
+   }
+  ]
+ },
+ "lxqt": {
+  "ad": "LXQt",
+  "kisayol": [
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "I"
+    ],
+    "tr": "İnternet tarayıcısı",
+    "en": "Web browser"
+   },
+   {
+    "tus": [
+     "Ctrl",
+     "Alt",
+     "L"
+    ],
+    "tr": "Ekranı kilitle",
+    "en": "Lock the screen"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F4"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     "Print"
+    ],
+    "tr": "Ekran görüntüsü",
+    "en": "Screenshot"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayarlar",
+    "en": "Settings",
+    "komut": [
+     "lxqt-config"
+    ]
+   },
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "lxqt-config-globalkeyshortcuts"
+    ]
+   }
+  ]
+ },
+ "lxde": {
+  "ad": "LXDE",
+  "kisayol": [
+   {
+    "tus": [
+     "Alt",
+     "F1"
+    ],
+    "tr": "Uygulama menüsü",
+    "en": "Application menu"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "R"
+    ],
+    "tr": "Komut çalıştır",
+    "en": "Run a command"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "D"
+    ],
+    "tr": "Masaüstünü göster",
+    "en": "Show the desktop"
+   },
+   {
+    "tus": [
+     "Alt",
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   },
+   {
+    "tus": [
+     "Alt",
+     "F4"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Görünüm ayarları",
+    "en": "Look settings",
+    "komut": [
+     "lxappearance"
+    ]
+   },
+   {
+    "tr": "Ekran ayarları",
+    "en": "Display settings",
+    "komut": [
+     "lxrandr"
+    ]
+   }
+  ]
+ },
+ "niri": {
+  "ad": "Niri",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Bütün kısayollar",
+    "en": "All shortcuts",
+    "komut": [
+     "niri",
+     "msg",
+     "action",
+     "show-hotkey-overlay"
+    ]
+   },
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/niri/config.kdl\""
+    ]
+   }
+  ]
+ },
+ "sway": {
+  "ad": "Sway",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "1…9"
+    ],
+    "tr": "Çalışma alanına geç",
+    "en": "Go to a workspace"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/sway/config\""
+    ]
+   }
+  ]
+ },
+ "wayfire": {
+  "ad": "Wayfire",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/wayfire.ini\""
+    ]
+   }
+  ]
+ },
+ "mango": {
+  "ad": "MangoWM",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/mango/config.conf\""
+    ]
+   }
+  ]
+ },
+ "umbriel": {
+  "ad": "Umbriel",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Açık pencereler",
+    "en": "Open windows"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/umbriel/config.toml\""
+    ]
+   }
+  ]
+ },
+ "i3": {
+  "ad": "i3",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "1…9"
+    ],
+    "tr": "Çalışma alanına geç",
+    "en": "Go to a workspace"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/i3/config\""
+    ]
+   }
+  ]
+ },
+ "qtile": {
+  "ad": "Qtile",
+  "kisayol": [
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     [
+      "Boşluk",
+      "Space"
+     ]
+    ],
+    "tr": "Uygulama aç",
+    "en": "Open an app"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "T"
+    ],
+    "tr": "Terminal",
+    "en": "Terminal"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "E"
+    ],
+    "tr": "Dosyalar",
+    "en": "Files"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Q"
+    ],
+    "tr": "Pencereyi kapat",
+    "en": "Close the window"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Esc"
+    ],
+    "tr": "Kapat, yeniden başlat",
+    "en": "Shut down, restart"
+   },
+   {
+    "tus": [
+     [
+      "Süper",
+      "Super"
+     ],
+     "Tab"
+    ],
+    "tr": "Yerleşimi değiştir",
+    "en": "Change the layout"
+   }
+  ],
+  "dugme": [
+   {
+    "tr": "Ayar dosyasını aç",
+    "en": "Open the settings file",
+    "komut": [
+     "sh",
+     "-c",
+     "exec gnome-text-editor \"$HOME/.config/qtile/config.py\""
+    ]
+   }
+  ]
+ }
+}

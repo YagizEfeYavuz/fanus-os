@@ -84,15 +84,17 @@ ShellRoot {
                     NumberAnimation { target: ic.item; property: "opacity"; from: 0; to: 1; duration: 200 }
                     NumberAnimation { target: ic.item; property: "x"; from: 26; to: 0; duration: 300; easing.type: Easing.OutCubic } } } } }
 
+    readonly property var md: genel.veri?.masaustu ?? null  // bu oturumun masaüstü: ad, kisayol, dugme (masaustleri.json)
+    function iki(x) { return typeof x === "string" ? x : t(x[0], x[1]); }
     Component { id: basla; ColumnLayout { spacing: 0
-        Baslik { ust: kok.t("Merhaba ", "Hello ") + (genel.veri?.ad ?? ""); alt: genel.veri?.hyprland ?? true ? kok.t("Bu altı kısayol günlük işlerin çoğuna yeter.", "These six shortcuts cover most of the day.") : kok.t("Bilgisayarın hazır. Soldan güncelleyebilir, bozulan bir şeyi geri alabilirsin.", "Your computer is ready. Update it or undo a change from the left.") }
-        Repeater { model: (genel.veri?.hyprland ?? true) ? [[[kok.t("Süper", "Super"), kok.t("Boşluk", "Space")], kok.t("Uygulama aç", "Open an app")], [[kok.t("Süper", "Super"), "T"], kok.t("Terminal", "Terminal")], [[kok.t("Süper", "Super"), "A"], kok.t("Wi-Fi, ses, parlaklık", "Wi-Fi, sound, brightness")], [[kok.t("Süper", "Super"), "Tab"], kok.t("Açık pencereler", "Open windows")], [[kok.t("Süper", "Super"), "I"], kok.t("Ayarlar ve duvar kâğıdı", "Settings and wallpaper")], [[kok.t("Süper", "Super"), "Q"], kok.t("Pencereyi kapat", "Close the window")]] : []
-            ColumnLayout { required property var modelData; Layout.fillWidth: true; spacing: 0; Cizgi {}
+        Baslik { ust: kok.t("Merhaba ", "Hello ") + (genel.veri?.ad ?? ""); alt: kok.md ? kok.t(kok.md.ad + " için altı kısayol günlük işlerin çoğuna yeter.", "Six " + kok.md.ad + " shortcuts cover most of the day.") : genel.bakiyor ? "" : kok.t("Bilgisayarın hazır. Soldan güncelleyebilir, bozulan bir şeyi geri alabilirsin.", "Your computer is ready. Update it or undo a change from the left.") }
+        Repeater { model: kok.md?.kisayol ?? []
+            ColumnLayout { id: ks; required property var modelData; Layout.fillWidth: true; spacing: 0; Cizgi {}
                 RowLayout { Layout.preferredHeight: 50; spacing: 6
-                    Item { Layout.preferredWidth: 170; implicitHeight: 32; Row { spacing: 6; Repeater { model: modelData[0]; Tus { required property string modelData; yazi: modelData } } } }
-                    Yazi { text: modelData[1]; font.pixelSize: 16 } } } }
+                    Item { Layout.preferredWidth: 190; implicitHeight: 32; Row { spacing: 6; Repeater { model: ks.modelData.tus.map(kok.iki); Tus { required property string modelData; yazi: modelData } } } }
+                    Yazi { text: kok.t(ks.modelData.tr, ks.modelData.en); font.pixelSize: 16 } } } }
         Item { Layout.fillHeight: true }
-        Dugme { visible: genel.veri?.hyprland ?? true; yazi: kok.t("Bütün kısayollar", "All shortcuts"); onBasildi: Quickshell.execDetached(["qs", "ipc", "-c", "fanusshell", "call", "keys", "toggle"]) } } }
+        Row { spacing: 12; Repeater { model: kok.md?.dugme ?? []; Dugme { required property var modelData; yazi: kok.t(modelData.tr, modelData.en); onBasildi: Quickshell.execDetached(modelData.komut) } } } } }
 
     Component { id: guncelle; ColumnLayout { spacing: 0
         readonly property var p: gunc.veri?.paketler ?? []
@@ -132,7 +134,7 @@ ShellRoot {
     Component { id: gorunum; ColumnLayout { id: gs; spacing: 0
         property string secili: gor.veri?.masaustu ?? ""
         Process { id: uygula; onExited: gor.running = true }
-        Baslik { ust: kok.t("Bir manzara seç", "Pick a view"); alt: kok.t("Tıkladığın manzara masaüstüne hemen uygulanır. Açılış ve giriş ekranı için aşağıdaki düğmeye bas.", "The view you click is applied to the desktop right away. Use the button below for the boot and login screens.") }
+        Baslik { ust: kok.t("Bir manzara seç", "Pick a view"); alt: (genel.veri?.hyprland ?? true) ? kok.t("Tıkladığın manzara ve renkleri masaüstüne hemen uygulanır. Açılış ve giriş ekranı için aşağıdaki düğmeye bas.", "The view you click and its colours are applied right away. Use the button below for the boot and login screens.") : kok.t("Tıkladığın manzara masaüstüne ve terminale hemen uygulanır; pencere renkleri değişmez. Açılış ve giriş ekranı için aşağıdaki düğmeye bas.", "The view you click is applied to the desktop and the terminal right away; window colours stay. Use the button below for the boot and login screens.") }
         GridLayout { columns: 3; columnSpacing: 14; rowSpacing: 12; Layout.fillWidth: true
             Repeater { model: gor.veri?.manzaralar ?? []
                 ColumnLayout { id: mk; required property var modelData; readonly property bool sec: gs.secili === modelData.id; spacing: 6; Layout.fillWidth: true; Layout.preferredWidth: 1; activeFocusOnTab: true
@@ -149,7 +151,7 @@ ShellRoot {
 
     Component { id: hakkinda; ColumnLayout { spacing: 0
         Baslik { ust: "Fanus OS"; alt: kok.t("Arch Linux tabanlı. Çekirdeği ve bazı araçları CachyOS deposundan gelir.", "Based on Arch Linux. The kernel and some tools come from the CachyOS repository.") }
-        Repeater { model: [[0xF4F01, kok.t("Çekirdek", "Kernel"), genel.veri?.cekirdek ?? ""], [0xF4F02, "Fanusshell", genel.veri?.fanusshell ?? ""], [0xF4F03, kok.t("Kurulu paket", "Packages"), String(genel.veri?.paket ?? "")]]
+        Repeater { model: [[0xF4F01, kok.t("Çekirdek", "Kernel"), genel.veri?.cekirdek ?? ""], [0xF4F02, kok.t("Masaüstü", "Desktop"), (kok.md?.ad ?? "") + (genel.veri?.hyprland && genel.veri?.fanusshell ? ", Fanusshell " + genel.veri.fanusshell : "")], [0xF4F03, kok.t("Kurulu paket", "Packages"), String(genel.veri?.paket ?? "")]]
             ColumnLayout { required property var modelData; Layout.fillWidth: true; spacing: 0; Cizgi {}
                 RowLayout { Layout.preferredHeight: 48; spacing: 14; Simge { text: String.fromCodePoint(modelData[0]); color: r.primary }
                     Yazi { text: modelData[1]; Layout.preferredWidth: 150; color: r.on_surface_variant } Yazi { text: modelData[2]; font.weight: 500 } } } }

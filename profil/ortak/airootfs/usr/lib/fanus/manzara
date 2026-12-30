@@ -1,14 +1,30 @@
 #!/bin/sh
 # Bu oturumun duvar kâğıdını bir Fanus manzarası yapar: manzara <manzara>
 r="/usr/share/backgrounds/fanus/$1.jpg"; [ -f "$r" ] || { echo "bilinmeyen manzara: $1" >&2; exit 2; }
+c="${XDG_CONFIG_HOME:-$HOME/.config}"
+# Kullanıcının kendi ayar dosyalarındaki Fanus resmini değiştirir; başka bir resim seçtiyse dokunmaz.
+degistir() { for f in "$@"; do [ ! -f "$f" ] || sed -i "s#/usr/share/backgrounds/fanus/[^/\"' ]*\.jpg#$r#g" "$f"; done; }
+swaybg_yenile() { pkill -u "$(id -u)" -x swaybg; setsid -f swaybg -m fill -i "$r" >/dev/null 2>&1; }
 case "$XDG_CURRENT_DESKTOP" in
     *Hyprland*) k="$HOME/.local/share/fanusshell/wallpapers/$1.jpg"; [ -f "$k" ] || cp "$r" "$k"; exec "$HOME/.local/bin/fanusshell" wallpaper "$k" ;;  # renkler de değişir
+esac
+# Terminal, karşılama ve Fanus Merkez renklerini buradan okur; seçili manzara da buradan bilinir.
+s="$HOME/.local/state/fanusshell"; mkdir -p "$s"
+[ ! -f "/usr/share/fanus/renk/$1/colors.json" ] || cp "/usr/share/fanus/renk/$1/colors.json" "$s/colors.json"
+ln -sfn "$r" "$s/current-wallpaper"
+case "${XDG_CURRENT_DESKTOP:-$DESKTOP_SESSION}" in
     *KDE*)
         for a in Image PreviewImage; do kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key "$a" "file://$r"; done
         exec plasma-apply-wallpaperimage "$r" ;;
     *GNOME*|*Budgie*) gsettings set org.gnome.desktop.background picture-uri "file://$r"; exec gsettings set org.gnome.desktop.background picture-uri-dark "file://$r" ;;
-    *Cinnamon*) exec gsettings set org.cinnamon.desktop.background picture-uri "file://$r" ;;
+    *Cinnamon*|*cinnamon*) exec gsettings set org.cinnamon.desktop.background picture-uri "file://$r" ;;
     *MATE*) exec gsettings set org.mate.background picture-filename "$r" ;;
     *XFCE*) for p in $(xfconf-query -c xfce4-desktop -l | grep last-image); do xfconf-query -c xfce4-desktop -p "$p" -s "$r"; done ;;
-    *) exit 3 ;;  # bu masaüstünün duvar kâğıdı kendi ayar dosyasındadır
+    *COSMIC*) degistir "$c/cosmic/com.system76.CosmicBackground/v1/all" ;;  # cosmic-bg dosyayı kendisi izler
+    *LXQt*) exec pcmanfm-qt --set-wallpaper "$r" --wallpaper-mode=zoom ;;
+    *LXDE*) degistir "$c/pcmanfm/LXDE/desktop-items-0.conf" "$c/pcmanfm/default/desktop-items-0.conf"; exec pcmanfm --set-wallpaper "$r" --wallpaper-mode=crop ;;
+    *i3*) degistir "$c/fanus/baslat.sh" "$c/i3/config"; exec feh --no-fehbg --bg-fill "$r" ;;
+    *qtile*) degistir "$c/fanus/baslat.sh" "$c/qtile/config.py"; exec qtile cmd-obj -o cmd -f reload_config ;;
+    *sway*|*niri*|*ayfire*|*mango*|*mbriel*) degistir "$c/fanus/baslat.sh" "$c/swaylock/config" "$c/sway/config" "$c/niri/config.kdl" "$c/wayfire.ini"; swaybg_yenile ;;
+    *) exit 3 ;;
 esac

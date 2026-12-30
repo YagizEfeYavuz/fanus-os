@@ -28,9 +28,7 @@ def ortak():
         yaz(f".config/gtk-{s}/gtk.css", gtk)
         yaz(f".config/gtk-{s}/settings.ini", "[Settings]\ngtk-theme-name=adw-gtk3-dark\ngtk-icon-theme-name=Fanus\ngtk-font-name=Rubik 11\ngtk-cursor-theme-name=Adwaita\ngtk-cursor-theme-size=24\ngtk-application-prefer-dark-theme=1\n")
     yaz(".gtkrc-2.0", 'gtk-theme-name="Adwaita-dark"\ngtk-icon-theme-name="Fanus"\ngtk-font-name="Rubik 11"\n')
-    kopya(RENK + "/kitty.conf", ".config/kitty/fanus.conf")
-    kopya(RENK + "/colors.json", ".local/state/fanusshell/colors.json")  # fish teması ve Fanus Merkez buradan okur
-    yaz(".config/kitty/kitty.conf", "include fanus.conf\nfont_size 11.5\nwindow_padding_width 10\nconfirm_os_window_close 0\nenable_audio_bell no\n")
+    kopya(RENK + "/colors.json", ".local/state/fanusshell/colors.json")  # fish, kitty ve Fanus Merkez buradan okur; kullanıcının kitty.conf dosyasına dokunulmaz
     vurgu = {"fener": "orange", "mercan": "red", "derin": "teal", "gece": "blue", "buzul": "green", "pencere": "purple"}[manzara]
     yaz("/etc/dconf/profile/user", "user-db:user\nsystem-db:fanus\n", sistem=True)
     yaz("/etc/dconf/db/fanus.d/00-fanus", f"""
@@ -70,6 +68,18 @@ dash-max-icon-size=44
 show-show-apps-button=true
 transparency-mode='FIXED'
 background-opacity=0.9
+[org/gnome/desktop/wm/keybindings]
+close=['<Super>q','<Alt>F4']
+[org/gnome/settings-daemon/plugins/media-keys]
+home=['<Super>e']
+control-center=['<Super>i']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/fanus-terminal/']
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/fanus-terminal]
+name='Terminal'
+command='kitty'
+binding='<Super>t'
+[org/mate/marco/global-keybindings]
+run-command-terminal='<Control><Alt>t'
 [org/cinnamon/desktop/interface]
 gtk-theme='adw-gtk3-dark'
 icon-theme='Fanus'
