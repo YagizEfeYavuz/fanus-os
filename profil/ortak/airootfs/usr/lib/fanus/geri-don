@@ -29,7 +29,7 @@ if [[ -z $no ]]; then
     m "Dönüş noktaları:" "Restore points:"
     for d in $(ls "$C/ust/@/.snapshots" | grep -xE '[0-9]+' | sort -rn | head -20); do
         x="$C/ust/@/.snapshots/$d/info.xml"; z="$(sed -nE 's#.*<date>([0-9: -]+)</date>.*#\1#p' "$x" | head -1)"
-        printf '  %4s  %s  %s\n' "$d" "$(date -d "$z UTC" '+%d.%m.%Y %H:%M' 2>/dev/null)" "$(sed -nE 's#.*<description>([^<]*)</description>.*#\1#p' "$x" | head -1 | cut -c1-60)"
+        printf '  %4s  %s  %s\n' "$d" "$(date -d "$z UTC" '+%d.%m.%Y %H:%M' 2>/dev/null)" "$(python3 -c 'import html,re,sys; m=re.search(r"<description>([^<]*)<",open(sys.argv[1]).read()); print("".join(c for c in html.unescape(m[1]) if c.isprintable())[:60] if m else "")' "$x")"
     done
     if [[ $simdi ]]; then read -rp "$(m "Hangi numaraya dönülsün? (Enter: şu an açık olan $simdi, vazgeçmek için h) " "Which number? (Enter: $simdi, the one you are using; n to cancel) ")" no; no="${no:-$simdi}"
     else read -rp "$(m 'Hangi numaraya dönülsün? (vazgeçmek için boş bırak) ' 'Which number? (leave empty to cancel) ')" no; fi

@@ -21,4 +21,8 @@ d mango mango -p -c "$tmp/mango/.config/mango/config.conf"
 d umbriel umbriel config validate -c "$tmp/umbriel/.config/umbriel/config.toml"
 for f in "$tmp"/{sway,niri,mango,wayfire,umbriel}/.config/waybar/config.jsonc; do ok "waybar $(basename "$(dirname "$(dirname "$(dirname "$f")")")")" jq -e . "$f"; done
 yok "None sızmamış" grep -rnE 'None[^,;)]|\{\{' "$tmp"/{niri,mango,wayfire,umbriel,sway,i3}/.config
+# Terminal renkleri: palet varsa ondan, bozuksa ya da yoksa Fener
+kr() { XDG_STATE_HOME="$tmp/kr" python3 "$P/usr/lib/fanus/kitty-renk.py"; }; mkdir -p "$tmp/kr/fanusshell"; ok "kitty: palet yokken" bash -c "grep -qx 'background #19120e' <<<\"$(kr)\""
+echo '{"surface":"#fdf8ff","on_surface":"#1c1b20","primary":"#65558f","on_primary":"#ffffff"}' >"$tmp/kr/fanusshell/colors.json"; ok "kitty: açık renk paleti" bash -c "grep -qx 'background #fdf8ff' <<<\"$(kr)\" && grep -qx 'color1 #a8322b' <<<\"$(kr)\""
+echo '{"surface":"#fff\nshell sh","on_surface":3' >"$tmp/kr/fanusshell/colors.json"; ok "kitty: bozuk dosya" bash -c "grep -qx 'background #19120e' <<<\"$(kr)\""
 exit $hata

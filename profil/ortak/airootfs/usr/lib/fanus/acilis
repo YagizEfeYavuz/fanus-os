@@ -52,6 +52,12 @@ for f in "$B"/vmlinuz-*; do
 done
 
 for d in "$B"/eski/*/; do v="${d%/}"; v="${v##*/}"; [[ -d $d ]] || continue; gerekli "$v" || rm -rf -- "${B:?}/eski/${v:?}"; done
+# Noktanın açıklaması: snapper "ü" yerine "&#xFC;" yazar, önce çözülür; sonra menüyü bozabilecek işaretler atılır.
+aciklama() (
+    LC_ALL=C.UTF-8; n="$(sed -nE 's#.*<description>([^<]*)</description>.*#\1#p' "$1" 2>/dev/null | head -1)"
+    while [[ $n =~ \&#x([0-9A-Fa-f]{1,6})\; ]]; do printf -v h "\\U${BASH_REMATCH[1]}"; n="${n/"${BASH_REMATCH[0]}"/"$h"}"; done
+    n="$(tr '\n' ' ' <<<"$n" | sed -E 's/&[a-z]+;//g; s/[^[:alnum:] ._\/+-]//g; s/ +$//')"; printf %s "${n:0:34}"
+)
 # Menüde gösterilecek dönüş noktaları: çekirdeği hâlâ duranlar
 simdiki="$(cat "$B/surum-linux-cachyos" 2>/dev/null || true)" gno=() gcek=() gad=()
 for i in ${noktalar[@]+"${!noktalar[@]}"}; do
@@ -60,8 +66,8 @@ for i in ${noktalar[@]+"${!noktalar[@]}"}; do
     else continue; fi
     bilgi="$SNAP/${noktalar[i]}/info.xml"
     t="$(sed -nE 's#.*<date>([0-9: -]+)</date>.*#\1#p' "$bilgi" 2>/dev/null | head -1)"; t="$(date -d "$t UTC" '+%d.%m.%Y %H:%M' 2>/dev/null || echo "${noktalar[i]}")"
-    n="$(sed -nE 's#.*<description>([^<]*)</description>.*#\1#p' "$bilgi" 2>/dev/null | head -1 | tr -cd 'A-Za-z0-9 ._/+-')"
-    gno+=("${noktalar[i]}"); gcek+=("$c"); gad+=("$t  ${n:0:34}")
+    n="$(aciklama "$bilgi")"
+    gno+=("${noktalar[i]}"); gcek+=("$c"); gad+=("$t  $n")
 done
 gsatir() { printf '%s fanus.gecmis=%s' "${satir/subvol=\/@/subvol=/@/.snapshots/$1/snapshot}" "$1"; }
 eskibas="Go back in time"; ! grep -q '^LANG=tr' "$K/etc/locale.conf" 2>/dev/null || eskibas="Eski bir güne dön"
