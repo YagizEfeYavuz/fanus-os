@@ -15,7 +15,7 @@ GUNLUK = "/var/log/fanus-kur.log"
 # X11 düzeni, X11 çeşidi, konsol düzeni
 KLAVYE = {"trq": ("tr", "", "trq"), "trf": ("tr", "f", "trf"), "us": ("us", "", "us")}
 DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
-DUVAR = ("fener", "mercan", "derin", "gece")
+DUVAR = ("fener", "mercan", "derin", "gece", "buzul", "pencere")
 # Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
 MASAUSTU = ("hypr", "gnome", "kde", "cosmic", "budgie", "xfce", "mate", "lxqt", "lxde", "niri", "sway", "wayfire", "i3", "qtile")
 AYNALAR = ("https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db", "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db")

@@ -1,4 +1,4 @@
-// Duvar kâğıtları, Limine arka planları ve Plymouth kareleri: hepsi kurucu/index.html içindeki çizimlerden.
+// Duvar kâğıtları, Limine arka planları ve Plymouth kareleri: manzaralar araclar/manzara.py'den, fanus kurucu/index.html'den.
 //   node araclar/gorseller.js      (playwright + ffmpeg gerekir; çıktılar depoda durur)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const { execFileSync } = require('child_process');
@@ -9,14 +9,16 @@ const maskot = JSON.parse(fs.readFileSync(kok + '/kurucu/maskot.json')).maskot;
   const b = await chromium.launch(), gecici = fs.mkdtempSync('/tmp/fanus-'), p = await b.newPage();
   const html = gecici + '/i.html'; fs.writeFileSync(html, fs.readFileSync(kok + '/kurucu/index.html', 'utf8').replace('__MASCOT__', maskot).replace(/<link rel="stylesheet"[^>]*>/, ''));
   await p.goto('file://' + html);
-  const { R, W } = await p.evaluate(() => ({ R: FANUS_CIZIM.R, W: FANUS_CIZIM.W }));
+  const W = await p.evaluate(() => FANUS_CIZIM.W);
+  execFileSync('python3', [kok + '/araclar/manzara.py']); fs.mkdirSync(kok + '/kurucu/manzara', { recursive: true });
   const fanus = await p.evaluate(() => { const g = document.getElementById('fanus').cloneNode(true); g.querySelectorAll('[style]').forEach(e => e.removeAttribute('style')); return { g: g.outerHTML, defs: document.querySelector('aside svg defs').outerHTML } });
   const cek = async (w, h, govde, dosya, o = {}) => { const s = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: o.k || 1 }); await s.setContent(`<style>*{margin:0;animation:none!important}svg{display:block}</style>${govde}`); await s.waitForTimeout(o.bekle || 0); await s.screenshot({ path: dosya, omitBackground: true, type: dosya.endsWith('.jpg') ? 'jpeg' : 'png', ...(dosya.endsWith('.jpg') ? { quality: 90 } : {}) }); await s.close() };
   fs.mkdirSync(A + '/backgrounds/fanus', { recursive: true }); fs.mkdirSync(A + '/fanus/limine', { recursive: true });
   for (const k of Object.keys(W)) {
-    const sv = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="100vw" height="100vh" preserveAspectRatio="xMidYMid slice">${R[k]}</svg>`;
+    const sv = fs.readFileSync(`${kok}/araclar/manzara/${k}.svg`, 'utf8').replace('width="1600" height="900"', 'width="100%" height="100%" style="width:100vw;height:100vh"');
     await cek(1280, 720, sv, `${A}/backgrounds/fanus/${k}.jpg`, { k: 2 });
     await cek(1920, 1080, sv, `${A}/fanus/limine/${k}.jpg`);
+    await cek(1280, 720, sv, `${kok}/kurucu/manzara/${k}.jpg`);
     // Plymouth: 13 su seviyesi x 4 dalga anı
     const [ , , p1, , s, w1, w2, oda] = W[k], T = `${A}/plymouth/themes/fanus-${k}`; fs.rmSync(T, { recursive: true, force: true }); fs.mkdirSync(T, { recursive: true });
     const kareler = [];

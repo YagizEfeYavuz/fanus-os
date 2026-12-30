@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Fanus Pencere
+Description=Sistem açıldıkça dolan fanus
+ModuleName=script
+Font=Rubik 13
+
+[script]
+ImageDir=/usr/share/plymouth/themes/fanus-pencere
+ScriptFile=/usr/share/plymouth/themes/fanus-pencere/fanus.script

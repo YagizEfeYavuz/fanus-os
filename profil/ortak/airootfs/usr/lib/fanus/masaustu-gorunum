@@ -29,7 +29,7 @@ def ortak():
     kopya(RENK + "/kitty.conf", ".config/kitty/fanus.conf")
     kopya(RENK + "/colors.json", ".local/state/fanusshell/colors.json")  # fish teması ve Fanus Merkez buradan okur
     yaz(".config/kitty/kitty.conf", "include fanus.conf\nfont_size 11.5\nwindow_padding_width 10\nconfirm_os_window_close 0\nenable_audio_bell no\n")
-    vurgu = {"fener": "orange", "mercan": "red", "derin": "teal", "gece": "yellow"}[manzara]
+    vurgu = {"fener": "orange", "mercan": "red", "derin": "teal", "gece": "blue", "buzul": "green", "pencere": "purple"}[manzara]
     yaz("/etc/dconf/profile/user", "user-db:user\nsystem-db:fanus\n", sistem=True)
     yaz("/etc/dconf/db/fanus.d/00-fanus", f"""
 [org/gnome/desktop/interface]

@@ -19,7 +19,7 @@ dil=en; grep -q '^LANG=tr' "$kok/etc/locale.conf" 2>/dev/null && dil=tr
 tema="$kok/usr/share/sddm/themes/fanusshell/theme.conf.user"
 # Seçilen manzara: masaüstü, giriş ekranı ve açılış animasyonu aynı resmi ve renkleri kullanır.
 duvar="${FANUS_DUVAR:-}"
-if [[ $duvar =~ ^(fener|mercan|derin|gece)$ ]]; then
+if [[ $duvar =~ ^[a-z]+$ && -f $kok/usr/share/backgrounds/fanus/$duvar.jpg ]]; then
     while IFS=: read -r _ _ uid gid _ ev _; do
         ((uid >= 1000 && uid < 60000)) || continue
         s="$kok$ev/.local/state/fanusshell"; [[ -d $s ]] || continue

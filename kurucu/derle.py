@@ -10,5 +10,6 @@ if tur == "gercek":  # Rubik sistemde kurulu; pencere ağa hiç çıkmaz
 o = k + "/onizleme"; var = sorted(f[:-5] for f in os.listdir(o) if f.endswith(".webp")) if os.path.isdir(o) else []
 h = h.replace("/*KAYITLAR*/[]", json.dumps(var))
 open(cikti, "w").write(h)
+m = os.path.join(os.path.dirname(os.path.abspath(cikti)), "manzara"); shutil.copytree(k + "/manzara", m, dirs_exist_ok=True)
 if var:
     hedef = os.path.join(os.path.dirname(os.path.abspath(cikti)), "onizleme"); shutil.copytree(o, hedef, dirs_exist_ok=True)

@@ -13,7 +13,7 @@ for u in sddm NetworkManager bluetooth fanus-ekran; do ok "$u etkin" bash -c "fi
 ok "Xorg var (SDDM için)" test -e "$R/usr/bin/Xorg"
 yok "Calamares yok" compgen -G "$P/*calamares*"
 ok "kurucumuz var" test -x "$R/usr/lib/fanus/kur"
-for d in fener mercan derin gece; do ok "giriş renkleri $d" grep -E "^primary=#[0-9a-fA-F]{6}$" "$R/usr/share/fanus/giris/$d.conf"; done
+for d in fener mercan derin gece buzul pencere; do ok "giriş renkleri $d" grep -E "^primary=#[0-9a-fA-F]{6}$" "$R/usr/share/fanus/giris/$d.conf"; done
 ok "kimlik" grep -x ID=fanus "$R/etc/os-release"; yok "os-release bağlantı değil" test -L "$R/etc/os-release"
 ok "root kilitli" grep -E '^root:!' "$R/etc/shadow"; ok "canlı kullanıcı evi" test -e "$R/home/fanus/.config/hypr/user.lua"
 yok "skel canlı ayarı içermez" grep -q kurucu "$R/etc/skel/.config/hypr/user.lua"
@@ -24,7 +24,7 @@ ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"
 for m in $(sed -nE 's/^MASAUSTU = \((.*)\).*/\1/p' "$R/usr/lib/fanus/kur" | tr -d '",'); do
   [[ $m == hypr || $m == kde ]] || ok "önizleme: $m" test -s "$R/usr/share/fanus/kurucu/onizleme/$m.webp"; done
-for m in fener mercan derin gece; do ok "renkler: $m" test -s "$R/usr/share/fanus/renk/$m/colors.json"; done
+for m in fener mercan derin gece buzul pencere; do ok "renkler: $m" test -s "$R/usr/share/fanus/renk/$m/colors.json"; done
 yok "imza gevşetilmemiş" grep -E '^SigLevel.*(Never|TrustAll)' "$R/etc/pacman.conf"
 b=$(stat -c %s "$iso"); echo "  boyut  $((b/1048576)) MiB"; ((b < 2147483648)) && echo "  tamam  GitHub sınırının altında" || { echo "  UYARI  GitHub'ın 2 GiB sınırını aşıyor"; [[ $profil == yayin ]] && hata=1; }
 exit $hata
