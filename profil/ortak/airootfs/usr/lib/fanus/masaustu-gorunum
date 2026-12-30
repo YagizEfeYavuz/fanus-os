@@ -360,6 +360,7 @@ client.urgent #{H} #{H} #{Z} #{H} #{H}
 bindsym Mod4+q kill
 bindsym Mod4+f fullscreen
 bindsym Mod4+Mod1+space floating toggle
+for_window [title="^Fanus( Merkez$|: )"] floating enable, move position center
 bindsym Mod4+Shift+e exit
 bindsym Print exec {EKRAN}
 {chr(10).join(f'bindsym --locked {t} exec {k}' for t, k in SES)}
@@ -398,6 +399,10 @@ layout {{
 }}
 prefer-no-csd
 hotkey-overlay {{ skip-at-startup; }}
+window-rule {{
+    match title="^Fanus( Merkez$|: )"
+    open-floating true
+}}
 window-rule {{
     geometry-corner-radius 8
     clip-to-geometry true
@@ -658,6 +663,7 @@ client.urgent #{H} #{H} #{Z} #{H} #{H}
 bindsym Mod4+q kill
 bindsym Mod4+f fullscreen toggle
 bindsym Mod4+Mod1+space floating toggle
+for_window [title="^Fanus( Merkez$|: )"] floating enable, move position center
 bindsym Mod4+Shift+e exit
 bindsym Mod4+Shift+r restart
 bindsym Print exec --no-startup-id {EKRAN_X}
@@ -671,7 +677,7 @@ def qtile():
     ortak_x11()
     yaz(".config/qtile/config.py", f'''
 # Fanus OS: Qtile
-import os, subprocess
+import os, re, subprocess
 from libqtile import bar, hook, layout, widget
 from libqtile.config import Click, Drag, Group, Key, Match, Screen
 from libqtile.lazy import lazy
@@ -692,7 +698,7 @@ for g in groups:
     keys += [Key([M], g.name, lazy.group[g.name].toscreen()), Key([M, "shift"], g.name, lazy.window.togroup(g.name))]
 kenar = dict(border_width=2, margin=6, border_focus=ANA, border_normal=KART)
 layouts = [layout.Columns(**kenar), layout.MonadTall(**kenar), layout.Max(margin=6)]
-floating_layout = layout.Floating(border_focus=ANA, border_normal=KART, border_width=2, float_rules=[*layout.Floating.default_float_rules, Match(title="pinentry")])
+floating_layout = layout.Floating(border_focus=ANA, border_normal=KART, border_width=2, float_rules=[*layout.Floating.default_float_rules, Match(title="pinentry"), Match(title=re.compile("^Fanus( Merkez$|: )"))])
 mouse = [Drag([M], "Button1", lazy.window.set_position_floating(), start=lazy.window.get_position()), Drag([M], "Button3", lazy.window.set_size_floating(), start=lazy.window.get_size()), Click([M], "Button2", lazy.window.bring_to_front())]
 widget_defaults = dict(font="Rubik", fontsize=14, padding=8, foreground=YAZI)
 screens = [Screen(wallpaper="{RESIM}", wallpaper_mode="fill", top=bar.Bar([

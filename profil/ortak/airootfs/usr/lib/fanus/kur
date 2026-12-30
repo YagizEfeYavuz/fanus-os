@@ -150,7 +150,7 @@ def ayarla(i, kok, boot):
     yaz(KOK + "/etc/hosts", f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {i['bilgisayar']}\n")
     icinde("useradd", "-m", "-G", "wheel,video,audio,input", "-s", "/usr/bin/fish", "-c", i["ad"], i["kullanici"])
     icinde("chpasswd", girdi=f"{i['kullanici']}:{i['parola']}\n")
-    yaz(KOK + "/etc/sudoers.d/10-wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
+    yaz(KOK + "/etc/sudoers.d/10-wheel", "%wheel ALL=(ALL:ALL) ALL\nDefaults lecture=never\n", 0o440)
     calistir("hwclock", "--systohc", "--utc", bos=True)
 
 def acilis(i, kok, luks, uefi):

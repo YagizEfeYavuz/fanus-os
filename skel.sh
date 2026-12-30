@@ -24,6 +24,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/fanus/merkez --ilk")
 end)
 hl.window_rule({ name = "fanus-merkez", match = { title = "^Fanus Merkez$" }, float = true, center = true })
+-- Parola soran işler Fanus Merkez'in arkasında kalmasın.
+hl.window_rule({ name = "fanus-is", match = { title = "^Fanus: " }, float = true, center = true })
 LUA
 rm -rf -- "$ev/.local/share/fanusshell-backups" "$ev/.local/share/fanusshell-original" "$ev/.cache" "$ev/.run"
 printf -- '-- Klavye düzeni (hyprland kb_layout / kb_variant).\nreturn { layout = "tr", variant = "" }\n' >"$ev/.config/hypr/keyboard.lua"

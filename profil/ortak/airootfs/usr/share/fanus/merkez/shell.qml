@@ -32,7 +32,7 @@ ShellRoot {
 
     // Yetki isteyen işler görünür bir terminalde yapılır: ne çalıştığını görürsün, parolayı sudo sorar.
     function terminalde(baslik, komut) {
-        Quickshell.execDetached(["kitty", "--title", baslik, "sh", "-c", komut + "; echo; printf '%s ' \"" + t("Kapatmak için Enter", "Press Enter to close") + "\"; read x"]);
+        Quickshell.execDetached(["kitty", "--title", baslik, "-o", "remember_window_size=no", "-o", "initial_window_width=860", "-o", "initial_window_height=460", "env", "SUDO_PROMPT=" + t("Parolanı yaz (yazarken görünmez), sonra Enter: ", "Type your password (it stays invisible), then Enter: "), "sh", "-c", komut + "; echo; printf '%s ' \"" + t("Kapatmak için Enter", "Press Enter to close") + "\"; read x"]);
     }
 
     component Yazi: Text { color: r.on_surface; font.family: "Rubik"; font.pixelSize: 15; wrapMode: Text.WordWrap }
