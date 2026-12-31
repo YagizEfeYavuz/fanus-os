@@ -14,4 +14,5 @@ if command -v pacman >/dev/null; then
     ok "bütün paketler depolarda" test -z "$e"
 fi
 yok "kurulan sistemde belge kısıtı yok" grep -q 'gtk-doc' "$tmp/y/airootfs/etc/pacman.conf"
+ok "lisans ISO'da" cmp -s "$kok/LICENSE" "$tmp/y/airootfs/usr/share/licenses/fanus-os/LICENSE"
 exit $hata

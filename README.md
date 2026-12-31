@@ -58,3 +58,7 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 ## Not there yet
 
 Installing beside Windows; Cinnamon, MangoWM and Umbriel (their look is written but not tried); NVIDIA's own driver; Secure Boot.
+
+## License
+
+The code, artwork and themes in this repository are under the [MIT](LICENSE) license. The GRUB menu font is built from Rubik, which is under the [SIL Open Font License](profil/ortak/airootfs/usr/share/fanus/grub/OFL.txt). Packages inside the ISO (the kernel, Hyprland, Firefox and the rest) keep their own licenses; the texts are in `/usr/share/licenses` on the installed system.

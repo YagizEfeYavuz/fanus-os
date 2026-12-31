@@ -12,6 +12,7 @@ listeler=(profil/ortak/paketler)
 [[ -f profil/$profil/paketler ]] && listeler+=("profil/$profil/paketler")
 sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "${listeler[@]}" | sort -u >"$hedef/packages.x86_64"
 [[ -d profil/$profil/airootfs ]] && cp -a "profil/$profil/airootfs/." "$hedef/airootfs/"
+install -Dm644 LICENSE "$hedef/airootfs/usr/share/licenses/fanus-os/LICENSE"
 sed -i "s/@PROFIL@/$profil/" "$hedef/profiledef.sh"
 # ISO'daki ve kurulan sistemdeki depo adı "fanus"tur; istekler /usr/lib/fanus/depo üzerinden CachyOS aynasına gider.
 # Derleme bu servise bağlı olmasın diye dıştaki dosya asıl adıyla kalır.

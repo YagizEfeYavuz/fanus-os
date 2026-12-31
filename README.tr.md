@@ -60,3 +60,7 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 ## Henüz olmayanlar
 
 Windows'un yanına kurma, Cinnamon, MangoWM ve Umbriel (görünümleri yazıldı, denenmedi), NVIDIA'nın kendi sürücüsü, Secure Boot.
+
+## Lisans
+
+Bu depodaki kod, çizimler ve temalar [MIT](LICENSE) lisanslıdır. GRUB menüsünün yazı tipi Rubik'ten üretildi; onun lisansı [SIL Open Font License](profil/ortak/airootfs/usr/share/fanus/grub/OFL.txt). ISO'nun içindeki paketler (çekirdek, Hyprland, Firefox ve diğerleri) kendi lisanslarıyla gelir; metinleri kurulu sistemde `/usr/share/licenses` altındadır.
