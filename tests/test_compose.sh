@@ -13,4 +13,5 @@ if command -v pacman >/dev/null; then
     e="$(pacman --config "$tmp/k/pacman.conf" -b "$tmp/db" -Sp $(<"$K") 2>&1 >/dev/null)"; [[ -z $e ]] || echo "$e"
     ok "bütün paketler depolarda" test -z "$e"
 fi
+yok "kurulan sistemde belge kısıtı yok" grep -q 'gtk-doc' "$tmp/y/airootfs/etc/pacman.conf"
 exit $hata
