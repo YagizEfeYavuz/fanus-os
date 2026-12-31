@@ -162,8 +162,8 @@
     ]
    },
    {
-    "tr": "Bütün kısayollar",
-    "en": "All shortcuts",
+    "tr": "Klavye ve kısayollar",
+    "en": "Keyboard and shortcuts",
     "komut": [
      "gnome-control-center",
      "keyboard"
@@ -485,8 +485,8 @@
     ]
    },
    {
-    "tr": "Bütün kısayollar",
-    "en": "All shortcuts",
+    "tr": "Klavye ve kısayollar",
+    "en": "Keyboard and shortcuts",
     "komut": [
      "budgie-control-center",
      "keyboard"
