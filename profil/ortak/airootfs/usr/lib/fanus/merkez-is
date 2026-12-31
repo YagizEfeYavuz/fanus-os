@@ -58,9 +58,7 @@ def masaustleri():
     hazir = re.search(r"^MASAUSTU = \((.*?)\)", open("/usr/share/fanus/masaustu/hazir").read(), re.M)
     ad = {"hypr": "Hyprland", "gnome": "GNOME", "kde": "KDE Plasma", "cosmic": "COSMIC", "cinnamon": "Cinnamon", "budgie": "Budgie", "xfce": "Xfce", "mate": "MATE", "lxqt": "LXQt", "lxde": "LXDE", "niri": "Niri", "umbriel": "Umbriel", "mango": "MangoWM", "sway": "Sway", "wayfire": "Wayfire", "i3": "i3", "qtile": "Qtile"}
     var = lambda k: any(os.path.exists(f"/usr/share/{d}/{'hyprland' if k == 'hypr' else oturum.get(k, '-')}.desktop") for d in ("wayland-sessions", "xsessions"))
-    m = "derin"
-    try: m = re.search(r"fanus-(\w+)", open("/etc/plymouth/plymouthd.conf").read())[1]
-    except (OSError, TypeError): pass
+    g = gorunum(); m = g["masaustu"] if any(x["id"] == g["masaustu"] for x in g["manzaralar"]) else g["sistem"] or "derin"  # yeni masaüstü şimdiki manzarayla gelir
     return {"manzara": m, "masaustleri": [{"id": k, "ad": ad.get(k, k), "kurulu": var(k)} for k in re.findall(r'"(\w+)"', hazir[1])]}
 
 print(json.dumps({"genel": genel, "guncelleme": guncelleme, "anlar": anlar, "masaustleri": masaustleri, "gorunum": gorunum}[sys.argv[1]](), ensure_ascii=False))

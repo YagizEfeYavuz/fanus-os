@@ -9,6 +9,13 @@ renk="$(jq -r .primary "$tmp/r/usr/share/fanus/renk/gece/colors.json")"
 command -v cosmic-settings >/dev/null && ok "COSMIC bütün temayı manzaranın renginden hesapladı" grep -riq "base: \"$renk" "$tmp/cosmic/.config/cosmic"
 yok "COSMIC dosyalarının hepsi sahibine geçecek" bash -c 'comm -13 <(sort "$1.log") <(find "$1/.config/cosmic" -type f | sort) | grep .' _ "$tmp/cosmic"
 ok "GNOME'da Süper+Q pencereyi kapatır, dock almaz" bash -c "grep -rhq \"^shortcut=@as \[\]\" '$tmp' && grep -rhq \"^close=.*<Super>q\" '$tmp'"
+mkdir -p "$tmp/r/usr/share/lxqt"; printf '[X.1]\nEnabled=true\nExec=xdg-screensaver, lock\n' >"$tmp/r/usr/share/lxqt/globalkeyshortcuts.conf"; g lxqt gece tr f >/dev/null; g lxde gece tr f >/dev/null
+ok "LXQt ve LXDE ekranı kilitleyebilir" bash -c 'grep -q "Exec=.*xss-lock -- /usr/lib/fanus/kilit" "$1/etc/xdg/autostart/fanus-kilit.desktop" && grep -q "Exec=loginctl, lock-session" "$2/.config/lxqt/globalkeyshortcuts.conf" && grep -q "Enabled=false" "$2/.config/lxqt/globalkeyshortcuts.conf" && grep -q "^lock_command=loginctl" "$1/etc/xdg/lxqt/session.conf"' _ "$tmp/r" "$tmp/lxqt"
+ok "seçili manzara kaydedilir" test "$(readlink "$tmp/lxqt/.local/state/fanusshell/current-wallpaper")" = /usr/share/backgrounds/fanus/gece.jpg
+. "$P/usr/share/fanus/masaustu/liste.sh"
+kilit_var() { for m in "${!PAKET[@]}"; do case $m in gnome|kde|cosmic|cinnamon|budgie) continue;; esac; grep -qE 'screensaver|swaylock|i3lock' <<<"${PAKET[$m]}" || { echo "$m"; return 1; }; done; }
+ok "her masaüstünün bir ekran kilidi var" kilit_var
+ok "MATE ekran görüntüsü alabilir" grep -q mate-utils <<<"${PAKET[mate]}"
 ok "KDE açılış ekranı üretildi ve seçili" bash -c "f=\$(find '$tmp' -name Splash.qml | head -1); [ -n \"\$f\" ] && grep -q 'backgrounds/fanus/gece.jpg' \"\$f\" && ! grep -q '##\|{Z}\|{{' \"\$f\" && grep -rq 'Theme=org.fanus.desktop' '$tmp' --include=ksplashrc"
 yok "Qt 6 yazı tipi satırları eski biçimde değil" grep -rE 'Rubik,[0-9]+,-1,5,[0-9]+,0,0,0,0,0("|$)' "$tmp" --include=kdeglobals --include='*.conf'
 chmod -R a+rX "$tmp"; chmod 755 "$tmp"; mkdir -m777 "$tmp/run"

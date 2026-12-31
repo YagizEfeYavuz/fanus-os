@@ -2,7 +2,7 @@
 # tür: gtk (dconf), kde, qt, xfce, wl (Wayland pencere yöneticisi), x11 (X11 pencere yöneticisi), cosmic
 declare -A PAKET OTURUM TUR
 WL="waybar fuzzel mako swaybg swayidle swaylock xdg-desktop-portal-wlr xdg-desktop-portal-gtk"
-X11="polybar rofi picom feh dunst xss-lock i3lock maim xclip xorg-xrandr xorg-setxkbmap"
+X11="polybar rofi picom feh dunst xss-lock i3lock xorg-xrandr maim xclip xorg-xrandr xorg-setxkbmap"
 GVFS="gvfs gvfs-mtp file-roller"
 
 PAKET[gnome]="gdm gst-plugin-pipewire gst-plugins-good gnome-shell gnome-shell-extension-dash-to-dock gnome-control-center gnome-session gnome-text-editor gnome-calculator gnome-system-monitor gnome-disk-utility gnome-tweaks gnome-shell-extensions loupe ptyxis xdg-desktop-portal-gnome $GVFS"
@@ -15,13 +15,13 @@ PAKET[cinnamon]="cinnamon cinnamon-translations nemo-fileroller gnome-terminal x
 OTURUM[cinnamon]=cinnamon TUR[cinnamon]=gtk
 PAKET[budgie]="budgie-desktop budgie-session budgie-control-center budgie-desktop-view nemo nemo-fileroller gnome-text-editor gnome-calculator $GVFS"
 OTURUM[budgie]=budgie-desktop TUR[budgie]=gtk
-PAKET[xfce]="xfce4 xfce4-notifyd xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager xfce4-whiskermenu-plugin thunar-archive-plugin mousepad ristretto network-manager-applet blueman $GVFS"
+PAKET[xfce]="xfce4 xfce4-screensaver xfce4-notifyd xfce4-pulseaudio-plugin xfce4-screenshooter xfce4-taskmanager xfce4-whiskermenu-plugin thunar-archive-plugin mousepad ristretto network-manager-applet blueman $GVFS"
 OTURUM[xfce]=xfce TUR[xfce]=xfce
-PAKET[mate]="mate mate-terminal pluma eom atril engrampa mate-calc mate-system-monitor mate-media mate-power-manager network-manager-applet blueman gvfs gvfs-mtp"
+PAKET[mate]="mate mate-terminal mate-utils mate-screensaver pluma eom atril engrampa mate-calc mate-system-monitor mate-media mate-power-manager network-manager-applet blueman gvfs gvfs-mtp"
 OTURUM[mate]=mate TUR[mate]=gtk
-PAKET[lxqt]="lxqt featherpad pavucontrol-qt network-manager-applet lxqt-archiver oxygen-icons gvfs gvfs-mtp"
+PAKET[lxqt]="lxqt xss-lock i3lock xorg-xrandr featherpad pavucontrol-qt network-manager-applet lxqt-archiver oxygen-icons gvfs gvfs-mtp"
 OTURUM[lxqt]=lxqt TUR[lxqt]=qt
-PAKET[lxde]="lxde-common lxsession lxpanel lxterminal lxappearance lxtask lxrandr lxinput openbox pcmanfm gpicview mousepad network-manager-applet notification-daemon $GVFS"
+PAKET[lxde]="lxde-common xss-lock i3lock xorg-xrandr lxsession lxpanel lxterminal lxappearance lxtask lxrandr lxinput openbox pcmanfm gpicview mousepad network-manager-applet notification-daemon $GVFS"
 OTURUM[lxde]=LXDE TUR[lxde]=gtk2
 PAKET[niri]="niri $WL xwayland-satellite xdg-desktop-portal-gnome"
 OTURUM[niri]=niri TUR[niri]=wl

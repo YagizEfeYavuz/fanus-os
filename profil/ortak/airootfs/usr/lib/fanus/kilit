@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""X11 masaüstlerinin kilit ekranı: açık manzaranın karartılmışı ve fanus logosu, üstünde i3lock. xss-lock çalıştırır.
+   kilit --resim: yalnızca resmi hazırlar ki kapak kapanınca beklenmesin"""
+import os, re, subprocess, sys
+ev = os.path.expanduser("~"); D = f"{ev}/.local/state/fanusshell"; renk = "121318"
+def cikti(*k):
+    try: return subprocess.run(k, capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired): return ""
+
+def resim(yol):
+    import gi; gi.require_version("GdkPixbuf", "2.0")
+    from gi.repository import GdkPixbuf as G
+    x = cikti("xrandr", "--query"); kok = re.search(r"current (\d+) x (\d+)", x)
+    ekran = [tuple(map(int, e)) for e in re.findall(r" connected.*? (\d+)x(\d+)\+(\d+)\+(\d+)", x)]
+    if not kok: return False
+    # Bildirilen ekranlar görüntü alanına sığmıyorsa bütün alan tek ekran sayılır.
+    if not ekran or any(gx + gw > int(kok[1]) or gy + gh > int(kok[2]) for gw, gh, gx, gy in ekran): ekran = [(int(kok[1]), int(kok[2]), 0, 0)]
+    m = os.path.realpath(D + "/current-wallpaper")
+    if not os.path.isfile(m): m = "/usr/share/backgrounds/fanus/" + re.search(r"fanus-(\w+)", open("/etc/plymouth/plymouthd.conf").read())[1] + ".jpg"
+    iz = f"{m} {os.path.getmtime(m)} {kok.groups()} {ekran}"
+    if os.path.exists(yol) and os.path.exists(yol + ".iz") and open(yol + ".iz").read() == iz: return True
+    p = G.Pixbuf.new(G.Colorspace.RGB, False, 8, int(kok[1]), int(kok[2])); p.fill(0x000000ff)
+    kaynak = G.Pixbuf.new_from_file(m); w, h = kaynak.get_width(), kaynak.get_height()
+    for gw, gh, gx, gy in ekran:
+        o = max(gw / w, gh / h); b = kaynak.scale_simple(max(gw, round(w * o)), max(gh, round(h * o)), G.InterpType.BILINEAR)
+        b.new_subpixbuf((b.get_width() - gw) // 2, (b.get_height() - gh) // 2, gw, gh).copy_area(0, 0, gw, gh, p, gx, gy)
+        k = G.Pixbuf.new(G.Colorspace.RGB, True, 8, gw, gh); k.fill(int(renk + "99", 16))
+        k.composite(p, gx, gy, gw, gh, gx, gy, 1, 1, G.InterpType.NEAREST, 255)
+        s = min(150, gh // 5); l = G.Pixbuf.new_from_file_at_size("/usr/share/pixmaps/fanus.svg", s, s)
+        # Logo ortadaki parola halkasının üstünde durur.
+        lx, ly = gx + (gw - l.get_width()) // 2, gy + gh // 2 - 130 - l.get_height()
+        l.composite(p, lx, max(gy, ly), l.get_width(), l.get_height(), lx, max(gy, ly), 1, 1, G.InterpType.BILINEAR, 255)
+    os.makedirs(os.path.dirname(yol), exist_ok=True); p.savev(yol + ".yeni", "png", ["compression"], ["1"]); os.replace(yol + ".yeni", yol); open(yol + ".iz", "w").write(iz)
+    return True
+
+yol = f"{ev}/.cache/fanus/kilit.png"; hazir = os.path.exists(yol)
+# Resim oturum açılırken ve manzara değişince hazırlanır; kilitlerken hazırsa beklenmez. Hazırlanamazsa da ekran mutlaka kilitlenir.
+if not hazir or sys.argv[1:] == ["--resim"]:
+    try: hazir = resim(yol)
+    except Exception as e: print("kilit resmi:", e, file=sys.stderr); hazir = False
+if sys.argv[1:] == ["--resim"]: sys.exit(0 if hazir else 1)
+os.execvp("i3lock", ["i3lock", "-n", "-f", "-c", renk] + (["-i", yol] if hazir else []))

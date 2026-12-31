@@ -29,6 +29,9 @@ def ortak():
         yaz(f".config/gtk-{s}/settings.ini", "[Settings]\ngtk-theme-name=adw-gtk3-dark\ngtk-icon-theme-name=Fanus\ngtk-font-name=Rubik 11\ngtk-cursor-theme-name=Adwaita\ngtk-cursor-theme-size=24\ngtk-application-prefer-dark-theme=1\n")
     yaz(".gtkrc-2.0", 'gtk-theme-name="Adwaita-dark"\ngtk-icon-theme-name="Fanus"\ngtk-font-name="Rubik 11"\n')
     kopya(RENK + "/colors.json", ".local/state/fanusshell/colors.json")  # fish, kitty ve Fanus Merkez buradan okur; kullanıcının kitty.conf dosyasına dokunulmaz
+    b = os.path.join(ev, ".local/state/fanusshell/current-wallpaper")  # seçili manzaranın kaydı: Fanus Merkez ve kilit ekranı buna bakar
+    if os.path.islink(b): os.remove(b)
+    if not os.path.exists(b): os.symlink(RESIM, b); yazilan.append(b)
     vurgu = {"fener": "orange", "mercan": "red", "derin": "teal", "gece": "blue", "buzul": "green", "pencere": "purple"}[manzara]
     yaz("/etc/dconf/profile/user", "user-db:user\nsystem-db:fanus\n", sistem=True)
     yaz("/etc/dconf/db/fanus.d/00-fanus", f"""
@@ -303,9 +306,21 @@ osd.label.text.color: #{Y}
         x = open(k).read()
         x = re.sub(r"(<theme>.*?<name>)[^<]*(</name>)", r"\1Fanus\2", x, count=1, flags=re.S)
         x = re.sub(r"(<font place=\"[^\"]*\">\s*<name>)[^<]*(</name>\s*<size>)[^<]*(</size>)", r"\g<1>Rubik\g<2>11\g<3>", x)
+        if "lxde" in rc_yolu: x = x.replace("</keyboard>", '<keybind key="W-l"><action name="Execute"><command>loginctl lock-session</command></action></keybind>\n</keyboard>', 1)
         yaz(rc_yolu, x)
 
+def kilit():
+    # LXQt ve LXDE'nin kendi kilidi yok: kapak kapanınca, 10 dakika boşta kalınca ve loginctl lock-session ile i3lock açılır.
+    yaz("/etc/xdg/autostart/fanus-kilit.desktop", "[Desktop Entry]\nType=Application\nName=Fanus kilit\nExec=sh -c \"/usr/lib/fanus/kilit --resim; exec xss-lock -- /usr/lib/fanus/kilit\"\nOnlyShowIn=LXQt;LXDE;\nNoDisplay=true\n", sistem=True)
+
 def lxqt():
+    kilit()
+    # xdg-screensaver LXQt'yi tanımaz ve hiçbir şey yapmaz; kısayol kilidi doğrudan ister. LXQt sistemdeki listeyi kullanıcınınkiyle
+    # birleştirip aynı tuşta ilkini çalıştırır: eskisi bu yüzden silinmez, kapalı olarak kalır.
+    k = kok + "/usr/share/lxqt/globalkeyshortcuts.conf"
+    if os.path.exists(k):
+        yaz(".config/lxqt/globalkeyshortcuts.conf", re.sub(r"Enabled=true\nExec=xdg-screensaver, lock", "Enabled=false\nExec=xdg-screensaver, lock", open(k).read()).rstrip()
+            + "\n\n[Control%2BAlt%2BL.90]\nComment=Ekranı kilitle\nEnabled=true\nExec=loginctl, lock-session\n")
     openbox(".config/openbox/rc.xml", "/etc/xdg/openbox/rc.xml")
     p = "/etc/xdg/lxqt/panel.conf"
     if os.path.exists(p):
@@ -313,9 +328,10 @@ def lxqt():
         yaz(".config/lxqt/panel.conf", re.sub(r"(?m)^(type=(?:fancymenu|mainmenu))$", r"\1\nicon=/usr/share/pixmaps/fanus.svg\nownIcon=true", s))
     yaz("/etc/xdg/lxqt/lxqt.conf", f"[General]\ntheme=dark\nicon_theme=Fanus\n[Qt]\nfont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\nstyle=Fusion\n[Palette]\nwindow_color=#{Z}\nbase_color=#{K}\ntext_color=#{Y}\nwindow_text_color=#{Y}\nhighlight_color=#{A}\nhighlighted_text_color=#{AY}\nlink_color=#{A}\nlink_visited_color=#{V}\n", sistem=True)
     yaz("/etc/xdg/pcmanfm-qt/lxqt/settings.conf", f"[Desktop]\nWallpaper={RESIM}\nWallpaperMode=zoom\nBgColor=#{Z}\nFgColor=#ffffff\nFont=\"Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"\n[System]\nFallbackIconThemeName=Papirus-Dark\nTerminal=kitty\n", sistem=True)
-    yaz("/etc/xdg/lxqt/session.conf", "[General]\nwindow_manager=openbox\n[Environment]\nGTK_THEME=adw-gtk3-dark\n", sistem=True)
+    yaz("/etc/xdg/lxqt/session.conf", "[General]\nwindow_manager=openbox\nlock_command=loginctl lock-session\n[Environment]\nGTK_THEME=adw-gtk3-dark\n", sistem=True)
 
 def lxde():
+    kilit()
     openbox(".config/openbox/lxde-rc.xml", "/etc/xdg/openbox/LXDE/rc.xml")
     p = "/etc/xdg/lxpanel/LXDE/panels/panel"
     if os.path.exists(p): yaz(".config/lxpanel/LXDE/panels/panel", open(p).read().replace("/usr/share/lxde/images/lxde-icon.png", "/usr/share/pixmaps/fanus.svg"))
@@ -657,7 +673,7 @@ feh --no-fehbg --bg-fill {RESIM}
 dunst &
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 /usr/lib/fanus/merkez --ilk &
-xss-lock -- i3lock -n -f -c {Z} &
+(/usr/lib/fanus/kilit --resim; exec xss-lock -- /usr/lib/fanus/kilit) &
 command -v polybar >/dev/null && [ "$1" = cubuk ] && polybar fanus &
 """, 0o755)
 

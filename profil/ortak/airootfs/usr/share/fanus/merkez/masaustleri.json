@@ -757,11 +757,14 @@
    },
    {
     "tus": [
-     "Alt",
-     "Tab"
+     [
+      "Süper",
+      "Super"
+     ],
+     "L"
     ],
-    "tr": "Açık pencereler",
-    "en": "Open windows"
+    "tr": "Ekranı kilitle",
+    "en": "Lock the screen"
    },
    {
     "tus": [
