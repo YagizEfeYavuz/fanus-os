@@ -1,3 +1,4 @@
+//@ pragma AppId fanus-merkez
 // Fanus Merkez: karşılama, güncelleme, eski ana dönüş, masaüstü ekleme.   Açmak için: fanus-merkez [sayfa]
 import QtQuick
 import QtQuick.Layouts
