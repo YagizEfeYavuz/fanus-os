@@ -11,7 +11,7 @@ if grep -q '^fanus:x:1000:' "$kok/etc/passwd"; then
     rm -rf -- "$kok/home/fanus"
 fi
 rm -f -- "$kok/etc/sddm.conf.d/canli.conf" "$kok/etc/sudoers.d/canli" "$kok/etc/polkit-1/rules.d/49-canli.rules" \
-    "$kok/etc/mkinitcpio.conf.d/archiso.conf" "$kok/usr/share/applications/fanus-kur.desktop"
+    "$kok/etc/mkinitcpio.conf.d/archiso.conf" "$kok/usr/share/applications/org.fanus.Kurucu.desktop"
 if [[ -z $kok ]]; then
     [[ -s /etc/pacman.d/gnupg/pubring.gpg || -s /etc/pacman.d/gnupg/pubring.kbx ]] || { pacman-key --init; pacman-key --populate; }
     mkdir -p /etc/default

@@ -22,4 +22,6 @@ ok "Sway'de manzara değişir ve kalıcıdır" grep -q "$tmp/bg/gece.jpg" "$H/.c
 ok "seçili manzara kaydedilir" test "$(readlink "$H/.local/state/fanusshell/current-wallpaper")" = "$tmp/bg/gece.jpg"
 yok "olmayan manzara reddedilir" env HOME="$H" sh "$tmp/manzara" yok
 yok "başka masaüstü eklenince kitty ayarı ezilmez" grep -q 'yaz(".config/kitty/kitty.conf"' "$P/usr/lib/fanus/masaustu-gorunum"
+ok "kurucunun penceresi ile uygulama kaydı aynı adda" bash -c "[ -f '$P/usr/share/applications/'\$(sed -nE 's/.*application_id=\"([^\"]+)\".*/\1/p' '$P/usr/lib/fanus/kurucu').desktop ]"
+ok "fanus simgesi yerinde" test -s "$P/usr/share/icons/hicolor/scalable/apps/fanus.svg"
 exit $hata

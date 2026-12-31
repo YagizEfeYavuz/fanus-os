@@ -196,10 +196,22 @@ def kde():
     yaz("/etc/xdg/kdeglobals", renk.replace("[General]\n", "[General]\nfont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nmenuFont=Rubik,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\ntoolBarFont=Rubik,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\nsmallestReadableFont=Rubik,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n", 1)
         + "[Icons]\nTheme=Fanus\n[KDE]\nLookAndFeelPackage=org.fanus.desktop\nwidgetStyle=Breeze\n", sistem=True)
     yaz("/etc/xdg/kxkbrc", f"[Layout]\nUse=true\nLayoutList={duzen}\nVariantList={cesit}\n" + (f"ResetOldOptions=true\nOptions={GECIS}\n" if GECIS else ""), sistem=True)
-    yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=none\nTheme=None\n", sistem=True)
+    # Masaüstü hazır olana kadar siyah ekran yerine manzara ve logo görünür.
+    yaz("/etc/xdg/ksplashrc", "[KSplash]\nEngine=KSplashQML\nTheme=org.fanus.desktop\n", sistem=True)
     L = "/usr/share/plasma/look-and-feel/org.fanus.desktop"
     yaz(L + "/metadata.json", '{"KPackageStructure":"Plasma/LookAndFeel","KPlugin":{"Id":"org.fanus.desktop","Name":"Fanus","License":"MIT","Category":""},"X-Plasma-APIVersion":"2"}\n', sistem=True)
     yaz(L + "/contents/defaults", "[kdeglobals][General]\nColorScheme=Fanus\n[kdeglobals][Icons]\nTheme=Fanus\n[kdeglobals][KDE]\nwidgetStyle=Breeze\n[plasmarc][Theme]\nname=default\n[Wallpaper]\nImage=" + RESIM + "\n[kwinrc][org.kde.kdecoration2]\nlibrary=org.kde.breeze\n", sistem=True)
+    yaz(L + "/contents/splash/Splash.qml", f"""import QtQuick
+Rectangle {{
+    property int stage  // ksplashqml 1'den 6'ya yükseltir; 6'da masaüstü hazırdır
+    color: "#{Z}"
+    Image {{ anchors.fill: parent; source: "file://{RESIM}"; sourceSize: Qt.size(width, height); fillMode: Image.PreserveAspectCrop }}
+    Rectangle {{ anchors.fill: parent; color: "#{Z}"; opacity: 0.55 }}
+    Image {{ anchors.centerIn: parent; source: "file:///usr/share/pixmaps/fanus.svg"; sourceSize: Qt.size(160, 160) }}
+    Rectangle {{ anchors.horizontalCenter: parent.horizontalCenter; y: parent.height / 2 + 120; width: 160; height: 4; radius: 2; color: "#40ffffff"
+        Rectangle {{ height: 4; radius: 2; color: "#{A}"; width: parent.width * Math.min(1, stage / 6); Behavior on width {{ NumberAnimation {{ duration: 300 }} }} }} }}
+}}
+""", sistem=True)
     yaz(L + "/contents/layouts/org.kde.plasma.desktop-layout.js", f"""
 var d = desktops();
 for (var i = 0; i < d.length; i++) {{
