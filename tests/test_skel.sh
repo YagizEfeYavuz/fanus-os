@@ -16,6 +16,7 @@ ok "starship fish'e bağlı" grep -q 'starship init fish' "$S/.config/fish/confi
 fis() { HOME="$S" XDG_CONFIG_HOME="$S/.config" LANG=tr_TR.UTF-8 TERM=xterm-256color fish -i -c "$1" 2>&1; }
 o="$(fis 'set -g COLUMNS 100; fish_greeting; echo RENK=$fish_color_command[1]; yardim')"; ok "fish teması hatasız" test -z "$(grep -iE 'error|unknown|fish:|expected' <<<"$o")"
 ok "fish karşılaması: çizim ve bilgi" bash -c 'grep -q "38;2;202;210;222" <<<"$1" && grep -q Çekirdek <<<"$1" && grep -q Kısayollar <<<"$1"' _ "$o"; yok "doldurulmamış renk kalmaz" grep -E '@[A-Z]+@' <<<"$o"
+g="$(fis 'set -g COLUMNS 70; set -gx XDG_CURRENT_DESKTOP GNOME; fish_greeting; yardim')"; ok "GNOME'da karşılama kendi adını ve doğru ipucunu yazar" bash -c 'grep -q "GNOME" <<<"$1" && grep -q "fanus-merkez" <<<"$1" && ! grep -qE "Süper . F1|fanusshell" <<<"$1"' _ "$g"
 ok "fish rengi colors.json'dan" grep -qi "RENK=$(jq -r .primary "$S/.local/state/fanusshell/colors.json" | tr -d '#')" <<<"$o"
 mkdir "$tmp/c"; printf 'a\n' >"$tmp/c/x.txt"; (cd "$tmp/c" && bsdtar -cf d.tar.gz x.txt); fis "cd $tmp/c; cikar d.tar.gz; yedekle x.txt; cikar d.tar.gz" >/dev/null
 ok "cikar kendi klasörüne açar" test -s "$tmp/c/d/x.txt"; ok "yedekle kopya bırakır" compgen -G "$tmp/c/x.txt.yedek-*"

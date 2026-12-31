@@ -4,7 +4,9 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
     test "$COLUMNS" -ge 48; or return
     set -l kaynak $HOME/.config/fastfetch/fanus.txt
     set -l ayar $HOME/.config/fastfetch/fanus-$__fanus_dil.jsonc
-    set -l hazirayar $HOME/.cache/fanus/fanus-$__fanus_dil-$__fanus_p[1]-$__fanus_p[4].jsonc
+    # Pencere yöneticilerinde onun adı, masaüstü ortamlarında ortamın adı yazar (Mutter değil GNOME).
+    set -l tur wm; string match -qir 'gnome|kde|xfce|cinnamon|mate|lxqt|lxde|budgie|cosmic' -- "$XDG_CURRENT_DESKTOP$DESKTOP_SESSION"; and set tur de
+    set -l hazirayar $HOME/.cache/fanus/fanus-$__fanus_dil-$tur-$__fanus_p[1]-$__fanus_p[4].jsonc
     set -l hazir $HOME/.cache/fanus/fanus-$__fanus_p[1]-$__fanus_p[3].txt
     set -l k (string match -r '(..)(..)(..)' -- $__fanus_p[1])[2..4]
     set -l koyu 0; test (math "0x$k[1] * 3 + 0x$k[2] * 6 + 0x$k[3]") -lt 1280; and set koyu 1
@@ -38,7 +40,7 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
         set -l adlar sistem cekirdek bilgisayar islemci grafik masaustu kabuk paket bellek disk acik pil
         set -l tonlar ff8f70 f5c86b 8ab8e8 7fd6b5 c7a6ee f2a0c2 dcc39a f0a765 a5d67f 74cfdc a9b0f0 d6dc74
         test $koyu = 1; and set tonlar b3401f 7d5a00 1f5f96 146b4d 6f42a5 a02f66 705a2c 93500a 3f6a1a 0b6674 484fa3 62650a
-        set -l a (string collect <$ayar | string replace -a @soluk@ (__fanus_rgb $__fanus_p[4]) | string collect)
+        set -l a (string collect <$ayar | string replace -a @soluk@ (__fanus_rgb $__fanus_p[4]) | string replace '"type": "wm"' '"type": "'$tur'"' | string collect)
         for i in (seq (count $adlar))
             set a (string replace -a @$adlar[$i]@ (__fanus_rgb $tonlar[$i]) -- $a | string collect)
         end
@@ -48,8 +50,13 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
     set -l resim --logo-type file-raw --logo $hazir
     test "$COLUMNS" -ge 76; or set resim --logo none
     fastfetch -c $hazirayar $resim 2>/dev/null
-    set -l ipucu 'Kısayollar: Süper + F1    Yardım: yardim'
-    test $__fanus_dil = en; and set ipucu 'Shortcuts: Super + F1    Help: fanus'
+    # Süper + F1 yalnızca Hyprland ve Niri'de kısayol listesini açar; diğerlerinde liste Fanus Merkez'dedir.
+    set -l ipucu 'Kısayollar: fanus-merkez    Yardım: yardim'
+    test $__fanus_dil = en; and set ipucu 'Shortcuts: fanus-merkez    Help: fanus'
+    if string match -qir 'hyprland|niri' -- "$XDG_CURRENT_DESKTOP"
+        set ipucu 'Kısayollar: Süper + F1    Yardım: yardim'
+        test $__fanus_dil = en; and set ipucu 'Shortcuts: Super + F1    Help: fanus'
+    end
     printf '\n  %s%s%s\n' (set_color $__fanus_p[4]) $ipucu (set_color normal)
 end
 

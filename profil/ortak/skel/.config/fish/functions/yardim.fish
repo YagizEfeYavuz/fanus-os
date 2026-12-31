@@ -12,6 +12,10 @@ function yardim --description 'Fanus OS terminal yardımı'
             'cikar <archive>|opens zip, tar, 7z, zst' 'yedekle <file>|leaves a dated copy' '.. and ...|one or two folders up' - \
             'fanusshell wallpaper <image>|wallpaper and colours' 'fanusshell night toggle|night light' 'fanusshell shot region|screenshot of an area'
     end
+    # Fanusshell komutları yalnızca onun çalıştığı Hyprland oturumunda işe yarar.
+    if test -n "$XDG_CURRENT_DESKTOP"; and not string match -qi '*hyprland*' -- "$XDG_CURRENT_DESKTOP"
+        set m $m[1..-5]
+    end
     set -l i 1
     printf '\n  %s%s  %s%s\n' (set_color $__fanus_p[1] --bold) $s[1] $b[1] (set_color normal)
     for satir in $m

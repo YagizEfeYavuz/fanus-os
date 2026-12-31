@@ -8,6 +8,7 @@ for m in gnome kde cosmic cinnamon budgie xfce mate lxqt lxde niri umbriel mango
 renk="$(jq -r .primary "$tmp/r/usr/share/fanus/renk/gece/colors.json")"
 command -v cosmic-settings >/dev/null && ok "COSMIC bütün temayı manzaranın renginden hesapladı" grep -riq "base: \"$renk" "$tmp/cosmic/.config/cosmic"
 yok "COSMIC dosyalarının hepsi sahibine geçecek" bash -c 'comm -13 <(sort "$1.log") <(find "$1/.config/cosmic" -type f | sort) | grep .' _ "$tmp/cosmic"
+ok "GNOME'da Süper+Q pencereyi kapatır, dock almaz" bash -c "grep -rhq \"^shortcut=@as \[\]\" '$tmp' && grep -rhq \"^close=.*<Super>q\" '$tmp'"
 ok "KDE açılış ekranı üretildi ve seçili" bash -c "f=\$(find '$tmp' -name Splash.qml | head -1); [ -n \"\$f\" ] && grep -q 'backgrounds/fanus/gece.jpg' \"\$f\" && ! grep -q '##\|{Z}\|{{' \"\$f\" && grep -rq 'Theme=org.fanus.desktop' '$tmp' --include=ksplashrc"
 yok "Qt 6 yazı tipi satırları eski biçimde değil" grep -rE 'Rubik,[0-9]+,-1,5,[0-9]+,0,0,0,0,0("|$)' "$tmp" --include=kdeglobals --include='*.conf'
 chmod -R a+rX "$tmp"; chmod 755 "$tmp"; mkdir -m777 "$tmp/run"
