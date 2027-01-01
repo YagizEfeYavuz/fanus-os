@@ -35,7 +35,7 @@ def baslat(k, a):
     os.makedirs(k, exist_ok=True); disk = f"{k}/disk.qcow2"
     if not os.path.exists(disk): subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", disk, "30G"], check=True)
     c = ["qemu-system-x86_64", "-machine", "q35", "-accel", "kvm" if os.access("/dev/kvm", os.W_OK) else "tcg,thread=multi",
-         "-cpu", "Nehalem", "-smp", "4", "-m", "4096", "-vga", "none", "-device", "virtio-vga,xres=1280,yres=800", "-display", "none",
+         "-cpu", "Nehalem", "-smp", "4", "-m", "4096", "-vga", "none", "-device", "virtio-vga,xres=%s,yres=%s" % tuple(os.environ.get("FANUS_VM_EKRAN", "1280x800").split("x")), "-display", "none",
          "-device", "qemu-xhci", "-device", "usb-tablet", "-device", "usb-kbd", "-chardev", f"socket,id=s,path={k}/seri,server=on,wait=off,logfile={k}/seri.log", "-serial", "chardev:s",
          "-qmp", f"unix:{k}/qmp,server,nowait", "-drive", f"file={disk},if=virtio,format=qcow2,cache=unsafe",
          "-nic", "user" if "--ag" in a else "none", "-daemonize", "-pidfile", f"{k}/pid"]
