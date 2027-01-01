@@ -2,13 +2,29 @@
 
 [English](README.md) · **Türkçe**
 
+![Fanus OS masaüstü ve Fanus Merkez](docs/resimler/masaustu.jpg)
+
 Arch tabanlı, masaüstü [Fanusshell](https://github.com/YagizEfeYavuz/Fanusshell) (Hyprland) olan bir Linux dağıtımı. Çekirdeği ve bazı araçları CachyOS'un genel `x86_64` deposundan alır.
 
-**Durum: ilk deneme sürümü.** Önemli verin olan bir bilgisayara kurma.
+**Durum: 1.0 öncesi deneme aşaması.** Hazır ISO henüz yayımlanmadı, çıkınca [Releases](https://github.com/YagizEfeYavuz/fanus-os/releases) sayfasında olacak. Şimdiye kadar yalnızca sanal makinede denendi, gerçek bir bilgisayarda değil. Önemli verin olan bir bilgisayara kurma.
+
+## Görünüm
+
+Altı manzaradan birini seçersin; açılış menüsü, giriş ekranı, masaüstü ve terminal renklerini ondan alır.
+
+![Altı manzara](docs/resimler/manzaralar.jpg)
+
+| Kurulum programı | Terminal |
+|---|---|
+| ![Kurucunun masaüstü seçme sayfası](docs/resimler/kurucu.jpg) | ![fish karşılaması ve şeffaf kitty](docs/resimler/terminal.jpg) |
+
+Hyprland dışında 16 masaüstü daha seçilebilir:
+
+![Dokuz masaüstünden görüntüler](docs/resimler/masaustleri.jpg)
 
 ## Denemek
 
-1. ISO'yu en az 4 GB'lık bir USB belleğe yaz (Ventoy, balenaEtcher ya da `dd`). Bellekteki her şey silinir.
+1. ISO'yu (yayımlanana kadar [kendin derlemen](#iso-derlemek) gerekir) en az 4 GB'lık bir USB belleğe yaz (Ventoy, balenaEtcher ya da `dd`). Bellekteki her şey silinir.
 2. Bilgisayarı USB'den başlat. Secure Boot kapalı olmalı.
 3. Masaüstü kendiliğinden açılır. "Kurmadan dene" deyip önce bakabilirsin: Wi-Fi, ses, parlaklık ve uykuya bak.
 

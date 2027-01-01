@@ -2,13 +2,29 @@
 
 **English** · [Türkçe](README.tr.md)
 
+![The Fanus OS desktop with Fanus Center open](docs/resimler/masaustu.jpg)
+
 An Arch-based Linux distribution whose desktop is [Fanusshell](https://github.com/YagizEfeYavuz/Fanusshell) (Hyprland). The kernel and a few tools come from CachyOS's generic `x86_64` repository.
 
-**Status: first test build.** Do not install it on a computer that holds important data.
+**Status: testing before 1.0.** There is no ready-made ISO yet; it will appear on the [Releases](https://github.com/YagizEfeYavuz/fanus-os/releases) page. So far it has only been tried in virtual machines, not on a real computer. Do not install it on a computer that holds important data.
+
+## What it looks like
+
+Pick one of six views; the boot menu, login screen, desktop and terminal take their colours from it. The installer and Fanus Center speak Turkish and English.
+
+![The six views](docs/resimler/manzaralar.jpg)
+
+| Installer | Terminal |
+|---|---|
+| ![The installer's desktop page](docs/resimler/kurucu.jpg) | ![The fish greeting in a see-through kitty](docs/resimler/terminal.jpg) |
+
+Sixteen other desktops can be chosen besides Hyprland:
+
+![Nine of the desktops](docs/resimler/masaustleri.jpg)
 
 ## Try it
 
-1. Write the ISO to a USB stick of at least 4 GB (Ventoy, balenaEtcher or `dd`). Everything on the stick is erased.
+1. Write the ISO (until it is released you have to [build it yourself](#build-the-iso)) to a USB stick of at least 4 GB (Ventoy, balenaEtcher or `dd`). Everything on the stick is erased.
 2. Boot from the stick. Secure Boot must be off.
 3. The desktop opens by itself. Choose "Try without installing" to look around first: check Wi-Fi, sound, brightness and sleep.
 
