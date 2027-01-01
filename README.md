@@ -18,7 +18,7 @@ If the screen stays blank, choose the "güvenli grafik" (safe graphics) line in 
 
 **Back up first.** The disk you choose is erased completely; installing beside Windows is not possible yet.
 
-The installer is our own: language, keyboard, disk, account, desktop, view, summary. Hyprland installs offline; GNOME, KDE Plasma, COSMIC, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Sway, Wayfire, i3 and Qtile are downloaded during installation. Disk encryption is optional. The log is in `/var/log/fanus-kur.log`.
+The installer is our own: language, keyboard, disk, account, desktop, view, summary. Hyprland installs offline; GNOME, KDE Plasma, COSMIC, Cinnamon, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Umbriel, MangoWM, Sway, Wayfire, i3 and Qtile are downloaded during installation. Disk encryption is optional. The log is in `/var/log/fanus-kur.log`.
 
 ## What is inside
 
@@ -57,7 +57,7 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 
 ## Not there yet
 
-Installing beside Windows; Cinnamon, MangoWM and Umbriel (their look is written but not tried); NVIDIA's own driver; Secure Boot.
+Installing beside Windows; NVIDIA's own driver; Secure Boot.
 
 ## License
 

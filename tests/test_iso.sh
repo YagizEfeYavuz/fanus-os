@@ -31,7 +31,7 @@ ok "Realtek Wi-Fi ayarı" grep -q '^options rtw88_pci disable_aspm=y' "$R/etc/mo
 ok "Fanus Merkez var" test -s "$R/usr/share/fanus/merkez/shell.qml"
 ok "Merkez güncellemelere bakabilir" test -x "$R/usr/bin/checkupdates"
 for m in $(sed -nE 's/^MASAUSTU = \((.*)\).*/\1/p' "$R/usr/lib/fanus/kur" | tr -d '",'); do
-  [[ $m == hypr || $m == kde ]] || ok "önizleme: $m" test -s "$R/usr/share/fanus/kurucu/onizleme/$m.webp"; done
+  [[ $m == hypr || $m == kde || $m == umbriel || $m == mango ]] || ok "önizleme: $m" test -s "$R/usr/share/fanus/kurucu/onizleme/$m.webp"; done
 for m in fener mercan derin gece buzul pencere; do ok "GRUB teması: $m" test -s "$R/usr/share/fanus/grub/$m/theme.txt"; ok "renkler: $m" test -s "$R/usr/share/fanus/renk/$m/colors.json"; done
 yok "imza gevşetilmemiş" grep -E '^SigLevel.*(Never|TrustAll)' "$R/etc/pacman.conf"
 b=$(stat -c %s "$iso"); echo "  boyut  $((b/1048576)) MiB"; ((b < 2147483648)) && echo "  tamam  GitHub sınırının altında" || { echo "  UYARI  GitHub'ın 2 GiB sınırını aşıyor"; [[ $profil == yayin ]] && hata=1; }

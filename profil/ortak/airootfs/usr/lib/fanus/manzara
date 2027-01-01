@@ -12,7 +12,7 @@ esac
 s="$HOME/.local/state/fanusshell"; mkdir -p "$s"
 [ ! -f "/usr/share/fanus/renk/$1/colors.json" ] || cp "/usr/share/fanus/renk/$1/colors.json" "$s/colors.json"
 ln -sfn "$r" "$s/current-wallpaper"
-! command -v i3lock >/dev/null || [ -z "$DISPLAY" ] || /usr/lib/fanus/kilit --resim &  # kilit ekranı da aynı manzarayı göstersin
+! { command -v i3lock || command -v swaylock; } >/dev/null || /usr/lib/fanus/kilit --resim &  # kilit ekranı da aynı manzarayı göstersin
 case "${XDG_CURRENT_DESKTOP:-$DESKTOP_SESSION}" in
     *KDE*)
         for a in Image PreviewImage; do kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key "$a" "file://$r"; done

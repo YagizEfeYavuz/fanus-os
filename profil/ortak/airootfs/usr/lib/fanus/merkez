@@ -7,4 +7,7 @@ if [ "$1" = --ilk ]; then
     iz="$HOME/.config/fanus/karsilandi"; [ -e "$iz" ] && exit 0
     mkdir -p "$HOME/.config/fanus" && : >"$iz"; sleep 4; set --
 fi
-FANUS_SAYFA="${1:-basla}" exec qs -n -p /usr/share/fanus/merkez
+export FANUS_SAYFA="${1:-basla}"
+# Terminalden açıldıysa terminali meşgul etmez, günlüğünü oraya dökmez.
+[ ! -t 1 ] || { setsid -f qs -n -p /usr/share/fanus/merkez >/dev/null 2>&1; exit; }
+exec qs -n -p /usr/share/fanus/merkez

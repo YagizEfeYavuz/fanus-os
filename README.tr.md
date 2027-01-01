@@ -18,7 +18,7 @@ Ekran gelmezse açılış menüsünden "güvenli grafik" satırını seç.
 
 **Önce yedek al.** Seçtiğin diskin tamamı silinir ve geri gelmez; şimdilik Windows'un yanına kurma seçeneği yok.
 
-Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, özet. Hyprland internetsiz kurulur; GNOME, KDE Plasma, COSMIC, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Sway, Wayfire, i3 ve Qtile kurulum sırasında internetten iner. İstersen diski şifreler. Kurulum günlüğü `/var/log/fanus-kur.log` dosyasındadır.
+Kurulum programı kendimizin: dil, klavye, disk, hesap, masaüstü, manzara, özet. Hyprland internetsiz kurulur; GNOME, KDE Plasma, COSMIC, Cinnamon, Budgie, Xfce, MATE, LXQt, LXDE, Niri, Umbriel, MangoWM, Sway, Wayfire, i3 ve Qtile kurulum sırasında internetten iner. İstersen diski şifreler. Kurulum günlüğü `/var/log/fanus-kur.log` dosyasındadır.
 
 **Giriş ekranı gelmezse** (açılış animasyonundan sonra ekran siyah kalırsa): bilgisayarı kapatıp aç. Tekrarlarsa açılış menüsünde `E` tuşuna bas, `splash` sözcüğünü sil ve F10 ile başlat. Sanal makinede eski bir deneme sürümünde 18 açılışın 2'sinde görüldü.
 
@@ -59,7 +59,7 @@ sudo bash tests/test_iso.sh out/<iso> yayin
 
 ## Henüz olmayanlar
 
-Windows'un yanına kurma, Cinnamon, MangoWM ve Umbriel (görünümleri yazıldı, denenmedi), NVIDIA'nın kendi sürücüsü, Secure Boot.
+Windows'un yanına kurma, NVIDIA'nın kendi sürücüsü, Secure Boot.
 
 ## Lisans
 

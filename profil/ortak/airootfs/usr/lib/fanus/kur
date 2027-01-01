@@ -26,7 +26,7 @@ DIL = {"tr": "tr_TR.UTF-8", "en": "en_US.UTF-8"}
 ACILIS = ("limine", "grub", "systemd")
 DUVAR = ("fener", "mercan", "derin", "gece", "buzul", "pencere")
 # Kurucuda görünenler: yalnızca kurulup açıldığı denenmiş masaüstleri. Hyprland ISO'dadır, diğerleri internetten iner.
-MASAUSTU = ("hypr", "gnome", "kde", "cosmic", "budgie", "xfce", "mate", "lxqt", "lxde", "niri", "sway", "wayfire", "i3", "qtile")
+MASAUSTU = ("hypr", "gnome", "kde", "cosmic", "cinnamon", "budgie", "xfce", "mate", "lxqt", "lxde", "niri", "umbriel", "mango", "sway", "wayfire", "i3", "qtile")
 AYNALAR = ("https://geo.mirror.pkgbuild.com/core/os/x86_64/core.db", "https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos.db")
 YASAK = {"root", "gdm", "lightdm", "colord", "geoclue", "nobody", "sddm", "http", "dbus", "polkitd", "git", "daemon", "bin", "mail", "ftp", "uuidd", "avahi", "rtkit", "wheel", "users", "video", "audio", "input", "autologin", "fanus"}
 ALT = [("@", "/"), ("@home", "/home"), ("@log", "/var/log"), ("@pkg", "/var/cache/pacman/pkg")]

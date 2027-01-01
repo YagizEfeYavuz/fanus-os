@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""X11 masaüstlerinin kilit ekranı: açık manzaranın karartılmışı ve fanus logosu, üstünde i3lock. xss-lock çalıştırır.
+"""Kilit ekranı: açık manzaranın karartılmışı ve fanus logosu. X11'de üstüne i3lock açar (xss-lock çalıştırır); Wayland'da swaylock aynı resmi gösterir.
    kilit --resim: yalnızca resmi hazırlar ki kapak kapanınca beklenmesin"""
 import os, re, subprocess, sys
 ev = os.path.expanduser("~"); D = f"{ev}/.local/state/fanusshell"; renk = "121318"
@@ -10,7 +10,8 @@ def cikti(*k):
 def resim(yol):
     import gi; gi.require_version("GdkPixbuf", "2.0")
     from gi.repository import GdkPixbuf as G
-    x = cikti("xrandr", "--query"); kok = re.search(r"current (\d+) x (\d+)", x)
+    # swaylock resmi ekrana kendisi sığdırır; X11'de her ekranın yeri ve boyu gerekir.
+    x = "current 1920 x 1080" if os.environ.get("WAYLAND_DISPLAY") else cikti("xrandr", "--query"); kok = re.search(r"current (\d+) x (\d+)", x)
     ekran = [tuple(map(int, e)) for e in re.findall(r" connected.*? (\d+)x(\d+)\+(\d+)\+(\d+)", x)]
     if not kok: return False
     # Bildirilen ekranlar görüntü alanına sığmıyorsa bütün alan tek ekran sayılır.

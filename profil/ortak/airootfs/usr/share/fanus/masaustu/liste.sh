@@ -11,7 +11,7 @@ PAKET[kde]="plasma-desktop plasma-nm plasma-pa plasma-systemmonitor bluedevil po
 OTURUM[kde]=plasma TUR[kde]=kde
 PAKET[cosmic]="cosmic-session cosmic-comp cosmic-panel cosmic-applets cosmic-app-library cosmic-launcher cosmic-files cosmic-settings cosmic-settings-daemon cosmic-terminal cosmic-text-editor cosmic-bg cosmic-osd cosmic-notifications cosmic-workspaces cosmic-screenshot cosmic-icon-theme xdg-desktop-portal-cosmic"
 OTURUM[cosmic]=cosmic TUR[cosmic]=cosmic
-PAKET[cinnamon]="cinnamon cinnamon-translations nemo-fileroller gnome-terminal xed xreader gnome-calculator $GVFS"
+PAKET[cinnamon]="cinnamon cinnamon-translations nemo-fileroller xed xreader gnome-calculator $GVFS"
 OTURUM[cinnamon]=cinnamon TUR[cinnamon]=gtk
 PAKET[budgie]="budgie-desktop budgie-session budgie-control-center budgie-desktop-view nemo nemo-fileroller gnome-text-editor gnome-calculator $GVFS"
 OTURUM[budgie]=budgie-desktop TUR[budgie]=gtk

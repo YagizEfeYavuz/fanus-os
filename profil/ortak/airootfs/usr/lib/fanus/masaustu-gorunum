@@ -85,6 +85,12 @@ command='kitty'
 binding='<Super>t'
 [org/mate/marco/global-keybindings]
 run-command-terminal='<Control><Alt>t'
+[org/gnome/desktop/applications/terminal]
+exec='kitty'
+exec-arg='--'
+[org/cinnamon/desktop/applications/terminal]
+exec='kitty'
+exec-arg='--'
 [org/cinnamon/desktop/interface]
 gtk-theme='adw-gtk3-dark'
 icon-theme='Fanus'
@@ -112,6 +118,23 @@ dark-theme=true
 """, sistem=True)
 
 # ------------------------------------------------------------ GNOME ve Cinnamon kabuk temaları
+# Dosya türleri: masaüstünün kendi programı, kurulu değilse Hyprland'deki seçim. Bu liste olmazsa klasör, resim ve metinleri
+# kitty açar, çünkü kendini hepsine açıcı olarak tanıtır.
+TURLER = {  # dosya adı: (klasör, metin, resim, pdf, arşiv)
+    "cinnamon": ("x-cinnamon", "nemo", "org.x.editor", "", "xreader", ""), "budgie": ("budgie", "nemo", "", "", "", ""),
+    "xfce": ("xfce", "thunar", "org.xfce.mousepad", "org.xfce.ristretto", "", ""), "mate": ("mate", "caja-folder-handler", "pluma", "eom", "atril", "engrampa"),
+    "lxqt": ("lxqt", "pcmanfm-qt", "featherpad", "lximage-qt", "", "lxqt-archiver"), "lxde": ("lxde", "pcmanfm", "org.xfce.mousepad", "gpicview", "", ""),
+}
+def turler():
+    k = kok + "/etc/xdg/hyprland-mimeapps.list"
+    if m not in TURLER or not os.path.exists(k): return
+    ad, klasor, metin, resim, pdf, arsiv = TURLER[m]
+    yerel = {"org.gnome.Nautilus": klasor, "org.gnome.TextEditor": metin, "org.gnome.Loupe": resim, "org.gnome.Papers": pdf, "org.gnome.FileRoller": arsiv}
+    def satir(s):
+        tur, _, prog = s.partition("="); y = yerel.get(prog.removesuffix(".desktop"))
+        return f"{tur}={y}.desktop;{prog}" if y else s
+    yaz(f"/etc/xdg/{ad}-mimeapps.list", "\n".join(map(satir, open(k).read().split("\n"))), sistem=True)
+
 def gnome():
     kopya("/usr/share/pixmaps/fanus.svg" if os.path.exists("/usr/share/pixmaps/fanus.svg") else kok + "/usr/share/pixmaps/fanus.svg", "/usr/share/themes/Fanus/gnome-shell/fanus.svg", sistem=True)
     rgb = lambda h, a: f"rgba({int(h[:2], 16)},{int(h[2:4], 16)},{int(h[4:], 16)},{a})"
@@ -396,12 +419,13 @@ button.urgent {{ color: #{H}; }}
 def ortak_wl():
     yaz(".config/fuzzel/fuzzel.ini", f"[main]\nfont=Rubik:size=12\nicon-theme=Fanus\nterminal=kitty\nwidth=42\nlines=10\nhorizontal-pad=20\nvertical-pad=16\ninner-pad=8\nprompt=\"\"\n[colors]\nbackground={Z}ff\ntext={Y}ff\nmatch={A}ff\nselection={KA}ff\nselection-text={Y}ff\nselection-match={A}ff\nborder={A}ff\ninput={Y}ff\n[border]\nwidth=2\nradius=8\n")
     yaz(".config/mako/config", f"font=Rubik 11\nbackground-color=#{Z}\ntext-color=#{Y}\nborder-color=#{A}\nborder-size=2\nborder-radius=8\npadding=12\ndefault-timeout=6000\n[urgency=critical]\nborder-color=#{H}\ndefault-timeout=0\n")
-    yaz(".config/swaylock/config", f"image={RESIM}\nscaling=fill\nfont=Rubik\nindicator-radius=90\nring-color={K}\nkey-hl-color={A}\ninside-color={Z}cc\ntext-color={Y}\nline-color=00000000\nseparator-color=00000000\nring-ver-color={A}\ninside-ver-color={Z}cc\ntext-ver-color={Y}\nring-wrong-color={H}\ninside-wrong-color={Z}cc\ntext-wrong-color={H}\n")
+    yaz(".config/swaylock/config", f"image=$HOME/.cache/fanus/kilit.png\nscaling=fill\nfont=Rubik\nindicator-radius=90\nring-color={K}\nkey-hl-color={A}\ninside-color={Z}cc\ntext-color={Y}\nline-color=00000000\nseparator-color=00000000\nring-ver-color={A}\ninside-ver-color={Z}cc\ntext-ver-color={Y}\nring-wrong-color={H}\ninside-wrong-color={Z}cc\ntext-wrong-color={H}\n")
     yaz(".config/fanus/baslat.sh", f"""#!/bin/sh
 # Oturumla başlayanlar. Bir kez çalışır.
 systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP 2>/dev/null
 swaybg -m fill -i {RESIM} &
+/usr/lib/fanus/kilit --resim &
 waybar &
 mako &
 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
@@ -522,7 +546,7 @@ def mango():
     yaz(".config/mango/config.conf", f"""
 # Fanus OS: MangoWM
 xkb_rules_layout={duzen}
-xkb_rules_variant={cesit}
+{f'xkb_rules_variant={cesit}' if cesit else ''}
 {f'xkb_rules_options={GECIS}' if GECIS else ''}
 repeat_rate=35
 repeat_delay=300
@@ -808,6 +832,6 @@ case "$LANG" in tr*) l="Kilitle\\nUyut\\nOturumu kapat\\nYeniden başlat\\nKapat
 if [ -n "$WAYLAND_DISPLAY" ]; then s="$(printf "$l" | fuzzel --dmenu --index --lines 5 --width 20)"; else s="$(printf "$l" | rofi -dmenu -format i -l 5)"; fi
 case "$s" in 0) loginctl lock-session; [ -n "$WAYLAND_DISPLAY" ] && swaylock -f ;; 1) systemctl suspend ;; 2) loginctl terminate-session "$XDG_SESSION_ID" ;; 3) systemctl reboot ;; 4) systemctl poweroff ;; esac
 ''', 0o755, True)
-    ortak(); {"gnome": gnome, "budgie": budgie, "kde": kde, "cosmic": cosmic, "cinnamon": cinnamon, "xfce": xfce, "lxqt": lxqt, "lxde": lxde, "sway": sway, "niri": niri, "mango": mango, "wayfire": wayfire, "umbriel": umbriel, "i3": i3, "qtile": qtile}.get(m, lambda: None)()
+    ortak(); turler(); {"gnome": gnome, "budgie": budgie, "kde": kde, "cosmic": cosmic, "cinnamon": cinnamon, "xfce": xfce, "lxqt": lxqt, "lxde": lxde, "sway": sway, "niri": niri, "mango": mango, "wayfire": wayfire, "umbriel": umbriel, "i3": i3, "qtile": qtile}.get(m, lambda: None)()
     print("\n".join(yazilan))
 main()

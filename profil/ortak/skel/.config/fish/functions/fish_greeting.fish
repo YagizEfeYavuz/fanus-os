@@ -49,7 +49,10 @@ function fish_greeting --description 'Fanus karşılaması: fanus ve sistem bilg
     end
     set -l resim --logo-type file-raw --logo $hazir
     test "$COLUMNS" -ge 76; or set resim --logo none
+    # Uzun satır alta taşarsa çizimi böler; taşan kısım yazılmaz.
+    printf '\e[?7l'
     fastfetch -c $hazirayar $resim 2>/dev/null
+    printf '\e[?7h'
     # Süper + F1 yalnızca Hyprland ve Niri'de kısayol listesini açar; diğerlerinde liste Fanus Merkez'dedir.
     set -l ipucu 'Kısayollar: fanus-merkez    Yardım: yardim'
     test $__fanus_dil = en; and set ipucu 'Shortcuts: fanus-merkez    Help: fanus'
